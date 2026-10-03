@@ -190,6 +190,7 @@ python -m agentic_graphrag badcase            # 坏例归因
 |---|---|
 | [PRD.md](./PRD.md) | 产品需求与验收标准 |
 | [Spec.md](./Spec.md) | 系统级规则与不变量（架构 / 运行时 / 契约 / 安全） |
+| [客服 Agent 目标设计](./docs/CUSTOMER_SERVICE_AGENT_DESIGN.md) | 与当前 GraphRAG 的差异、业务微步骤、自主决策、环境适应与记忆（提案，未实施） |
 
 ## 📁 仓库布局
 
