@@ -17,6 +17,7 @@ from agentic_graphrag.config_ingest import IndexingConfig
 from agentic_graphrag.config_knowledge import KnowledgeConfig
 from agentic_graphrag.config_llm import LLMResilienceConfig
 from agentic_graphrag.config_paths import PathsConfig, find_root
+from agentic_graphrag.config_query import QueryTierConfig
 from agentic_graphrag.config_register import RequirementRegisterConfig
 from agentic_graphrag.config_rerank import RerankConfig as RerankConfig
 from agentic_graphrag.core.constants import DEFAULT_RECURSION_LIMIT, DEFAULT_RRF_K
@@ -100,6 +101,7 @@ class AppConfig(BaseModel):
     guardrails: GuardrailsConfig = Field(default_factory=GuardrailsConfig)
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
     triage: TriageConfig = Field(default_factory=TriageConfig)
+    query_tiers: QueryTierConfig = Field(default_factory=QueryTierConfig)
     degradation: DegradationConfig = Field(default_factory=DegradationConfig)
     indexing: IndexingConfig = Field(default_factory=IndexingConfig)
     knowledge: KnowledgeConfig = Field(default_factory=KnowledgeConfig)

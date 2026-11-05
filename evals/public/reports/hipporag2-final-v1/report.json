@@ -1,0 +1,675 @@
+{
+  "status": "Not Executed",
+  "manifest": {
+    "run_id": "hipporag2-final-v1",
+    "run_kind": "final",
+    "manifest_sha256": "386db37cca18d880371e2b725554bf465d6f90ec4fa36f620d57572e2585c9db",
+    "protocol_revision": "d5c8329422e0a0b834a15874545cb6a74b4f9b26",
+    "step_down_level": 0,
+    "arms": [
+      "pure_vector",
+      "vector_rerank",
+      "lightrag",
+      "hipporag2",
+      "ag_single_tier",
+      "ag_registry"
+    ],
+    "datasets": [
+      "hotpotqa",
+      "2wikimultihopqa",
+      "musique"
+    ],
+    "run_seeds": [
+      101,
+      202,
+      303
+    ]
+  },
+  "step_down": {
+    "level": 0,
+    "label": "full scale (all arms x all run seeds x frozen questions)"
+  },
+  "abstention_detector": {
+    "version": "abstain-v1",
+    "sha256": "c90fdf233dd0be4250af40bf8d317e5f2f0d118e604e5ca70ea97dd1a97afbcd"
+  },
+  "journal_validation": null,
+  "cells": [
+    {
+      "arm": "pure_vector",
+      "dataset": "hotpotqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "hotpotqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "hotpotqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "hotpotqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "hotpotqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "hotpotqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "hotpotqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "hotpotqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "hotpotqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "hotpotqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "hotpotqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "hotpotqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "hotpotqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "hotpotqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "hotpotqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "hotpotqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "hotpotqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "hotpotqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "2wikimultihopqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "2wikimultihopqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "2wikimultihopqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "2wikimultihopqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "2wikimultihopqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "2wikimultihopqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "2wikimultihopqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "2wikimultihopqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "2wikimultihopqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "2wikimultihopqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "2wikimultihopqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "2wikimultihopqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "2wikimultihopqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "2wikimultihopqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "2wikimultihopqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "2wikimultihopqa",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "2wikimultihopqa",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "2wikimultihopqa",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "musique",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "musique",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "musique",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "musique",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "musique",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "musique",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "musique",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "musique",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "musique",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "musique",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "musique",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "musique",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "musique",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "musique",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "musique",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "musique",
+      "seed": 101,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "musique",
+      "seed": 202,
+      "planned": 1000,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "musique",
+      "seed": 303,
+      "planned": 1000,
+      "status": "Not Executed"
+    }
+  ],
+  "seed_summary": [
+    {
+      "arm": "pure_vector",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "musique",
+      "status": "Not Executed"
+    }
+  ],
+  "macro": [
+    {
+      "arm": "pure_vector",
+      "em_squad": "Not Executed",
+      "f1_squad": "Not Executed",
+      "contain_normalized": "Not Executed",
+      "selective_em": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "em_squad": "Not Executed",
+      "f1_squad": "Not Executed",
+      "contain_normalized": "Not Executed",
+      "selective_em": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "em_squad": "Not Executed",
+      "f1_squad": "Not Executed",
+      "contain_normalized": "Not Executed",
+      "selective_em": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "em_squad": "Not Executed",
+      "f1_squad": "Not Executed",
+      "contain_normalized": "Not Executed",
+      "selective_em": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "em_squad": "Not Executed",
+      "f1_squad": "Not Executed",
+      "contain_normalized": "Not Executed",
+      "selective_em": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "em_squad": "Not Executed",
+      "f1_squad": "Not Executed",
+      "contain_normalized": "Not Executed",
+      "selective_em": "Not Executed"
+    }
+  ],
+  "paired_ag": [
+    {
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "dataset": "musique",
+      "status": "Not Executed"
+    }
+  ],
+  "risk_coverage": {
+    "pure_vector": "Not Executed",
+    "vector_rerank": "Not Executed",
+    "lightrag": "Not Executed",
+    "hipporag2": "Not Executed",
+    "ag_single_tier": "Not Executed",
+    "ag_registry": "Not Executed"
+  },
+  "index_costs": [
+    {
+      "arm": "pure_vector",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "2wikimultihopqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "vector_rerank",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "lightrag",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "hipporag2",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_registry",
+      "dataset": "musique",
+      "status": "Not Executed"
+    }
+  ],
+  "comparability_deviations": [
+    "AG composer emits long-form answers; EM/F1 use the shared 'Answer:' span rule, so contain_normalized is reported alongside (comparability deviation).",
+    "Per-model charges separate chat, query embedding and rerank usage; missing usage stays null.",
+    "LightRAG exposes final-context chunks; its full pre-truncation ranking is unavailable.",
+    "HippoRAG retains native QA top-K; common context guards apply to provider calls.",
+    "Seeds are forwarded only for supporting models; other trials are independent repeats."
+  ],
+  "freeze_status": "Pending: independent development splits and run configuration"
+}

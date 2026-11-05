@@ -27,7 +27,15 @@
 | question | string，必填 | 1~2000 字符，schema 校验（NFR-07） |
 | max_hops | int，可选 | 上限受服务端硬顶约束 |
 | timeout_ms | int，可选 | 同上 |
-| force_agentic | bool，可选 | 跳过分诊强制 Agentic（调试用；同时绕过答案缓存） |
+| mode | auto / fast / deep，可选 | 省略/auto 沿用配置分诊；fast 启用保守分诊且允许升级；deep 强制深度，均保留闲聊直答 |
+| force_agentic | bool，可选 | 兼容强制深度；与显式 fast/auto 同时使用返回 422 |
+| source_query_id | string，可选 | 仅 mode=deep：关联已完成的同租户 fast 答案，问题须匹配，附 Idempotency-Key |
+
+JSON、SSE、CLI 共用从准入/配置之前开始的毫秒 deadline；`timeout_ms` 只能缩短总上限。
+`metadata.execution` 记录 requested_mode、initial_route、final_route、engine、升级原因、
+阶段/总耗时和缓存；缓存命中使用新的查询 ID 和本次成本，原结果身份单独记录。
+转换绕过答案缓存，durable key 保证 JSON/SSE 重试复用同一个子查询；来源不可见/过期均 404，
+进行中的重试或 key 换 payload 为 409。来源失效时 UI 可发起新深度请求并标明关联未经验证。
 
 出参 `data` = [推理链契约 JSON](./agent-orchestration.md#3-推理链契约fr-an-02p2-ag-06-定稿)（含 answer、claims+引用、status、cost、`metadata.confidence`）。服务默认**离线**装配（内存图 + seed 三元组 + MockLLM，`service.build_default_service`）；`AGR_ALLOW_LLM=1` 且配置有效 `LLM_API_KEY` 时启用真实 LLM。
 
@@ -38,14 +46,15 @@
 | 事件 | 载荷 | 触发 |
 |---|---|---|
 | `cache_hit` | `{query_id}` | 命中答案缓存（随后直接发 `answer`；`force_agentic` 时绕过） |
-| `triage` | 分诊决策 JSON | 非缓存查询开头；`force_agentic` 时发合成帧 `{route:agentic, rule_hit:force_agentic}` |
-| `thinking` | `{stage, text, detail?}` | Planner 拆解完成（`stage=plan`）、Executor 检索工具（`stage=retrieve`）或 Critic 进度（`stage=progress`）；Fast Path 亦发 plan 帧 |
+| `triage` | 分诊决策 JSON | 首进度之后的实际路由决策；强制深度仍记录决策 |
+| `thinking` | `{stage, text, detail?}` | 首帧先报告准入/路由进度，再进入慢配置、缓存、依赖与可选分类器；后续含 plan/retrieve/progress |
+| `escalated` | 升级原因与路由信息 | fast 证据不足、生成校验失败或软预算耗尽时切入 deep |
 | `sub_question` | `{hop, sub_question}` | Executor 节点完成时（LangGraph `stream(updates)` 实时） |
 | `hop_done` | `{hop, conclusion, critic_action}` | Critic 节点完成时 |
 | `answer` | 完整推理链 JSON | 结束（finalize + audit/cache/metrics 之后） |
 | `error` | `{code, message}` | 异常终止（`ApiError` 保留错误码；其余仅异常类型名） |
 
-> **实现说明**：设计文档写的是 `astream_events`；同步 FastAPI 生成器用 LangGraph `graph.stream(..., stream_mode="updates")` 做节点级映射，语义等价（每个节点完成后立即 yield），映射见 `agent/loop_stream_events.py`。
+> **实现说明**：同步 pipeline 在 `api/sse_bridge.py` 的有界 worker 中持续推进，保留同一 contextvars 上下文，通过异步队列发送帧。阻塞一次检索不会占住事件循环；断开/超时取消后停止新调用，迟到费用归原查询。代理须禁用 SSE buffering，socket 首进度目标与 live 验收见 [分层计划](triage-bench-ops.md)。
 
 ### 1.4 知识管理 API（FR-API-03）[x]
 
@@ -60,6 +69,16 @@
 | `POST /feedback` | 反馈回路（FR-OP-03）：负反馈入 ReviewQueue 并写回 audit metadata |
 | `GET /metrics`（admin） | 监控指标（P4-REL-03；ENT-04 收权 admin-only） |
 | `GET /graph/entities` | 图实体浏览脚手架（P5-CAP；定义在 `routes/workspace.py`，与 `GET /ingest-tasks` 列表同模块） |
+| `GET /documents` · `/documents/{id}` · `/documents/{id}/chunks` · `/documents/{id}/chunks/{chunk_id}` | admin/operator 的有界文档/分块读模型，详情含 revision 与三路索引状态 |
+| `PATCH /documents/{id}/chunks/{chunk_id}` | expected_revision + Idempotency-Key，编辑或启停；202 表示保存，索引异步推进 |
+| `POST /documents/{id}/reparse` · `DELETE /documents/{id}` | 保留原文件重解析/显式 rechunk、删除；文档级串行租约与 generation 防止旧内容恢复 |
+| `POST /retrieval/test` | 只读通道 → RRF → rerank 诊断，租户/预算/可见性约束，无答案生成 |
+
+两入口的 identity 都返回 query_modes、convert_to_deep、documents、chunk_mutations、
+document_reparse、parse_async、retrieval_test 能力位。Knowledge 的文档/导入/检索测试
+共用组件；只有 operator/admin 可用，Ops 仍仅 admin。UI 的主要模式为快速回答/深度推理，
+旧 auto 迁移至 fast，旧 agentic/plan_confirm 迁移至 deep，计划预览仍有独立开关。
+字段和恢复步骤详见 [RUNBOOK](../../docs/ops/RUNBOOK.md)。
 
 **ENT 增补（2026-07-25）**：`routes/admin.py`（前缀 `/v1`，均 admin）— `GET /traces/{query_id}`（trace 回查）、`GET /budget/snapshot`（三级预算快照）、`GET /audit-events`（安全事件，支持 since/until/tenant_id/action 过滤）；app 级 `GET /metrics-prom`（Prometheus 文本，免鉴权，ENT-08）。上传治理（ENT-06）：`POST /docs` 收权 operator+，单文件 ≤5MB、单批 ≤20、白名单 md/txt（pdf 属显式不支持，返回 413）、超限 413；任务落盘 `IngestTaskStore`（worker 独立运行，见 runbook §6）。
 

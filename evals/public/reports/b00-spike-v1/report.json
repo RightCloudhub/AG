@@ -1,0 +1,142 @@
+{
+  "status": "Not Executed",
+  "manifest": {
+    "run_id": "b00-spike-v1",
+    "run_kind": "spike",
+    "manifest_sha256": "739ed623752fd3ce880f3f7591406d8a22dd9c13580cbdd7da5b6cec8a179d5e",
+    "protocol_revision": "d5c8329422e0a0b834a15874545cb6a74b4f9b26",
+    "step_down_level": 0,
+    "arms": [
+      "pure_vector",
+      "ag_single_tier"
+    ],
+    "datasets": [
+      "hotpotqa",
+      "musique"
+    ],
+    "run_seeds": [
+      101
+    ]
+  },
+  "step_down": {
+    "level": 0,
+    "label": "full scale (all arms x all run seeds x frozen questions)"
+  },
+  "abstention_detector": {
+    "version": "abstain-v1",
+    "sha256": "c90fdf233dd0be4250af40bf8d317e5f2f0d118e604e5ca70ea97dd1a97afbcd"
+  },
+  "journal_validation": null,
+  "cells": [
+    {
+      "arm": "pure_vector",
+      "dataset": "hotpotqa",
+      "seed": 101,
+      "planned": 50,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "hotpotqa",
+      "seed": 101,
+      "planned": 50,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "musique",
+      "seed": 101,
+      "planned": 50,
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "musique",
+      "seed": 101,
+      "planned": 50,
+      "status": "Not Executed"
+    }
+  ],
+  "seed_summary": [
+    {
+      "arm": "pure_vector",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "musique",
+      "status": "Not Executed"
+    }
+  ],
+  "macro": [
+    {
+      "arm": "pure_vector",
+      "em_squad": "Not Executed",
+      "f1_squad": "Not Executed",
+      "contain_normalized": "Not Executed",
+      "selective_em": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "em_squad": "Not Executed",
+      "f1_squad": "Not Executed",
+      "contain_normalized": "Not Executed",
+      "selective_em": "Not Executed"
+    }
+  ],
+  "paired_ag": [
+    {
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "dataset": "musique",
+      "status": "Not Executed"
+    }
+  ],
+  "risk_coverage": {
+    "pure_vector": "Not Executed",
+    "ag_single_tier": "Not Executed"
+  },
+  "index_costs": [
+    {
+      "arm": "pure_vector",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "hotpotqa",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "pure_vector",
+      "dataset": "musique",
+      "status": "Not Executed"
+    },
+    {
+      "arm": "ag_single_tier",
+      "dataset": "musique",
+      "status": "Not Executed"
+    }
+  ],
+  "comparability_deviations": [
+    "AG composer emits long-form answers; EM/F1 use the shared 'Answer:' span rule, so contain_normalized is reported alongside (comparability deviation).",
+    "Per-model charges separate chat, query embedding and rerank usage; missing usage stays null.",
+    "LightRAG exposes final-context chunks; its full pre-truncation ranking is unavailable.",
+    "HippoRAG retains native QA top-K; common context guards apply to provider calls.",
+    "Seeds are forwarded only for supporting models; other trials are independent repeats."
+  ],
+  "freeze_status": "Pending: independent development splits and run configuration"
+}

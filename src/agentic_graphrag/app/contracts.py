@@ -3,14 +3,24 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Literal
+from enum import StrEnum
+from typing import Any, Literal, Self
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from agentic_graphrag.core.enums import CriticAction, QueryRoute, StepAction, ToolName
 from agentic_graphrag.core.reasoning import QueryStatus
 
 _REPEATED_SENTENCE = re.compile(r"([^.!?]{3,}[.!?])(?:\s*\1)+", re.IGNORECASE)
+_QUERY_ID_MAX = 128
+
+
+class QueryMode(StrEnum):
+    """Tier preference (plan C-01). Omitted keeps the configured legacy behavior."""
+
+    AUTO = "auto"
+    FAST = "fast"
+    DEEP = "deep"
 
 
 class QueryRequest(BaseModel):
@@ -20,6 +30,18 @@ class QueryRequest(BaseModel):
     max_hops: int | None = Field(default=None, ge=1, le=20)
     timeout_ms: int | None = Field(default=None, ge=100, le=600_000)
     force_agentic: bool = False
+    mode: QueryMode | None = None
+    # Convert-to-Deep: the completed fast query this deep run continues (L-09).
+    source_query_id: str | None = Field(default=None, min_length=1, max_length=_QUERY_ID_MAX)
+
+    @model_validator(mode="after")
+    def check_policy(self) -> Self:
+        """Reject contradictory explicit preferences (422) per the C-01 mode table."""
+        if self.force_agentic and self.mode in (QueryMode.AUTO, QueryMode.FAST):
+            raise ValueError("force_agentic contradicts mode; send mode=deep instead")
+        if self.source_query_id is not None and self.mode is not QueryMode.DEEP:
+            raise ValueError("source_query_id requires mode=deep")
+        return self
 
     @field_validator("question", mode="before")
     @classmethod

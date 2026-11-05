@@ -95,6 +95,12 @@ AGR_WEB_SMTP_PASSWORD=your-smtp-password
 
 ## 连接真实模型
 
+问答现有“快速回答 / 深度推理”偏好；fast 可以升级，转换保留原答案并生成关联 deep
+结果，默认共享总上限 60 秒。知识库的文档/chunk 编辑、启停、reparse 和检索测试与
+Console 共用实现，通过新 capabilities 控制上线。文档 schema-v2 升级、原文件保留和
+5a 串行 worker 的迁移/恢复步骤见 [RUNBOOK](RUNBOOK.md)。公共/live 性能尚未验收，
+register 保持 opt-in；已完成的工程检查见 [验证记录](../reviews/TRIAGE_BENCH_OPS.md)。
+
 离线模式使用演示语料规则。接入自己的文档时，先在仓库根目录的本地 `.env` 中配置：
 
 | 配置项 | 填写内容 |

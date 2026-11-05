@@ -1,0 +1,92 @@
+{
+  "manifest": {
+    "target": "http://127.0.0.1:8668",
+    "concurrency": 2,
+    "requests": 12,
+    "corpus": "isolated offline default seed graph; fresh runtime; no uploaded data",
+    "hardware": "local development host; no live SLO claim",
+    "provider_model": "MockLLMProvider",
+    "cache_state": "cold",
+    "live": false,
+    "extra": {
+      "benchmark_manifest_sha256": "",
+      "routing_set_sha256": "13d514cd6b0362b86d28e53f0c6e2148e6936711929d00cea00aef8695df3035"
+    }
+  },
+  "sample_count": 12,
+  "cache_hits": 0,
+  "by_tier": {
+    "deep": {
+      "count": 12,
+      "p50_ms": 66.0,
+      "p95_ms": 116.0
+    }
+  },
+  "by_mode": {
+    "deep": {
+      "count": 7,
+      "p50_ms": 72.0,
+      "p95_ms": 118.0
+    },
+    "fast": {
+      "count": 5,
+      "p50_ms": 58.0,
+      "p95_ms": 67.0
+    }
+  },
+  "by_transport": {
+    "json": {
+      "count": 6,
+      "p50_ms": 57.0,
+      "p95_ms": 116.0
+    },
+    "sse": {
+      "count": 6,
+      "p50_ms": 66.0,
+      "p95_ms": 118.0
+    }
+  },
+  "by_engine": {
+    "offline_agentic": {
+      "count": 12,
+      "p50_ms": 66.0,
+      "p95_ms": 116.0
+    }
+  },
+  "initially_fast": {
+    "count": 4,
+    "p50_ms": 62.0,
+    "p95_ms": 67.0
+  },
+  "first_progress": {
+    "count": 6,
+    "p50_ms": 5.0,
+    "p95_ms": 12.0
+  },
+  "deep_first_progress": {
+    "count": 6,
+    "p50_ms": 5.0,
+    "p95_ms": 12.0,
+    "missing": 0,
+    "max_ms": 12
+  },
+  "failure_count": 0,
+  "failure_rate": 0.0,
+  "targets": {
+    "fast_p95": {
+      "status": "not_executed",
+      "value_ms": 67.0,
+      "limit_ms": 8000
+    },
+    "first_progress_p95": {
+      "status": "not_executed",
+      "value_ms": 12.0,
+      "limit_ms": 2000
+    },
+    "deep_p95": {
+      "status": "not_executed",
+      "value_ms": 116.0,
+      "limit_ms": 60000
+    }
+  }
+}

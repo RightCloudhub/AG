@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import math
-import time
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, Any
-from uuid import uuid4
+from typing import TYPE_CHECKING, Any, cast
 
-from agentic_graphrag.agent.guardrails import GuardrailConfig
+from agentic_graphrag.agent.loop_stream_events import EVENT_FINAL_CHAIN
+from agentic_graphrag.agent.options import QueryOptions
+from agentic_graphrag.agent.pipeline import direct_events
+from agentic_graphrag.agent.pipeline_tiers import stamp_execution
 from agentic_graphrag.app.answer_cache import (  # noqa: F401 — re-exported
     _is_cacheable_answer,
     _maybe_cache_answer,
@@ -16,8 +16,19 @@ from agentic_graphrag.app.answer_cache import (  # noqa: F401 — re-exported
 )
 from agentic_graphrag.app.contracts import QueryRequest, QueryResultData
 from agentic_graphrag.app.degradation_policy import apply_degradation_policy
-from agentic_graphrag.app.errors import BUDGET_EXCEEDED, ApiError
-from agentic_graphrag.app.query_agent import QUESTION_SPAN_PREVIEW, run_agent_with_timeout
+from agentic_graphrag.app.query_admission import _budget_api_error, _reserve
+from agentic_graphrag.app.query_agent import QUESTION_SPAN_PREVIEW, run_agent
+from agentic_graphrag.app.query_boundary import check_active, run_bounded
+from agentic_graphrag.app.query_exec import (
+    QueryExecution,
+    bind_deadline,
+    guard_and_budget,
+    query_options,
+    start_execution,
+)
+from agentic_graphrag.app.query_settlement import BudgetSettlement
+from agentic_graphrag.app.query_visibility import enforce_release, query_scope
+from agentic_graphrag.app.telemetry import record_failure as _record_failure
 from agentic_graphrag.app.telemetry import record_metrics as _record_metrics
 from agentic_graphrag.app.telemetry import save_chain_audit
 from agentic_graphrag.app.tenant_context import tenant_entities
@@ -25,42 +36,25 @@ from agentic_graphrag.app.wiring import (
     _chain_to_data,
     build_executor_for_service,
     build_llm_for_service,
-    cost_units_for_chain,
 )
 from agentic_graphrag.core.constants import MILLISECONDS_PER_SECOND
+from agentic_graphrag.core.evidence_scope import evidence_scope
 from agentic_graphrag.core.reasoning import ReasoningChain
-from agentic_graphrag.governance import audit_events
-from agentic_graphrag.governance.budget import BudgetExceeded
 from agentic_graphrag.observability.context import query_context
-from agentic_graphrag.observability.degradation import (
-    REASON_AUDIT_WRITE_FAILED,
-    ChannelStatus,
-    record_degradation,
-)
 from agentic_graphrag.observability.logging_setup import query_id_var, request_id_var
-from agentic_graphrag.observability.metrics import get_metrics
 from agentic_graphrag.observability.trace import get_tracer
 
 if TYPE_CHECKING:
     from agentic_graphrag.app.query_service import QueryService
 
 MS_PER_SECOND = MILLISECONDS_PER_SECOND
-# Must match MultiLevelBudget.check_and_reserve defaults used by the API path.
-RESERVE_CALLS = 1
-RESERVE_TOKENS = 0
-RESERVE_COST = 0.01
 # Re-export for service_stream / tests.
 __all__ = [
     "MS_PER_SECOND",
     "QUESTION_SPAN_PREVIEW",
-    "RESERVE_CALLS",
-    "RESERVE_COST",
-    "RESERVE_TOKENS",
     "execute_query_chain",
     "execute_run_query",
     "stream_query_events",
-    "_release_budget",
-    "_reserve_budget",
 ]
 
 
@@ -72,11 +66,12 @@ def execute_run_query(
     user_id: str,
 ) -> QueryResultData:
     """Run a full query with cache, budget, audit, and metrics."""
-    cached = _try_answer_cache(svc, req, tenant_id=tenant_id, user_id=user_id)
-    if cached is not None:
-        return cached
-    chain = execute_query_chain(svc, req, tenant_id=tenant_id, user_id=user_id)
-    return _chain_to_data(chain)
+    execution = start_execution(svc, req, tenant_id=tenant_id, user_id=user_id)
+    if direct_events_for(execution) is None:
+        cached = _try_answer_cache(svc, execution)
+        if cached is not None:
+            return cached
+    return _chain_to_data(run_execution(svc, execution))
 
 
 def execute_query_chain(
@@ -92,38 +87,69 @@ def execute_query_chain(
     Returns the full :class:`ReasoningChain` for drivers that need step-level
     detail (eval, CLI). The HTTP path is :func:`execute_run_query`.
     """
-    with query_context(query_id=str(uuid4()), tenant_id=tenant_id, user_id=user_id):
-        return _execute_query_chain(svc, req, tenant_id=tenant_id, user_id=user_id)
+    return run_bounded(
+        svc,
+        req,
+        lambda: run_execution(svc, start_execution(svc, req, tenant_id=tenant_id, user_id=user_id)),
+    )
 
 
-def _execute_query_chain(
-    svc: QueryService,
-    req: QueryRequest,
-    *,
-    tenant_id: str,
-    user_id: str,
-) -> ReasoningChain:
-    t0 = time.perf_counter()
-    _reserve_budget(svc, tenant_id=tenant_id, user_id=user_id)
-    settled = False
+def run_execution(svc: QueryService, execution: QueryExecution) -> ReasoningChain:
+    tenant_id, user_id = execution.tenant_id, execution.user_id
+    with (
+        query_context(query_id=execution.query_id, tenant_id=tenant_id, user_id=user_id),
+        evidence_scope(query_scope(svc, execution)),
+    ):
+        return _execute_query_chain(svc, execution)
+
+
+def direct_events_for(execution: QueryExecution) -> list[tuple[str, object]] | None:
+    return direct_events(
+        execution.req.question,
+        options=QueryOptions(
+            query_id=execution.query_id,
+            requested_mode=execution.policy.requested_mode,
+            fast_preference=execution.policy.fast_preference,
+        ),
+    )
+
+
+def _execute_query_chain(svc: QueryService, execution: QueryExecution) -> ReasoningChain:
+    check_active(execution.deadline)
+    req, tenant_id, user_id = execution.req, execution.tenant_id, execution.user_id
+    settlement = BudgetSettlement(svc, tenant_id, user_id)
+    _reserve(settlement)
+    budget: Any = None
     try:
-        chain = _invoke_agent(svc, req, tenant_id=tenant_id, user_id=user_id)
-        request_id = request_id_var.get()
+        guard_cfg, budget = guard_and_budget(svc, req)
+        guard_cfg = bind_deadline(guard_cfg, budget, execution.deadline)
+        direct = direct_events_for(execution)
+        if direct is not None:
+            chain = cast(ReasoningChain, dict(direct)[EVENT_FINAL_CHAIN])
+        else:
+            chain = _invoke_agent(
+                svc,
+                req,
+                tenant_id=tenant_id,
+                user_id=user_id,
+                execution=execution,
+                guard_budget=(guard_cfg, budget),
+            )
         _finalize_chain(
             chain,
-            t0=t0,
+            execution=execution,
             req=req,
             tenant_id=tenant_id,
             user_id=user_id,
-            request_id=request_id,
+            request_id=request_id_var.get(),
         )
-        _persist_and_commit(svc, req, chain, tenant_id=tenant_id, user_id=user_id)
-        settled = True
+        _persist_and_commit(svc, req, chain, execution=execution, settlement=settlement)
         _record_metrics(chain, tenant_id=tenant_id, user_id=user_id)
         return chain
-    except Exception:
-        if not settled:
-            _release_budget(svc, tenant_id=tenant_id, user_id=user_id)
+    except Exception as exc:
+        if not settlement.deferred:
+            settlement.settle(budget)
+        _record_failure(execution, exc)
         raise
 
 
@@ -144,85 +170,39 @@ def stream_query_events(
     yield from _live(svc, req, tenant_id=tenant_id, user_id=user_id)
 
 
-def _budget_api_error(exc: BudgetExceeded, *, tenant_id: str = "", user_id: str = "") -> ApiError:
-    get_metrics().record_budget_trip(tenant_id=tenant_id)
-    try:
-        audit_events.emit_audit_event(
-            audit_events.BUDGET_EXCEEDED, outcome="denied", tenant_id=tenant_id, user_id=user_id
-        )
-    # ``audit_error`` must not shadow the BudgetExceeded argument used below.
-    except Exception as audit_error:  # noqa: BLE001
-        record_degradation(
-            "audit_events", REASON_AUDIT_WRITE_FAILED, audit_error, severity=ChannelStatus.FAILED
-        )
-    return ApiError(
-        BUDGET_EXCEEDED,
-        "Query budget exceeded",
-        status_code=429,
-        details={"reason": str(exc)},
-    )
-
-
-def _reserve_budget(svc: QueryService, *, tenant_id: str, user_id: str) -> None:
-    if not svc.multi_budget:
-        return
-    try:
-        svc.multi_budget.check_and_reserve(
-            tenant_id=tenant_id,
-            user_id=user_id,
-            estimated_calls=RESERVE_CALLS,
-            estimated_tokens=RESERVE_TOKENS,
-            estimated_cost=RESERVE_COST,
-        )
-    except BudgetExceeded as exc:
-        raise _budget_api_error(exc, tenant_id=tenant_id, user_id=user_id) from exc
-
-
-def _release_budget(svc: QueryService, *, tenant_id: str, user_id: str) -> None:
-    if not svc.multi_budget:
-        return
-    svc.multi_budget.release(
-        tenant_id=tenant_id,
-        user_id=user_id,
-        reserved_calls=RESERVE_CALLS,
-        reserved_tokens=RESERVE_TOKENS,
-        reserved_cost=RESERVE_COST,
-    )
-
-
 def _invoke_agent(
     svc: QueryService,
     req: QueryRequest,
     *,
     tenant_id: str,
     user_id: str,
+    execution: QueryExecution | None = None,
+    guard_budget: tuple[Any, Any] | None = None,
 ) -> ReasoningChain:
-    # ceil so sub-second timeouts (e.g. 500ms) become 1s, never 0 (0 disables).
-    timeout_override = (
-        max(1, math.ceil(req.timeout_ms / MS_PER_SECOND)) if req.timeout_ms is not None else None
-    )
-    guard_cfg = GuardrailConfig.from_app_config(
-        svc.cfg, max_hops=req.max_hops, query_timeout_seconds=timeout_override
-    )
-    budget = svc.multi_budget.query_tracker() if svc.multi_budget else guard_cfg.budget_tracker()
+    run = execution or start_execution(svc, req, tenant_id=tenant_id, user_id=user_id)
+    guard_cfg, budget = guard_budget or guard_and_budget(svc, req)
     trace_ctx = get_tracer().start(
         query_id=query_id_var.get() or None, tenant_id=tenant_id, user_id=user_id
     )
     # Build deps without a process-global lock so concurrent queries can proceed.
+    known_entities = tenant_entities(svc, tenant_id)
+    budget.check_deadline()
     executor = build_executor_for_service(
         bundle=svc.bundle,
         cfg=svc.cfg,
         settings=svc.settings,
         allow_llm=svc.allow_llm,
-        known_entities=tenant_entities(svc, tenant_id),
+        known_entities=known_entities,
         tenant_id=tenant_id or None,
         retrieval_cache=svc.retrieval_cache,
         enable_cache=svc.enable_cache,
+        budget=budget,
     )
+    budget.check_deadline()
     llm = build_llm_for_service(
         allow_llm=svc.allow_llm, settings=svc.settings, cfg=svc.cfg, budget=budget
     )
-    chain = run_agent_with_timeout(
+    chain = run_agent(
         svc,
         req,
         executor=executor,
@@ -234,6 +214,7 @@ def _invoke_agent(
             exc, tenant_id=tenant_id, user_id=user_id
         ),
         tenant_id=tenant_id,
+        options=query_options(svc, run, executor=executor, guard_cfg=guard_cfg, budget=budget),
     )
     # O-9: a run that lost retrieval channels must say so in its response.
     apply_degradation_policy(chain, executor.health, svc.cfg)
@@ -244,7 +225,7 @@ def _invoke_agent(
 def _finalize_chain(
     chain: ReasoningChain,
     *,
-    t0: float,
+    execution: QueryExecution,
     req: QueryRequest,
     tenant_id: str,
     user_id: str,
@@ -252,7 +233,7 @@ def _finalize_chain(
 ) -> None:
     if req.force_agentic:
         chain.metadata = {**(chain.metadata or {}), "force_agentic": True}
-    chain.cost.latency_ms = int((time.perf_counter() - t0) * MS_PER_SECOND)
+    chain.cost.latency_ms = execution.deadline.elapsed_ms()
     chain.metadata = {
         **(chain.metadata or {}),
         "tenant_id": tenant_id,
@@ -260,6 +241,17 @@ def _finalize_chain(
         "query_id": chain.query_id,
         "request_id": request_id,
     }
+    if execution.conversion is not None:
+        chain.metadata["conversion"] = execution.conversion
+    stamp_execution(
+        chain,
+        requested_mode=execution.policy.requested_mode,
+        policy_version=execution.policy.policy_version,
+        total_ms=chain.cost.latency_ms,
+        cache="miss",
+        index_generation=execution.index_generation,
+        **execution.marks,
+    )
 
 
 def _persist_and_commit(
@@ -267,20 +259,21 @@ def _persist_and_commit(
     req: QueryRequest,
     chain: ReasoningChain,
     *,
-    tenant_id: str,
-    user_id: str,
+    execution: QueryExecution,
+    settlement: BudgetSettlement,
 ) -> None:
+    check_active(execution.deadline)
+    enforce_release(svc, execution, chain)
+    check_active(execution.deadline)
     save_chain_audit(svc.audit_store, chain)
     if svc.enable_cache and svc.retrieval_cache is not None:
-        _maybe_cache_answer(svc, req, chain, tenant_id=tenant_id, user_id=user_id)
-    if svc.multi_budget:
-        svc.multi_budget.commit(
-            tenant_id=tenant_id,
-            user_id=user_id,
-            llm_calls=chain.cost.llm_calls,
-            tokens=chain.cost.tokens,
-            cost_units=cost_units_for_chain(chain.cost.llm_calls),
-            reserved_calls=RESERVE_CALLS,
-            reserved_tokens=RESERVE_TOKENS,
-            reserved_cost=RESERVE_COST,
+        _maybe_cache_answer(
+            svc,
+            req,
+            chain,
+            tenant_id=execution.tenant_id,
+            user_id=execution.user_id,
+            policy=execution.policy.cache_key(),
+            index_token=execution.index_generation,
         )
+    settlement.settle_usage(llm_calls=chain.cost.llm_calls, tokens=chain.cost.tokens)

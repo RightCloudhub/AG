@@ -97,6 +97,9 @@ export const PAGE_TEMPLATE = `
   </section>
   <div v-if="p.answer" class="qmeta">
     <span class="qmeta__line">{{ metaLine(p.answer.msg.data) }}</span>
+    <span v-if="tierTag(p.answer.msg.data)" class="tag qmeta__status">{{ tierTag(p.answer.msg.data) }}</span>
+    <span v-if="p.answer.msg.parentQueryId" class="tag qmeta__status" :title="p.answer.msg.parentQueryId">{{ T.answer.deepOf }}</span>
+    <span v-else-if="p.answer.msg.parentVerified === false" class="tag tag--warn qmeta__status">{{ T.answer.deepUnverified }}</span>
     <span v-if="confidenceTag(p.answer.msg.data)" class="tag qmeta__status" :class="confidenceClass(p.answer.msg.data)">{{ confidenceTag(p.answer.msg.data) }}</span>
     <span v-if="degradedTag(p.answer.msg.data)" class="tag qmeta__status" :class="degradedClass(p.answer.msg.data)">{{ degradedTag(p.answer.msg.data) }}</span>
     <div class="qmeta__actions">
@@ -118,6 +121,9 @@ export const PAGE_TEMPLATE = `
       <span class="hint">{{ T.feedback.reasonTitle }}</span>
       <button v-for="r in feedbackReasons" :key="r.id" type="button" class="chip chip--sm" @click="submitFeedback(p.answer.msg, p.answer.index, false, r.id)">{{ r.label }}</button>
     </div>
+  </div>
+  <div v-if="p.answer && canConvert(p.answer.msg.data)" class="qmeta__convert">
+    <button type="button" class="btn btn--secondary btn--sm" :disabled="streaming" :title="T.answer.toDeepHint" @click="convertToDeep(p)"><ag-icon name="plan" :size="14"></ag-icon>{{ T.answer.toDeep }}</button>
   </div>
   <div v-if="p.answer && p.answer.msg.followups?.length" class="followups" :aria-label="T.answer.followups">
     <button v-for="q in p.answer.msg.followups" :key="q" type="button" class="chip" @click="useHint(q)">{{ q }}</button>

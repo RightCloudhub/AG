@@ -5,13 +5,15 @@ from __future__ import annotations
 import json
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from agentic_graphrag.agent.executor import Executor, ExecutorConfig, ExecutorDeps
-from agentic_graphrag.app.contracts import QueryRequest, QueryResultData
+from agentic_graphrag.app.cache_identity import configuration_identity
+from agentic_graphrag.app.contracts import QueryResultData
 from agentic_graphrag.app.degradation_policy import promote_degradation_fields
 from agentic_graphrag.config import (
     AppConfig,
+    GraphRetrievalConfig,
     RetrievalConfig,
     Settings,
     build_llm_provider,
@@ -34,7 +36,7 @@ from agentic_graphrag.retrieval.vector import VectorRetriever
 from agentic_graphrag.stores.factory import StoreBundle
 
 if TYPE_CHECKING:
-    from agentic_graphrag.app.query_service import QueryService
+    pass
 
 ANSWER_CACHE_TTL_SECONDS = 3600.0
 DEFAULT_FUSION_METHOD = FusionMethod.RRF
@@ -80,22 +82,22 @@ def build_executor_for_service(
     retrieval_cache: RetrievalCache | None,
     enable_cache: bool,
     tenant_id: str | None = None,
+    budget: BudgetTracker | None = None,
 ) -> Executor:
     ret = cfg.retrieval
     # One health object per query run, shared by every retriever and the executor
     # so each swallowed failure lands in the same `degraded_channels` list (O-9).
     health = ChannelHealth()
-    reranker = build_reranker(ret.rerank, health=health) if allow_llm else None
+    reranker = build_reranker(ret.rerank, health=health, budget=budget) if allow_llm else None
     vec_k, ft_k = _recall_sizes(ret, reranked=reranker is not None)
-    graph_cfg = ret.graph.model_copy(deep=True)
-    if reranker is not None:
-        pool = ret.rerank.candidate_pool
-        graph_cfg.max_neighbors_per_layer = max(pool, graph_cfg.max_neighbors_per_layer)
-        graph_cfg.max_paths = max(pool, graph_cfg.max_paths)
-        graph_cfg.beam_width = max(pool, graph_cfg.beam_width)
-    graph_ret = GraphRetriever.from_config(bundle.graph, graph_cfg, health=health)
+    graph_ret = GraphRetriever.from_config(
+        bundle.graph,
+        _graph_config(ret, reranked=reranker is not None),
+        health=health,
+        visibility=bundle.visibility,
+    )
     fulltext_ret = FulltextRetriever(bundle.fulltext, top_k=ft_k, health=health)
-    llm_for_embed = _embed_llm(allow_llm=allow_llm, settings=settings, cfg=cfg)
+    llm_for_embed = _embed_llm(allow_llm=allow_llm, settings=settings, cfg=cfg, budget=budget)
     vector_ret = VectorRetriever(bundle.vector, llm_for_embed, top_k=vec_k, health=health)
     deps = ExecutorDeps(
         vector=vector_ret,
@@ -104,6 +106,7 @@ def build_executor_for_service(
         known_entities=known_entities,
         tenant_id=tenant_id,
         health=health,
+        visibility=bundle.visibility,
     )
     config = ExecutorConfig(
         parallel=bool(ret.parallel),
@@ -112,10 +115,23 @@ def build_executor_for_service(
         cache=retrieval_cache if enable_cache and reranker is None else None,
         reranker=reranker,
         candidate_pool=ret.rerank.candidate_pool if reranker is not None else None,
+        cache_policy=configuration_identity(cfg, allow_llm=allow_llm),
     )
     if reranker is not None:
         config.fusion_limit = ret.rerank.top_n or ret.top_k
+    if retrieval_cache is not None:
+        retrieval_cache.tenant_generation = bundle.visibility.generation
     return Executor(graph=graph_ret, deps=deps, config=config)
+
+
+def _graph_config(ret: RetrievalConfig, *, reranked: bool) -> GraphRetrievalConfig:
+    graph = ret.graph.model_copy(deep=True)
+    if reranked:
+        pool = ret.rerank.candidate_pool
+        graph.max_neighbors_per_layer = max(pool, graph.max_neighbors_per_layer)
+        graph.max_paths = max(pool, graph.max_paths)
+        graph.beam_width = max(pool, graph.beam_width)
+    return graph
 
 
 def _recall_sizes(ret: RetrievalConfig, *, reranked: bool) -> tuple[int, int]:
@@ -148,42 +164,15 @@ def _embed_llm(
     allow_llm: bool,
     settings: Settings,
     cfg: AppConfig,
+    budget: BudgetTracker | None = None,
 ) -> LLMClient | MockLLMProvider:
     if allow_llm and settings.llm_api_key:
-        return build_llm_provider(settings=settings, cfg=cfg)
-    return MockLLMProvider()
+        return build_llm_provider(settings=settings, cfg=cfg, budget=budget)
+    return MockLLMProvider(budget=budget)
 
 
 def cost_units_for_chain(llm_calls: int) -> float:
     return max(MIN_COST_UNITS, llm_calls * COST_UNITS_PER_LLM_CALL)
-
-
-def stream_cache_hit_events(
-    svc: QueryService,
-    req: QueryRequest,
-    *,
-    tenant_id: str = "default",
-    user_id: str = "anonymous",
-) -> list[tuple[str, dict[str, Any]]] | None:
-    """Return SSE events for a cached answer, or None on miss."""
-    from agentic_graphrag.app.stream_events import EVENT_ANSWER, EVENT_CACHE_HIT
-
-    if not (svc.enable_cache and svc.retrieval_cache and not req.force_agentic):
-        return None
-    hit = svc.retrieval_cache.get_answer(
-        req.question,
-        tenant_id=tenant_id,
-        user_id=user_id,
-        max_hops=req.max_hops,
-        force_agentic=req.force_agentic,
-        timeout_ms=req.timeout_ms,
-    )
-    if hit is None:
-        return None
-    meta = hit.get("metadata") if isinstance(hit, dict) else None
-    if isinstance(meta, dict) and meta.get("tenant_id") not in (None, tenant_id):
-        return None
-    return [(EVENT_CACHE_HIT, {"query_id": hit.get("query_id")}), (EVENT_ANSWER, hit)]
 
 
 def _load_seed_graph(graph: GraphStore, triples: list[Triple]) -> None:

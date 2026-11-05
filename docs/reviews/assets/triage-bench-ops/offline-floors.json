@@ -1,0 +1,2942 @@
+[
+  {
+    "name": "poc",
+    "command": [
+      ".venv/bin/agr-run-cases",
+      "--no-llm",
+      "--memory-graph",
+      "--cases",
+      "evals/datasets/poc_cases.jsonl",
+      "--out",
+      "$EVAL_OUT/poc",
+      "--run-name",
+      "poc"
+    ],
+    "accuracy": {
+      "total": 31,
+      "correct": 31,
+      "accuracy": 1.0,
+      "accuracy_pct": 100.0,
+      "cases": [
+        {
+          "case_id": "poc-2hop-01",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "poc-2hop-02",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Orion Systems and Meridian Capital",
+          "prediction": "Meridian Capital and Orion Systems"
+        },
+        {
+          "case_id": "poc-2hop-03",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "QuantumEdge Server and EdgeLite Workstation",
+          "prediction": "QuantumEdge Server and EdgeLite Workstation"
+        },
+        {
+          "case_id": "poc-2hop-04",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Marcus Chen worked at Orion Systems",
+          "prediction": "Marcus Chen"
+        },
+        {
+          "case_id": "poc-2hop-05",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Helix Compute",
+          "prediction": "Helix Compute"
+        },
+        {
+          "case_id": "poc-2hop-06",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Priya Nair worked at Meridian Capital",
+          "prediction": "Meridian Capital"
+        },
+        {
+          "case_id": "poc-2hop-07",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "BrightLink Logistics",
+          "prediction": "BrightLink Logistics"
+        },
+        {
+          "case_id": "poc-2hop-08",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "SiliconForge and Harbor Components",
+          "prediction": "Harbor Components and SiliconForge"
+        },
+        {
+          "case_id": "poc-2hop-09",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "HelixCore Server and HelixEdge Appliance",
+          "prediction": "HelixEdge Appliance and HelixCore Server"
+        },
+        {
+          "case_id": "poc-2hop-10",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Apex Holdings",
+          "prediction": "Apex Holdings"
+        },
+        {
+          "case_id": "poc-2hop-11",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Grace Liu",
+          "prediction": "Grace Liu"
+        },
+        {
+          "case_id": "poc-2hop-12",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Daniel Okafor",
+          "prediction": "Daniel Okafor"
+        },
+        {
+          "case_id": "poc-2hop-13",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lumen Photonics",
+          "prediction": "Lumen Photonics"
+        },
+        {
+          "case_id": "poc-2hop-14",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Amara Osei worked at Harbor Components",
+          "prediction": "Amara Osei"
+        },
+        {
+          "case_id": "poc-2hop-15",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Singapore",
+          "prediction": "Singapore"
+        },
+        {
+          "case_id": "poc-2hop-16",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sofia Lindqvist",
+          "prediction": "Sofia Lindqvist"
+        },
+        {
+          "case_id": "poc-3hop-01",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Orion Systems and Meridian Capital",
+          "prediction": "Meridian Capital and Orion Systems"
+        },
+        {
+          "case_id": "poc-3hop-02",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "SiliconForge (and BrightLink Logistics as logistics supplier)",
+          "prediction": "SiliconForge"
+        },
+        {
+          "case_id": "poc-3hop-03",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Priya Nair",
+          "prediction": "Priya Nair"
+        },
+        {
+          "case_id": "poc-3hop-04",
+          "correct": true,
+          "score": 1.0,
+          "method": "yes_no",
+          "gold": "Yes",
+          "prediction": "Yes"
+        },
+        {
+          "case_id": "poc-3hop-05",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Harbor Partnership 2024",
+          "prediction": "Harbor Partnership 2024"
+        },
+        {
+          "case_id": "poc-3hop-06",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Apex Holdings",
+          "prediction": "Apex Holdings"
+        },
+        {
+          "case_id": "poc-3hop-07",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Priya Nair",
+          "prediction": "Priya Nair"
+        },
+        {
+          "case_id": "poc-3hop-08",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lumen Photonics",
+          "prediction": "Lumen Photonics"
+        },
+        {
+          "case_id": "poc-3hop-09",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lee Min-jun",
+          "prediction": "Lee Min-jun"
+        },
+        {
+          "case_id": "poc-3hop-10",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Helix Series C 2023",
+          "prediction": "Helix Series C 2023"
+        },
+        {
+          "case_id": "poc-open-01",
+          "correct": true,
+          "score": 0.7273,
+          "method": "token_overlap",
+          "gold": "Elena is CEO of Apex Holdings which owns NovaTech Industries which produces QuantumEdge Server",
+          "prediction": "QuantumEdge Server <-[PRODUCES#db19ee83f9c8b0c5]- NovaTech Industries -[SUBSIDIARY_OF#ef3064fb09170f8b]-> Apex Holdings <-[CEO_OF#88ca36c8bb8718ef]- Elena Varga → QuantumEdge Server <-[PRODUCES#db19ee83f9c8b0c5]- NovaTech Industries <-[PARENT_OF#9b177e2930f6c235]- Apex Holdings <-[CEO_OF#88ca36c8bb8"
+        },
+        {
+          "case_id": "poc-open-02",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "They compete; share suppliers SiliconForge and BrightLink Logistics",
+          "prediction": "They compete; share suppliers BrightLink Logistics and SiliconForge"
+        },
+        {
+          "case_id": "poc-open-03",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga and Priya Nair",
+          "prediction": "Elena Varga and Priya Nair"
+        },
+        {
+          "case_id": "poc-open-04",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "SiliconForge and Lumen Photonics",
+          "prediction": "SiliconForge | SiliconForge -[LOCATED_IN]-> Hsinchu (Company) | Lumen Photonics -[LOCATED_IN]-> Hsinchu (Company)"
+        },
+        {
+          "case_id": "poc-open-05",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Elena Varga, Marcus Chen and Sofia Lindqvist",
+          "prediction": "Elena Varga and Sofia Lindqvist and Marcus Chen"
+        }
+      ],
+      "strict": {
+        "total": 24,
+        "set_recall": 24,
+        "exact_set": 24,
+        "exact_set_pct": 100.0,
+        "extra_entities": 0
+      }
+    },
+    "floor": "OK offline eval: 31/31 (floor 30)",
+    "floor_command": [
+      ".venv/bin/python",
+      "scripts/check_eval_floor.py",
+      "$EVAL_OUT/poc/poc_accuracy.json",
+      "--min-correct",
+      "30",
+      "--total",
+      "31"
+    ],
+    "trace_sha256": "ba0f0cf75ce66ee440d50a769d87a7831ed449c987bfe66d458e5931e8b4513c",
+    "minimum_correct": 30,
+    "checked_minimum_correct": 30,
+    "environment": {
+      "AGR_RUNTIME_DIR": "$EVAL_OUT/runtime-poc",
+      "AGR_USE_LIVE_STORES": "0",
+      "AGR_ALLOW_LLM": "0",
+      "PYTHONPATH": "src",
+      "AGR_PROFILE": "unset"
+    }
+  },
+  {
+    "name": "poc-triage",
+    "command": [
+      ".venv/bin/agr-run-cases",
+      "--no-llm",
+      "--memory-graph",
+      "--cases",
+      "evals/datasets/poc_cases.jsonl",
+      "--out",
+      "$EVAL_OUT/poc-triage",
+      "--run-name",
+      "poc-triage",
+      "--enable-triage"
+    ],
+    "accuracy": {
+      "total": 31,
+      "correct": 31,
+      "accuracy": 1.0,
+      "accuracy_pct": 100.0,
+      "cases": [
+        {
+          "case_id": "poc-2hop-01",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "poc-2hop-02",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Orion Systems and Meridian Capital",
+          "prediction": "Meridian Capital and Orion Systems"
+        },
+        {
+          "case_id": "poc-2hop-03",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "QuantumEdge Server and EdgeLite Workstation",
+          "prediction": "QuantumEdge Server and EdgeLite Workstation"
+        },
+        {
+          "case_id": "poc-2hop-04",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Marcus Chen worked at Orion Systems",
+          "prediction": "Marcus Chen"
+        },
+        {
+          "case_id": "poc-2hop-05",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Helix Compute",
+          "prediction": "Helix Compute"
+        },
+        {
+          "case_id": "poc-2hop-06",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Priya Nair worked at Meridian Capital",
+          "prediction": "Meridian Capital"
+        },
+        {
+          "case_id": "poc-2hop-07",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "BrightLink Logistics",
+          "prediction": "BrightLink Logistics"
+        },
+        {
+          "case_id": "poc-2hop-08",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "SiliconForge and Harbor Components",
+          "prediction": "Harbor Components and SiliconForge"
+        },
+        {
+          "case_id": "poc-2hop-09",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "HelixCore Server and HelixEdge Appliance",
+          "prediction": "HelixEdge Appliance and HelixCore Server"
+        },
+        {
+          "case_id": "poc-2hop-10",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Apex Holdings",
+          "prediction": "Apex Holdings"
+        },
+        {
+          "case_id": "poc-2hop-11",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Grace Liu",
+          "prediction": "Grace Liu"
+        },
+        {
+          "case_id": "poc-2hop-12",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Daniel Okafor",
+          "prediction": "Daniel Okafor"
+        },
+        {
+          "case_id": "poc-2hop-13",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lumen Photonics",
+          "prediction": "Lumen Photonics"
+        },
+        {
+          "case_id": "poc-2hop-14",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Amara Osei worked at Harbor Components",
+          "prediction": "Amara Osei"
+        },
+        {
+          "case_id": "poc-2hop-15",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Singapore",
+          "prediction": "Singapore"
+        },
+        {
+          "case_id": "poc-2hop-16",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sofia Lindqvist",
+          "prediction": "Sofia Lindqvist"
+        },
+        {
+          "case_id": "poc-3hop-01",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Orion Systems and Meridian Capital",
+          "prediction": "Meridian Capital and Orion Systems"
+        },
+        {
+          "case_id": "poc-3hop-02",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "SiliconForge (and BrightLink Logistics as logistics supplier)",
+          "prediction": "SiliconForge"
+        },
+        {
+          "case_id": "poc-3hop-03",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Priya Nair",
+          "prediction": "Priya Nair"
+        },
+        {
+          "case_id": "poc-3hop-04",
+          "correct": true,
+          "score": 1.0,
+          "method": "yes_no",
+          "gold": "Yes",
+          "prediction": "Yes"
+        },
+        {
+          "case_id": "poc-3hop-05",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Harbor Partnership 2024",
+          "prediction": "Harbor Partnership 2024"
+        },
+        {
+          "case_id": "poc-3hop-06",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Apex Holdings",
+          "prediction": "Apex Holdings"
+        },
+        {
+          "case_id": "poc-3hop-07",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Priya Nair",
+          "prediction": "Priya Nair"
+        },
+        {
+          "case_id": "poc-3hop-08",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lumen Photonics",
+          "prediction": "Lumen Photonics"
+        },
+        {
+          "case_id": "poc-3hop-09",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lee Min-jun",
+          "prediction": "Lee Min-jun"
+        },
+        {
+          "case_id": "poc-3hop-10",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Helix Series C 2023",
+          "prediction": "Helix Series C 2023"
+        },
+        {
+          "case_id": "poc-open-01",
+          "correct": true,
+          "score": 0.7273,
+          "method": "token_overlap",
+          "gold": "Elena is CEO of Apex Holdings which owns NovaTech Industries which produces QuantumEdge Server",
+          "prediction": "QuantumEdge Server <-[PRODUCES#db19ee83f9c8b0c5]- NovaTech Industries -[SUBSIDIARY_OF#ef3064fb09170f8b]-> Apex Holdings <-[CEO_OF#88ca36c8bb8718ef]- Elena Varga → QuantumEdge Server <-[PRODUCES#db19ee83f9c8b0c5]- NovaTech Industries <-[PARENT_OF#9b177e2930f6c235]- Apex Holdings <-[CEO_OF#88ca36c8bb8"
+        },
+        {
+          "case_id": "poc-open-02",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "They compete; share suppliers SiliconForge and BrightLink Logistics",
+          "prediction": "They compete; share suppliers BrightLink Logistics and SiliconForge"
+        },
+        {
+          "case_id": "poc-open-03",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga and Priya Nair",
+          "prediction": "Elena Varga and Priya Nair"
+        },
+        {
+          "case_id": "poc-open-04",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "SiliconForge and Lumen Photonics",
+          "prediction": "SiliconForge | SiliconForge -[LOCATED_IN]-> Hsinchu (Company) | Lumen Photonics -[LOCATED_IN]-> Hsinchu (Company)"
+        },
+        {
+          "case_id": "poc-open-05",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Elena Varga, Marcus Chen and Sofia Lindqvist",
+          "prediction": "Elena Varga and Sofia Lindqvist and Marcus Chen"
+        }
+      ],
+      "strict": {
+        "total": 24,
+        "set_recall": 24,
+        "exact_set": 24,
+        "exact_set_pct": 100.0,
+        "extra_entities": 0
+      }
+    },
+    "floor": "OK offline eval: 31/31 (floor 30)",
+    "floor_command": [
+      ".venv/bin/python",
+      "scripts/check_eval_floor.py",
+      "$EVAL_OUT/poc-triage/poc_accuracy.json",
+      "--min-correct",
+      "30",
+      "--total",
+      "31"
+    ],
+    "trace_sha256": "79cc7cce99d07e3983e8ddc31ad6020e1733a1d27416f89dbbf87a34c8f526e7",
+    "minimum_correct": 30,
+    "checked_minimum_correct": 30,
+    "environment": {
+      "AGR_RUNTIME_DIR": "$EVAL_OUT/runtime-poc-triage",
+      "AGR_USE_LIVE_STORES": "0",
+      "AGR_ALLOW_LLM": "0",
+      "PYTHONPATH": "src",
+      "AGR_PROFILE": "unset"
+    }
+  },
+  {
+    "name": "compositional",
+    "command": [
+      ".venv/bin/agr-run-cases",
+      "--no-llm",
+      "--memory-graph",
+      "--cases",
+      "evals/datasets/probe_compositional.jsonl",
+      "--out",
+      "$EVAL_OUT/compositional",
+      "--run-name",
+      "compositional",
+      "--seed-triples",
+      "data/processed/pilot_triples.jsonl"
+    ],
+    "accuracy": {
+      "total": 54,
+      "correct": 54,
+      "accuracy": 1.0,
+      "accuracy_pct": 100.0,
+      "cases": [
+        {
+          "case_id": "probe-p4_ceo_parent_comp_prod-Ivory_PayRail",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim and Tom Hughes",
+          "prediction": "David Kim and Tom Hughes"
+        },
+        {
+          "case_id": "probe-p4_ceo_parent_comp_prod-Frost_Lakehouse",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "probe-p4_ceo_parent_comp_prod-Riverbank_Score",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim",
+          "prediction": "David Kim"
+        },
+        {
+          "case_id": "probe-p4_ceo_parent_comp_prod-HelixCore_Server",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga and Marcus Chen",
+          "prediction": "Elena Varga and Marcus Chen"
+        },
+        {
+          "case_id": "probe-p4_ceo_parent_comp_prod-Harbor_Turbine_Ctrl",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Ingrid Solberg",
+          "prediction": "Ingrid Solberg"
+        },
+        {
+          "case_id": "probe-p4_ceo_parent_comp_prod-Yellowstone_Map_API",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "probe-p3_prior_ceo_parent-Indigo_Pharma_IT",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Indigo Pharma IT",
+          "prediction": "Indigo Pharma IT"
+        },
+        {
+          "case_id": "probe-p3_prior_ceo_parent-Sable_Insurance_AI",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sable Insurance AI",
+          "prediction": "Sable Insurance AI"
+        },
+        {
+          "case_id": "probe-p3_prior_ceo_parent-Atlas_Mobility",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Falcon Logistics",
+          "prediction": "Falcon Logistics"
+        },
+        {
+          "case_id": "probe-p3_prior_ceo_parent-Kite_Drones",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Kite Drones",
+          "prediction": "Kite Drones"
+        },
+        {
+          "case_id": "probe-p3_prior_ceo_parent-Jasper_Boards",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Meridian Capital",
+          "prediction": "Meridian Capital"
+        },
+        {
+          "case_id": "probe-p3_prior_ceo_parent-Riverbank_Credit",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Zephyr Ventures",
+          "prediction": "Zephyr Ventures"
+        },
+        {
+          "case_id": "probe-rel_clause_ceo-Cascade_Sequencer",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sara Patel",
+          "prediction": "Sara Patel"
+        },
+        {
+          "case_id": "probe-rel_clause_ceo-Glacier_Climate_Graph",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Bjorn Einarsson",
+          "prediction": "Bjorn Einarsson"
+        },
+        {
+          "case_id": "probe-rel_clause_ceo-Lattice_Train_Hub",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Jean Dupont",
+          "prediction": "Jean Dupont"
+        },
+        {
+          "case_id": "probe-rel_clause_ceo-EdgeLite_Workstation",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Marcus Chen",
+          "prediction": "Marcus Chen"
+        },
+        {
+          "case_id": "probe-rel_clause_ceo-Amber_PlaceRoute",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lars Bakker",
+          "prediction": "Lars Bakker"
+        },
+        {
+          "case_id": "probe-rel_clause_ceo-Drift_Storefront",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Jordan Lee",
+          "prediction": "Jordan Lee"
+        },
+        {
+          "case_id": "probe-lead_owns_producer-Orbit_Link_Modem",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Zenith Aerospace",
+          "prediction": "Zenith Aerospace"
+        },
+        {
+          "case_id": "probe-lead_owns_producer-Northwind_Insight_Suite",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Apex Holdings",
+          "prediction": "Apex Holdings"
+        },
+        {
+          "case_id": "probe-lead_owns_producer-Amber_PlaceRoute",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Vertex Chips",
+          "prediction": "Vertex Chips"
+        },
+        {
+          "case_id": "probe-lead_owns_producer-QuantumEdge_Server",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Apex Holdings",
+          "prediction": "Apex Holdings"
+        },
+        {
+          "case_id": "probe-lead_owns_producer-Yellowstone_Map_API",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Frost Data",
+          "prediction": "Frost Data"
+        },
+        {
+          "case_id": "probe-lead_owns_producer-Lattice_Train_Hub",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Polaris Cloud",
+          "prediction": "Polaris Cloud"
+        },
+        {
+          "case_id": "probe-parent_of_parent-Mosaic_Retail",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Apex Holdings",
+          "prediction": "Apex Holdings"
+        },
+        {
+          "case_id": "probe-parent_of_parent-Nexus_Harbor",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Apex Holdings",
+          "prediction": "Apex Holdings"
+        },
+        {
+          "case_id": "probe-parent_of_parent-Lotus_FinOps",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Meridian Capital",
+          "prediction": "Meridian Capital"
+        },
+        {
+          "case_id": "probe-parent_of_parent-Yarrow_Materials",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Apex Holdings",
+          "prediction": "Apex Holdings"
+        },
+        {
+          "case_id": "probe-parent_of_parent-BluePeak_Cloud",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Orion Systems",
+          "prediction": "Orion Systems"
+        },
+        {
+          "case_id": "probe-parent_of_parent-Lattice_AI",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Orion Systems",
+          "prediction": "Orion Systems"
+        },
+        {
+          "case_id": "probe-event_of_parent-Yellowstone_Data",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Frost Yellowstone Data Merge",
+          "prediction": "Frost Yellowstone Data Merge"
+        },
+        {
+          "case_id": "probe-event_of_parent-Solstice_Solar",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Redwood Solstice Grid Deal",
+          "prediction": "Redwood Solstice Grid Deal"
+        },
+        {
+          "case_id": "probe-event_of_parent-Glacier_Analytics",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Frost Yellowstone Data Merge",
+          "prediction": "Frost Yellowstone Data Merge"
+        },
+        {
+          "case_id": "probe-event_of_parent-Delta_Fabrication",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Harbor Partnership 2024 and Meridian Apex Growth Fund Close and NovaTech Edge Labs Spin-in and Titan Yarrow Materials Supply Pact",
+          "prediction": "Harbor Partnership 2024 and Meridian Apex Growth Fund Close and NovaTech Edge Labs Spin-in and Titan Yarrow Materials Supply Pact"
+        },
+        {
+          "case_id": "probe-event_of_parent-BluePeak_Cloud",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Polaris BluePeak Merger Talks",
+          "prediction": "Polaris BluePeak Merger Talks"
+        },
+        {
+          "case_id": "probe-event_of_parent-Ivory_Payments",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Meridian Apex Growth Fund Close and Riverbank Sable Risk Graph Launch",
+          "prediction": "Meridian Apex Growth Fund Close and Riverbank Sable Risk Graph Launch"
+        },
+        {
+          "case_id": "probe-synonym_chief_exec-Wren_Audio_AI",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Mia Torres",
+          "prediction": "Mia Torres"
+        },
+        {
+          "case_id": "probe-synonym_chief_exec-Quill_Publishing_AI",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Mia Torres",
+          "prediction": "Mia Torres"
+        },
+        {
+          "case_id": "probe-synonym_chief_exec-Indigo_Pharma_IT",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Helena Berger",
+          "prediction": "Helena Berger"
+        },
+        {
+          "case_id": "probe-synonym_chief_exec-Polaris_Cloud",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Amelia Brooks",
+          "prediction": "Amelia Brooks"
+        },
+        {
+          "case_id": "probe-synonym_chief_exec-Riverbank_Credit",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim",
+          "prediction": "David Kim"
+        },
+        {
+          "case_id": "probe-synonym_chief_exec-Amber_Logic",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Ananya Iyer",
+          "prediction": "Ananya Iyer"
+        },
+        {
+          "case_id": "probe-ceo_comp_of_parent-Glacier_Analytics",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Nora Lindqvist",
+          "prediction": "Nora Lindqvist"
+        },
+        {
+          "case_id": "probe-ceo_comp_of_parent-Amber_Logic",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Hiro Tanaka",
+          "prediction": "Hiro Tanaka"
+        },
+        {
+          "case_id": "probe-ceo_comp_of_parent-Violet_Optics",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Hiro Tanaka",
+          "prediction": "Hiro Tanaka"
+        },
+        {
+          "case_id": "probe-ceo_comp_of_parent-Indigo_Pharma_IT",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sara Patel",
+          "prediction": "Sara Patel"
+        },
+        {
+          "case_id": "probe-ceo_comp_of_parent-Yarrow_Materials",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Frank Mueller",
+          "prediction": "Frank Mueller"
+        },
+        {
+          "case_id": "probe-ceo_comp_of_parent-Atlas_Mobility",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Erik Johansson",
+          "prediction": "Erik Johansson"
+        },
+        {
+          "case_id": "probe-constraint-Chris_Nguyen-Glacier_Analytics",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Chris Nguyen",
+          "prediction": "Chris Nguyen"
+        },
+        {
+          "case_id": "probe-constraint-Sara_Patel-Coral_Reef_Bio",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sara Patel",
+          "prediction": "Sara Patel"
+        },
+        {
+          "case_id": "probe-constraint-David_Kim-Zephyr_Ventures",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim",
+          "prediction": "David Kim"
+        },
+        {
+          "case_id": "probe-constraint-Hiro_Tanaka-Ember_Foundry",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Hiro Tanaka",
+          "prediction": "Hiro Tanaka"
+        },
+        {
+          "case_id": "probe-constraint-Erik_Johansson-Willow_Telecom",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Erik Johansson",
+          "prediction": "Erik Johansson"
+        },
+        {
+          "case_id": "probe-constraint-Mia_Torres-Wren_Audio_AI",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Mia Torres",
+          "prediction": "Mia Torres"
+        }
+      ],
+      "strict": {
+        "total": 54,
+        "set_recall": 54,
+        "exact_set": 54,
+        "exact_set_pct": 100.0,
+        "extra_entities": 0
+      }
+    },
+    "floor": "OK offline eval: 54/54 (floor 54)",
+    "floor_command": [
+      ".venv/bin/python",
+      "scripts/check_eval_floor.py",
+      "$EVAL_OUT/compositional/poc_accuracy.json",
+      "--min-correct",
+      "54",
+      "--total",
+      "54"
+    ],
+    "trace_sha256": "4bd0124c16a2c87b2ed7adb5aaa2f63a688f487ba66f1e6d4fb65ff8aa3962d5",
+    "minimum_correct": 52,
+    "checked_minimum_correct": 54,
+    "environment": {
+      "AGR_RUNTIME_DIR": "$EVAL_OUT/runtime-compositional",
+      "AGR_USE_LIVE_STORES": "0",
+      "AGR_ALLOW_LLM": "0",
+      "PYTHONPATH": "src",
+      "AGR_PROFILE": "unset"
+    }
+  },
+  {
+    "name": "negative",
+    "command": [
+      ".venv/bin/agr-run-cases",
+      "--no-llm",
+      "--memory-graph",
+      "--cases",
+      "evals/datasets/probe_negative.jsonl",
+      "--out",
+      "$EVAL_OUT/negative",
+      "--run-name",
+      "negative",
+      "--seed-triples",
+      "data/processed/pilot_triples.jsonl"
+    ],
+    "accuracy": {
+      "total": 20,
+      "correct": 20,
+      "accuracy": 1.0,
+      "accuracy_pct": 100.0,
+      "cases": [
+        {
+          "case_id": "neg-noparent-Vertex_Chips",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: vertex chips parent_of amber logic company。"
+        },
+        {
+          "case_id": "neg-noparent-Helix_Compute",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: helix compute parent_of jasper boards company。"
+        },
+        {
+          "case_id": "neg-noparent-Jade_Mobility",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: jade mobility parent_of ridge battery company。"
+        },
+        {
+          "case_id": "neg-noparent-Ironclad_LegalTech",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: grace lee ceo_of ironclad legaltech person; ironclad legaltech produces ironclad contract ai product。"
+        },
+        {
+          "case_id": "neg-noparent-Lumen_Networks",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: lumen networks parent_of willow telecom company。"
+        },
+        {
+          "case_id": "neg-noparent-Horizon_Optics",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: horizon optics parent_of violet optics company。"
+        },
+        {
+          "case_id": "neg-noparent-SiliconForge",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: amber logic competes_with siliconforge company; cedar semiconductor competes_with ember foundry company; ember foundry competes_with cedar semiconductor company; hans richter ceo_of ember foundry person; hiro tanaka c"
+        },
+        {
+          "case_id": "neg-noparent-Terra_Farm_Tech",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: kinetic sensors competes_with terra farm tech company; kinetic sensors supplies_for terra yield os company; summit robotics parent_of kinetic sensors company; summit robotics parent_of kite drones company; terra farm "
+        },
+        {
+          "case_id": "neg-noparent3-Redwood_Energy",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: diego santos ceo_of solstice solar person; harbor wind competes_with solstice solar company; ingrid solberg ceo_of redwood energy person; redwood energy parent_of harbor wind company; redwood energy parent_of solstice"
+        },
+        {
+          "case_id": "neg-noparent3-Apex_Holdings",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: aisha rahman ceo_of atlas mobility person; apex holdings parent_of brightlink logistics company; apex holdings parent_of delta fabrication company; apex holdings parent_of northwind analytics company; apex holdings pa"
+        },
+        {
+          "case_id": "neg-noparent3-Harbor_Components",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: harbor components supplies_for granite array product; harbor components supplies_for quantumedge server product; siliconforge supplies_for edgelite workstation product; siliconforge supplies_for ember 7nm node product"
+        },
+        {
+          "case_id": "neg-noparent3-Cascade_Bio",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: cascade bio parent_of coral reef bio company; cascade bio supplies_for coral reef assay company; coral reef bio produces coral reef assay product; coral reef bio subsidiary_of cascade bio company; sara patel ceo_of ca"
+        },
+        {
+          "case_id": "neg-typebreak-Umbra_MRI_Core",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: umbra imaging produces umbra mri core company; umbra imaging produces umbra mri core product。"
+        },
+        {
+          "case_id": "neg-typebreak-Nimbus_Shield",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: nimbus security produces nimbus shield company; nimbus security produces nimbus shield product。"
+        },
+        {
+          "case_id": "neg-typebreak-CedarLink_FPGA",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: cedar semiconductor produces cedarlink fpga company; cedar semiconductor produces cedarlink fpga product。"
+        },
+        {
+          "case_id": "neg-typebreak-Cascade_Sequencer",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: relation chain unresolved (a hop found no qualifying edge)。已探索路径摘要: cascade bio produces cascade sequencer company; cascade bio produces cascade sequencer product。"
+        },
+        {
+          "case_id": "neg-phantom-0",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "neg-phantom-1",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "neg-phantom-2",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "neg-phantom-3",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        }
+      ],
+      "strict": {
+        "total": 0,
+        "set_recall": 0,
+        "exact_set": 0,
+        "exact_set_pct": 0.0,
+        "extra_entities": 0
+      }
+    },
+    "floor": "OK offline eval: 20/20 (floor 20)",
+    "floor_command": [
+      ".venv/bin/python",
+      "scripts/check_eval_floor.py",
+      "$EVAL_OUT/negative/poc_accuracy.json",
+      "--min-correct",
+      "20",
+      "--total",
+      "20"
+    ],
+    "trace_sha256": "f15415df45c1b9e8c0f1957757f8ea004b26a7605850a0ebf8ffdfb2e8e5b840",
+    "minimum_correct": 19,
+    "checked_minimum_correct": 20,
+    "environment": {
+      "AGR_RUNTIME_DIR": "$EVAL_OUT/runtime-negative",
+      "AGR_USE_LIVE_STORES": "0",
+      "AGR_ALLOW_LLM": "0",
+      "PYTHONPATH": "src",
+      "AGR_PROFILE": "unset"
+    }
+  },
+  {
+    "name": "g2",
+    "command": [
+      ".venv/bin/agr-run-cases",
+      "--no-llm",
+      "--memory-graph",
+      "--cases",
+      "evals/datasets/g2_all.jsonl",
+      "--out",
+      "$EVAL_OUT/g2",
+      "--run-name",
+      "g2",
+      "--seed-triples",
+      "data/processed/pilot_triples.jsonl"
+    ],
+    "accuracy": {
+      "total": 200,
+      "correct": 200,
+      "accuracy": 1.0,
+      "accuracy_pct": 100.0,
+      "cases": [
+        {
+          "case_id": "g2-2hop-0001",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "g2-2hop-0002",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "g2-2hop-0003",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "g2-2hop-0004",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Amelia Brooks",
+          "prediction": "Amelia Brooks"
+        },
+        {
+          "case_id": "g2-2hop-0005",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sofia Alvarez",
+          "prediction": "Sofia Alvarez"
+        },
+        {
+          "case_id": "g2-2hop-0006",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim",
+          "prediction": "David Kim"
+        },
+        {
+          "case_id": "g2-2hop-0007",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "g2-2hop-0008",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Amelia Brooks",
+          "prediction": "Amelia Brooks"
+        },
+        {
+          "case_id": "g2-2hop-0009",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim",
+          "prediction": "David Kim"
+        },
+        {
+          "case_id": "g2-2hop-0010",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lina Schneider",
+          "prediction": "Lina Schneider"
+        },
+        {
+          "case_id": "g2-2hop-0011",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Owen Murphy",
+          "prediction": "Owen Murphy"
+        },
+        {
+          "case_id": "g2-2hop-0012",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Nora Lindqvist",
+          "prediction": "Nora Lindqvist"
+        },
+        {
+          "case_id": "g2-2hop-0013",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sofia Alvarez",
+          "prediction": "Sofia Alvarez"
+        },
+        {
+          "case_id": "g2-2hop-0014",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim",
+          "prediction": "David Kim"
+        },
+        {
+          "case_id": "g2-2hop-0015",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Ingrid Solberg",
+          "prediction": "Ingrid Solberg"
+        },
+        {
+          "case_id": "g2-2hop-0016",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "g2-2hop-0017",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Erik Johansson",
+          "prediction": "Erik Johansson"
+        },
+        {
+          "case_id": "g2-2hop-0018",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Chris Nguyen",
+          "prediction": "Chris Nguyen"
+        },
+        {
+          "case_id": "g2-2hop-0019",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Ananya Iyer",
+          "prediction": "Ananya Iyer"
+        },
+        {
+          "case_id": "g2-2hop-0020",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Owen Murphy",
+          "prediction": "Owen Murphy"
+        },
+        {
+          "case_id": "g2-2hop-0021",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sara Patel",
+          "prediction": "Sara Patel"
+        },
+        {
+          "case_id": "g2-2hop-0022",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sofia Alvarez",
+          "prediction": "Sofia Alvarez"
+        },
+        {
+          "case_id": "g2-2hop-0023",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sam Ortiz",
+          "prediction": "Sam Ortiz"
+        },
+        {
+          "case_id": "g2-2hop-0024",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Ingrid Solberg",
+          "prediction": "Ingrid Solberg"
+        },
+        {
+          "case_id": "g2-2hop-0025",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Helena Berger",
+          "prediction": "Helena Berger"
+        },
+        {
+          "case_id": "g2-2hop-0026",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Priya Nair",
+          "prediction": "Priya Nair"
+        },
+        {
+          "case_id": "g2-2hop-0027",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lina Schneider",
+          "prediction": "Lina Schneider"
+        },
+        {
+          "case_id": "g2-2hop-0028",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Tom Hughes",
+          "prediction": "Tom Hughes"
+        },
+        {
+          "case_id": "g2-2hop-0029",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim",
+          "prediction": "David Kim"
+        },
+        {
+          "case_id": "g2-2hop-0030",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Marcus Chen",
+          "prediction": "Marcus Chen"
+        },
+        {
+          "case_id": "g2-2hop-0031",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Claire Moreau",
+          "prediction": "Claire Moreau"
+        },
+        {
+          "case_id": "g2-2hop-0032",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Amelia Brooks",
+          "prediction": "Amelia Brooks"
+        },
+        {
+          "case_id": "g2-2hop-0033",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Mia Torres",
+          "prediction": "Mia Torres"
+        },
+        {
+          "case_id": "g2-2hop-0034",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Min-jun Park",
+          "prediction": "Min-jun Park"
+        },
+        {
+          "case_id": "g2-2hop-0035",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Klara Bauer",
+          "prediction": "Klara Bauer"
+        },
+        {
+          "case_id": "g2-2hop-0036",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Kenji Mori",
+          "prediction": "Kenji Mori"
+        },
+        {
+          "case_id": "g2-2hop-0037",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Mia Torres",
+          "prediction": "Mia Torres"
+        },
+        {
+          "case_id": "g2-2hop-0038",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Helen Cartwright",
+          "prediction": "Helen Cartwright"
+        },
+        {
+          "case_id": "g2-2hop-0039",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim",
+          "prediction": "David Kim"
+        },
+        {
+          "case_id": "g2-2hop-0040",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Orion Systems and Meridian Capital",
+          "prediction": "Meridian Capital and Orion Systems"
+        },
+        {
+          "case_id": "g2-2hop-0041",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Orion Systems",
+          "prediction": "Orion Systems"
+        },
+        {
+          "case_id": "g2-2hop-0042",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Meridian Capital",
+          "prediction": "Meridian Capital"
+        },
+        {
+          "case_id": "g2-2hop-0043",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Ember Foundry",
+          "prediction": "Ember Foundry"
+        },
+        {
+          "case_id": "g2-2hop-0044",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Falcon Logistics",
+          "prediction": "Falcon Logistics"
+        },
+        {
+          "case_id": "g2-2hop-0045",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Ridge Battery",
+          "prediction": "Ridge Battery"
+        },
+        {
+          "case_id": "g2-2hop-0046",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Polaris Cloud",
+          "prediction": "Polaris Cloud"
+        },
+        {
+          "case_id": "g2-2hop-0047",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Zephyr Ventures",
+          "prediction": "Zephyr Ventures"
+        },
+        {
+          "case_id": "g2-2hop-0048",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Frost Data",
+          "prediction": "Frost Data"
+        },
+        {
+          "case_id": "g2-2hop-0049",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Orion Systems and BluePeak Cloud",
+          "prediction": "BluePeak Cloud and Orion Systems"
+        },
+        {
+          "case_id": "g2-2hop-0050",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Kite Drones",
+          "prediction": "Kite Drones"
+        },
+        {
+          "case_id": "g2-2hop-0051",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Willow Telecom",
+          "prediction": "Willow Telecom"
+        },
+        {
+          "case_id": "g2-2hop-0052",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Nexus Harbor",
+          "prediction": "Nexus Harbor"
+        },
+        {
+          "case_id": "g2-2hop-0053",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Ivory Payments and Lotus FinOps",
+          "prediction": "Ivory Payments and Lotus FinOps"
+        },
+        {
+          "case_id": "g2-2hop-0054",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Solstice Solar and Harbor Wind",
+          "prediction": "Harbor Wind and Solstice Solar"
+        },
+        {
+          "case_id": "g2-2hop-0055",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lattice AI",
+          "prediction": "Lattice AI"
+        },
+        {
+          "case_id": "g2-2hop-0056",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Yarrow Materials",
+          "prediction": "Yarrow Materials"
+        },
+        {
+          "case_id": "g2-2hop-0057",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Umbra Imaging and Coral Reef Bio",
+          "prediction": "Coral Reef Bio and Umbra Imaging"
+        },
+        {
+          "case_id": "g2-2hop-0058",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Titan Forge",
+          "prediction": "Titan Forge"
+        },
+        {
+          "case_id": "g2-2hop-0059",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Quill Publishing AI and Wren Audio AI",
+          "prediction": "Quill Publishing AI and Wren Audio AI"
+        },
+        {
+          "case_id": "g2-2hop-0060",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Yellowstone Data and Glacier Analytics",
+          "prediction": "Glacier Analytics and Yellowstone Data"
+        },
+        {
+          "case_id": "g2-2hop-0061",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Helix Compute",
+          "prediction": "Helix Compute"
+        },
+        {
+          "case_id": "g2-2hop-0062",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Violet Optics",
+          "prediction": "Violet Optics"
+        },
+        {
+          "case_id": "g2-2hop-0063",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Keystone Finance",
+          "prediction": "Keystone Finance"
+        },
+        {
+          "case_id": "g2-2hop-0064",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Ridge Battery",
+          "prediction": "Ridge Battery"
+        },
+        {
+          "case_id": "g2-2hop-0065",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Polaris Cloud",
+          "prediction": "Polaris Cloud"
+        },
+        {
+          "case_id": "g2-2hop-0066",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Drift Commerce",
+          "prediction": "Drift Commerce"
+        },
+        {
+          "case_id": "g2-2hop-0067",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "BrightLink Logistics",
+          "prediction": "BrightLink Logistics"
+        },
+        {
+          "case_id": "g2-2hop-0068",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Zenith Aerospace",
+          "prediction": "Zenith Aerospace"
+        },
+        {
+          "case_id": "g2-2hop-0069",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Indigo Pharma IT",
+          "prediction": "Indigo Pharma IT"
+        },
+        {
+          "case_id": "g2-2hop-0070",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sable Insurance AI",
+          "prediction": "Sable Insurance AI"
+        },
+        {
+          "case_id": "g2-2hop-0071",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Redwood Energy",
+          "prediction": "Redwood Energy"
+        },
+        {
+          "case_id": "g2-2hop-0072",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Yarrow Materials",
+          "prediction": "Yarrow Materials"
+        },
+        {
+          "case_id": "g2-2hop-0073",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Cascade Bio",
+          "prediction": "Cascade Bio"
+        },
+        {
+          "case_id": "g2-2hop-0074",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Amber Logic",
+          "prediction": "Amber Logic"
+        },
+        {
+          "case_id": "g2-2hop-0075",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lumen Networks",
+          "prediction": "Lumen Networks"
+        },
+        {
+          "case_id": "g2-2hop-0076",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Cobalt Materials",
+          "prediction": "Cobalt Materials"
+        },
+        {
+          "case_id": "g2-2hop-0077",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Glacier Analytics",
+          "prediction": "Glacier Analytics"
+        },
+        {
+          "case_id": "g2-2hop-0078",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Orbit Satcom",
+          "prediction": "Orbit Satcom"
+        },
+        {
+          "case_id": "g2-2hop-0079",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Vertex Chips",
+          "prediction": "Vertex Chips"
+        },
+        {
+          "case_id": "g2-2hop-0080",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Polaris Cloud",
+          "prediction": "Polaris Cloud"
+        },
+        {
+          "case_id": "g2-2hop-0081",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Mosaic Retail",
+          "prediction": "Mosaic Retail"
+        },
+        {
+          "case_id": "g2-2hop-0082",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "SiliconForge",
+          "prediction": "SiliconForge"
+        },
+        {
+          "case_id": "g2-2hop-0083",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "BrightLink Logistics",
+          "prediction": "BrightLink Logistics"
+        },
+        {
+          "case_id": "g2-2hop-0084",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Yellowstone Data",
+          "prediction": "Yellowstone Data"
+        },
+        {
+          "case_id": "g2-2hop-0085",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "NovaTech Industries",
+          "prediction": "NovaTech Industries"
+        },
+        {
+          "case_id": "g2-2hop-0086",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Helix Compute and Frost Data and Yellowstone Data",
+          "prediction": "Frost Data and Helix Compute and Yellowstone Data"
+        },
+        {
+          "case_id": "g2-2hop-0087",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "SiliconForge and Vertex Chips and Ember Foundry",
+          "prediction": "Ember Foundry and SiliconForge and Vertex Chips"
+        },
+        {
+          "case_id": "g2-2hop-0088",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "NovaTech Industries",
+          "prediction": "NovaTech Industries"
+        },
+        {
+          "case_id": "g2-2hop-0089",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "BrightLink Logistics",
+          "prediction": "BrightLink Logistics"
+        },
+        {
+          "case_id": "g2-2hop-0090",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Nexus Harbor",
+          "prediction": "Nexus Harbor"
+        },
+        {
+          "case_id": "g2-3hop-0001",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Priya Nair and Chris Nguyen and Sam Ortiz",
+          "prediction": "Chris Nguyen and Priya Nair and Sam Ortiz"
+        },
+        {
+          "case_id": "g2-3hop-0002",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Hiro Tanaka and Ananya Iyer and Hans Richter",
+          "prediction": "Hans Richter and Hiro Tanaka and Ananya Iyer"
+        },
+        {
+          "case_id": "g2-3hop-0003",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Marcus Chen",
+          "prediction": "Marcus Chen"
+        },
+        {
+          "case_id": "g2-3hop-0004",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sofia Alvarez",
+          "prediction": "Sofia Alvarez"
+        },
+        {
+          "case_id": "g2-3hop-0005",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Pieter de Vries",
+          "prediction": "Pieter de Vries"
+        },
+        {
+          "case_id": "g2-3hop-0006",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Nadia Farouk and Klara Bauer",
+          "prediction": "Nadia Farouk and Klara Bauer"
+        },
+        {
+          "case_id": "g2-3hop-0007",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Amelia Brooks and Jean Dupont",
+          "prediction": "Jean Dupont and Amelia Brooks"
+        },
+        {
+          "case_id": "g2-3hop-0008",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "James Okonkwo and Helen Cartwright and Rachel Green",
+          "prediction": "James Okonkwo and Helen Cartwright and Rachel Green"
+        },
+        {
+          "case_id": "g2-3hop-0009",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Helena Berger and Mikko Virtanen",
+          "prediction": "Helena Berger and Mikko Virtanen"
+        },
+        {
+          "case_id": "g2-3hop-0010",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Nora Lindqvist",
+          "prediction": "Nora Lindqvist"
+        },
+        {
+          "case_id": "g2-3hop-0011",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Priya Nair and Marcus Chen",
+          "prediction": "Priya Nair and Marcus Chen"
+        },
+        {
+          "case_id": "g2-3hop-0012",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Hiro Tanaka",
+          "prediction": "Hiro Tanaka"
+        },
+        {
+          "case_id": "g2-3hop-0013",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Tom Hughes",
+          "prediction": "Tom Hughes"
+        },
+        {
+          "case_id": "g2-3hop-0014",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "James Okonkwo",
+          "prediction": "James Okonkwo"
+        },
+        {
+          "case_id": "g2-3hop-0015",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Yael Cohen",
+          "prediction": "Yael Cohen"
+        },
+        {
+          "case_id": "g2-3hop-0016",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Jordan Lee",
+          "prediction": "Jordan Lee"
+        },
+        {
+          "case_id": "g2-3hop-0017",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Aisha Rahman and Fatima Al-Hassan",
+          "prediction": "Aisha Rahman and Fatima Al-Hassan"
+        },
+        {
+          "case_id": "g2-3hop-0018",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Claire Moreau",
+          "prediction": "Claire Moreau"
+        },
+        {
+          "case_id": "g2-3hop-0019",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sara Patel",
+          "prediction": "Sara Patel"
+        },
+        {
+          "case_id": "g2-3hop-0020",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Tom Hughes",
+          "prediction": "Tom Hughes"
+        },
+        {
+          "case_id": "g2-3hop-0021",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Frank Mueller",
+          "prediction": "Frank Mueller"
+        },
+        {
+          "case_id": "g2-3hop-0022",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sara Patel",
+          "prediction": "Sara Patel"
+        },
+        {
+          "case_id": "g2-3hop-0023",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Hiro Tanaka",
+          "prediction": "Hiro Tanaka"
+        },
+        {
+          "case_id": "g2-3hop-0024",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Frank Mueller",
+          "prediction": "Frank Mueller"
+        },
+        {
+          "case_id": "g2-3hop-0025",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Nora Lindqvist",
+          "prediction": "Nora Lindqvist"
+        },
+        {
+          "case_id": "g2-3hop-0026",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Colonel Eve Grant",
+          "prediction": "Colonel Eve Grant"
+        },
+        {
+          "case_id": "g2-3hop-0027",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Hiro Tanaka",
+          "prediction": "Hiro Tanaka"
+        },
+        {
+          "case_id": "g2-3hop-0028",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Amelia Brooks",
+          "prediction": "Amelia Brooks"
+        },
+        {
+          "case_id": "g2-3hop-0029",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Camille Roux",
+          "prediction": "Camille Roux"
+        },
+        {
+          "case_id": "g2-3hop-0030",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Hiro Tanaka",
+          "prediction": "Hiro Tanaka"
+        },
+        {
+          "case_id": "g2-3hop-0031",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Pieter de Vries",
+          "prediction": "Pieter de Vries"
+        },
+        {
+          "case_id": "g2-3hop-0032",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Diego Santos",
+          "prediction": "Diego Santos"
+        },
+        {
+          "case_id": "g2-3hop-0033",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "James Okonkwo",
+          "prediction": "James Okonkwo"
+        },
+        {
+          "case_id": "g2-3hop-0034",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Claire Moreau",
+          "prediction": "Claire Moreau"
+        },
+        {
+          "case_id": "g2-3hop-0035",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Nadia Farouk",
+          "prediction": "Nadia Farouk"
+        },
+        {
+          "case_id": "g2-3hop-0036",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Klara Bauer",
+          "prediction": "Klara Bauer"
+        },
+        {
+          "case_id": "g2-3hop-0037",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Priya Nair",
+          "prediction": "Priya Nair"
+        },
+        {
+          "case_id": "g2-3hop-0038",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Yuki Sato",
+          "prediction": "Yuki Sato"
+        },
+        {
+          "case_id": "g2-3hop-0039",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Jean Dupont",
+          "prediction": "Jean Dupont"
+        },
+        {
+          "case_id": "g2-3hop-0040",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "James Okonkwo",
+          "prediction": "James Okonkwo"
+        },
+        {
+          "case_id": "g2-3hop-0041",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Helena Berger",
+          "prediction": "Helena Berger"
+        },
+        {
+          "case_id": "g2-3hop-0042",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Hiro Tanaka",
+          "prediction": "Hiro Tanaka"
+        },
+        {
+          "case_id": "g2-3hop-0043",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Frank Mueller",
+          "prediction": "Frank Mueller"
+        },
+        {
+          "case_id": "g2-3hop-0044",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Priya Nair and Owen Murphy and Patricia Wong",
+          "prediction": "Patricia Wong and Priya Nair and Owen Murphy"
+        },
+        {
+          "case_id": "g2-3hop-0045",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Priya Nair and Owen Murphy and Patricia Wong",
+          "prediction": "Patricia Wong and Priya Nair and Owen Murphy"
+        },
+        {
+          "case_id": "g2-3hop-0046",
+          "correct": true,
+          "score": 1.0,
+          "method": "all_aliases",
+          "gold": "Marcus Chen and Nora Lindqvist and Patricia Wong and Mei Lin",
+          "prediction": "Patricia Wong and Nora Lindqvist and Mei Lin and Marcus Chen"
+        },
+        {
+          "case_id": "g2-3hop-0047",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "g2-3hop-0048",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Amelia Brooks",
+          "prediction": "Amelia Brooks"
+        },
+        {
+          "case_id": "g2-3hop-0049",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sofia Alvarez",
+          "prediction": "Sofia Alvarez"
+        },
+        {
+          "case_id": "g2-3hop-0050",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim",
+          "prediction": "David Kim"
+        },
+        {
+          "case_id": "g2-3hop-0051",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "g2-3hop-0052",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Amelia Brooks",
+          "prediction": "Amelia Brooks"
+        },
+        {
+          "case_id": "g2-3hop-0053",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim",
+          "prediction": "David Kim"
+        },
+        {
+          "case_id": "g2-3hop-0054",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Lina Schneider",
+          "prediction": "Lina Schneider"
+        },
+        {
+          "case_id": "g2-3hop-0055",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Owen Murphy",
+          "prediction": "Owen Murphy"
+        },
+        {
+          "case_id": "g2-3hop-0056",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Nora Lindqvist",
+          "prediction": "Nora Lindqvist"
+        },
+        {
+          "case_id": "g2-3hop-0057",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Sofia Alvarez",
+          "prediction": "Sofia Alvarez"
+        },
+        {
+          "case_id": "g2-3hop-0058",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "David Kim",
+          "prediction": "David Kim"
+        },
+        {
+          "case_id": "g2-3hop-0059",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Ingrid Solberg",
+          "prediction": "Ingrid Solberg"
+        },
+        {
+          "case_id": "g2-3hop-0060",
+          "correct": true,
+          "score": 1.0,
+          "method": "containment",
+          "gold": "Elena Varga",
+          "prediction": "Elena Varga"
+        },
+        {
+          "case_id": "g2-open-0001",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Amber Logic COMPETES_WITH SiliconForge",
+          "prediction": "SiliconForge <-[COMPETES_WITH#9e3cea30c0e7d398]- Amber Logic → SiliconForge <-[COMPETES_WITH#601cd6ade98d6768]- Vertex Chips -[PARENT_OF#172620471c42419b]-> Amber Logic → SiliconForge <-[COMPETES_WITH#601cd6ade98d6768]- Vertex Chips <-[SUBSIDIARY_OF#f9b2c60b94eb7f37]- Amber Logic → SiliconForge <-[C"
+        },
+        {
+          "case_id": "g2-open-0002",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Atlas Mobility COMPETES_WITH Nexus Harbor",
+          "prediction": "Atlas Mobility <-[COMPETES_WITH#031ad57b08bf8902]- Nexus Harbor → Atlas Mobility <-[SUPPLIES#945b584b83654aa0]- Nexus Harbor → Atlas Mobility -[PRODUCES#c17d816704493226]-> Atlas Route OS <-[SUPPLIES_FOR#6ea09ea540a1d68f]- Nexus Harbor → Atlas Mobility -[SUBSIDIARY_OF#8b76fa26e648781b]-> BrightLink "
+        },
+        {
+          "case_id": "g2-open-0003",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "BluePeak Cloud COMPETES_WITH Orion Systems",
+          "prediction": "BluePeak Cloud -[COMPETES_WITH#eb1329618611d067]-> Orion Systems → BluePeak Cloud -[PARTICIPATED_IN#db00f32e013b241f]-> Polaris BluePeak Merger Talks <-[PARTICIPATED_IN#5a22162eedb2c08a]- Orion Systems → BluePeak Cloud -[SUBSIDIARY_OF#eff5de0c1990a4f1]-> Polaris Cloud -[SUBSIDIARY_OF#ae4fe2392e46524"
+        },
+        {
+          "case_id": "g2-open-0004",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "BrightLink Logistics COMPETES_WITH Lumen Networks",
+          "prediction": "BrightLink Logistics -[SUPPLIES]-> Falcon Logistics (Company) → Horizon Optics -[SUPPLIES]-> Lumen Networks (Company) → BrightLink Logistics -[SUPPLIES#7e0f763b816e343b]-> Helix Compute <-[SUPPLIES#40098536313d9e31]- SiliconForge <-[COMPETES_WITH#1cac44670d9e4b97]- Violet Optics -[SUPPLIES#1d5b65ac3"
+        },
+        {
+          "case_id": "g2-open-0005",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Cascade Bio COMPETES_WITH Pulse Health",
+          "prediction": "Pulse Health -[COMPETES_WITH#daa38113c74c81ba]-> Cascade Bio"
+        },
+        {
+          "case_id": "g2-open-0006",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Cascade Bio COMPETES_WITH Umbra Imaging",
+          "prediction": "Umbra Imaging -[COMPETES_WITH#a3d1b95f65e10be1]-> Cascade Bio → Umbra Imaging -[SUPPLIES#b0a14372aafb1d91]-> Cascade Bio → Umbra Imaging -[PARTICIPATED_IN#c49583baa2aa1937]-> Cascade Umbra Imaging JV <-[PARTICIPATED_IN#07f52f45c188c333]- Cascade Bio → Umbra Imaging -[PRODUCES#1281230c972c99f1]-> Umb"
+        },
+        {
+          "case_id": "g2-open-0007",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Cedar Semiconductor COMPETES_WITH Ember Foundry",
+          "prediction": "Cedar Semiconductor <-[COMPETES_WITH#93ab7c48c60ef262]- Ember Foundry → Cedar Semiconductor <-[SUPPLIES#854809444f27c1b6]- Ember Foundry → Cedar Semiconductor -[COMPETES_WITH#a68f717e533e1b2f]-> SiliconForge -[SUPPLIES#9b856fca5c6f7e39]-> Ember Foundry → Cedar Semiconductor -[COMPETES_WITH#a68f717e5"
+        },
+        {
+          "case_id": "g2-open-0008",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Cedar Semiconductor COMPETES_WITH SiliconForge",
+          "prediction": "Cedar Semiconductor -[COMPETES_WITH#a68f717e533e1b2f]-> SiliconForge → Cedar Semiconductor <-[COMPETES_WITH#93ab7c48c60ef262]- Ember Foundry -[COMPETES_WITH#6e9321eef3b96137]-> SiliconForge → Cedar Semiconductor <-[COMPETES_WITH#93ab7c48c60ef262]- Ember Foundry <-[SUPPLIES#9b856fca5c6f7e39]- Silicon"
+        },
+        {
+          "case_id": "g2-open-0009",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Cedar Semiconductor COMPETES_WITH Vertex Chips",
+          "prediction": "Cedar Semiconductor <-[COMPETES_WITH#fea8aa591671be36]- Vertex Chips → Cedar Semiconductor -[COMPETES_WITH#a68f717e533e1b2f]-> SiliconForge <-[COMPETES_WITH#601cd6ade98d6768]- Vertex Chips → Cedar Semiconductor <-[COMPETES_WITH#93ab7c48c60ef262]- Ember Foundry -[SUPPLIES#85f998a73a1c354b]-> Vertex C"
+        },
+        {
+          "case_id": "g2-open-0010",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Cobalt Materials COMPETES_WITH Harbor Components",
+          "prediction": "Harbor Components <-[COMPETES_WITH#c873897c304e18dd]- Cobalt Materials → Harbor Components -[PARTICIPATED_IN#29286eb70b71ad8b]-> Harbor Partnership 2024 <-[PARTICIPATED_IN#1064a8fa2dea4c6b]- Apex Holdings -[PARENT_OF#9eafb4021f9f95f3]-> Titan Forge -[COMPETES_WITH#1b7d06f3980ec2e0]-> Cobalt Material"
+        },
+        {
+          "case_id": "g2-open-0011",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Cobalt Materials COMPETES_WITH Titan Forge",
+          "prediction": "Cobalt Materials <-[COMPETES_WITH#1b7d06f3980ec2e0]- Titan Forge → Cobalt Materials <-[COMPETES_WITH#110dd6d0800c4fa4]- Yarrow Materials -[SUBSIDIARY_OF#0c3a2e3075f76ce1]-> Titan Forge → Cobalt Materials <-[COMPETES_WITH#110dd6d0800c4fa4]- Yarrow Materials -[SUPPLIES#5c0aee6a96d80028]-> Titan Forge "
+        },
+        {
+          "case_id": "g2-open-0012",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Cobalt Materials COMPETES_WITH Xenon Chemicals",
+          "prediction": "Cobalt Materials <-[COMPETES_WITH#5c00a849e6a4e123]- Xenon Chemicals → Cobalt Materials <-[SUPPLIES#4d82175ab6f8dd29]- Xenon Chemicals → Cobalt Materials -[PRODUCES#1d00289595fc0120]-> Cobalt Thermal Sheet <-[SUPPLIES_FOR#f289c2f8c940b131]- Xenon Chemicals → Cobalt Materials -[SUPPLIES_FOR#1003795a9"
+        },
+        {
+          "case_id": "g2-open-0013",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Cobalt Materials COMPETES_WITH Yarrow Materials",
+          "prediction": "Cobalt Materials <-[COMPETES_WITH#110dd6d0800c4fa4]- Yarrow Materials → Cobalt Materials <-[CEO_OF#48bcc6d8dad9a205]- Frank Mueller -[WORKED_AT#2f13935212f83180]-> Yarrow Materials → Cobalt Materials <-[COMPETES_WITH#1b7d06f3980ec2e0]- Titan Forge -[PARENT_OF#64d4810de7cbdf85]-> Yarrow Materials → C"
+        },
+        {
+          "case_id": "g2-open-0014",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Drift Commerce COMPETES_WITH Mosaic Retail",
+          "prediction": "Drift Commerce -[COMPETES_WITH#dfbef29299856811]-> Mosaic Retail → Drift Commerce -[SUPPLIES#2297ec3418ba48dd]-> Mosaic Retail → Drift Commerce -[PARTICIPATED_IN#4a4c679460bb3521]-> Drift Mosaic Commerce Link <-[PARTICIPATED_IN#e975863ca3bb34d7]- Mosaic Retail → Drift Commerce -[PRODUCES#b56b00d0048"
+        },
+        {
+          "case_id": "g2-open-0015",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Ember Foundry COMPETES_WITH SiliconForge",
+          "prediction": "Ember Foundry -[COMPETES_WITH#6e9321eef3b96137]-> SiliconForge → Ember Foundry <-[SUPPLIES#9b856fca5c6f7e39]- SiliconForge → Ember Foundry -[COMPETES_WITH#93ab7c48c60ef262]-> Cedar Semiconductor -[COMPETES_WITH#a68f717e533e1b2f]-> SiliconForge → Ember Foundry -[PARTICIPATED_IN#d15eddffc3410c05]-> Si"
+        },
+        {
+          "case_id": "g2-open-0016",
+          "correct": true,
+          "score": 0.8,
+          "method": "token_overlap",
+          "gold": "Falcon Logistics COMPETES_WITH Nexus Harbor",
+          "prediction": "Falcon Logistics <-[SUPPLIES#f9f9bdb560a2e187]- BrightLink Logistics -[SUPPLIES#34768a109ace631e]-> Nexus Harbor → Falcon Logistics -[SUBSIDIARY_OF#edbb59ec2302b7ff]-> BrightLink Logistics -[SUPPLIES#34768a109ace631e]-> Nexus Harbor → Falcon Logistics <-[PARENT_OF#0c9c32b82847d12c]- BrightLink Logis"
+        },
+        {
+          "case_id": "g2-open-0017",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Frost Data COMPETES_WITH Northwind Analytics",
+          "prediction": "Northwind Analytics <-[COMPETES_WITH#9e52ca9f7fa908ff]- Frost Data → Northwind Analytics <-[CEO_OF#e9ae27c8fad63617]- Nora Lindqvist -[WORKED_AT#5cc906941ddc86e7]-> Frost Data → Northwind Analytics <-[COMPETES_WITH#90a7b9cbf2201510]- Yellowstone Data -[SUBSIDIARY_OF#b66160f5697f6700]-> Frost Data → "
+        },
+        {
+          "case_id": "g2-open-0018",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Granite Storage COMPETES_WITH Helix Compute",
+          "prediction": "Granite Storage -[COMPETES_WITH#34cfb406d27dcfaa]-> Helix Compute → Granite Storage -[COMPETES_WITH#5126d58ab5775ed8]-> NovaTech Industries -[COMPETES_WITH#58bbab78acda310d]-> Helix Compute → Granite Storage -[PARTICIPATED_IN#00fdb8e776cb1f32]-> Helix-Granite Storage Alliance <-[PARTICIPATED_IN#000f"
+        },
+        {
+          "case_id": "g2-open-0019",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Granite Storage COMPETES_WITH NovaTech Industries",
+          "prediction": "NovaTech Industries <-[COMPETES_WITH#5126d58ab5775ed8]- Granite Storage → NovaTech Industries -[COMPETES_WITH#58bbab78acda310d]-> Helix Compute <-[COMPETES_WITH#34cfb406d27dcfaa]- Granite Storage → NovaTech Industries <-[SUPPLIES#769466bbc5a50bec]- Harbor Components -[SUPPLIES#a3924ab6b7fb7369]-> Gr"
+        },
+        {
+          "case_id": "g2-open-0020",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Harbor Components COMPETES_WITH Jade Mobility",
+          "prediction": "Harbor Components <-[COMPETES_WITH#946edf918c0e8157]- Ridge Battery -[SUPPLIES_FOR#01badc9eea5ddf5f]-> Redwood Cell Pack <-[SUPPLIES_FOR#a3ecf652dbfe5d29]- Jade Mobility → Harbor Components <-[CEO_OF#0078ca4d7ea7972c]- James Okonkwo -[WORKED_AT#5b1303f549574e04]-> Ridge Battery -[SUPPLIES_FOR#01badc"
+        },
+        {
+          "case_id": "g2-open-0021",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Harbor Components COMPETES_WITH Jasper Boards",
+          "prediction": "Harbor Components -[SUPPLIES#769466bbc5a50bec]-> NovaTech Industries <-[SUPPLIES#a7f0a9734b9e8310]- SiliconForge -[SUPPLIES_FOR#0dca1fab3fc9804f]-> HelixCore Server <-[SUPPLIES_FOR#62b4d00386fe96aa]- Jasper Boards → Harbor Components <-[COMPETES_WITH#c929ae834035c102]- Jasper Boards → Harbor Compone"
+        },
+        {
+          "case_id": "g2-open-0022",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Harbor Components COMPETES_WITH Ridge Battery",
+          "prediction": "Harbor Components <-[COMPETES_WITH#d18d47ae70f2d370]- Jade Mobility -[SUPPLIES_FOR#a3ecf652dbfe5d29]-> Redwood Cell Pack <-[SUPPLIES_FOR#01badc9eea5ddf5f]- Ridge Battery → Harbor Components <-[COMPETES_WITH#d18d47ae70f2d370]- Jade Mobility -[PRODUCES#e4f70ae5b0350d2f]-> Jade Battery Module <-[SUPPLI"
+        },
+        {
+          "case_id": "g2-open-0023",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Harbor Wind COMPETES_WITH Solstice Solar",
+          "prediction": "Solstice Solar <-[COMPETES_WITH#228596014454ad61]- Harbor Wind → Solstice Solar -[PARTICIPATED_IN#dc42b1bf55618532]-> Redwood Solstice Grid Deal <-[PARTICIPATED_IN#96cfee86ddd8d045]- Harbor Wind → Solstice Solar -[SUBSIDIARY_OF#29727bc5a3768b92]-> Redwood Energy -[PARENT_OF#c7cc4fa580c8912b]-> Harbo"
+        },
+        {
+          "case_id": "g2-open-0024",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Helix Compute COMPETES_WITH Northwind Analytics",
+          "prediction": "Northwind Analytics -[COMPETES_WITH#7dae878af9c017e5]-> Helix Compute → Northwind Analytics -[SUBSIDIARY_OF#b881049f4b8595b9]-> Apex Holdings -[PARENT_OF#5272678a948a9d33]-> BrightLink Logistics -[SUPPLIES#7e0f763b816e343b]-> Helix Compute → Northwind Analytics -[SUBSIDIARY_OF#b881049f4b8595b9]-> Ap"
+        },
+        {
+          "case_id": "g2-open-0025",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Helix Compute COMPETES_WITH Nova Edge Labs",
+          "prediction": "Nova Edge Labs -[COMPETES_WITH#73f7396ebebacb8e]-> Helix Compute → Nova Edge Labs -[SUBSIDIARY_OF#3a7908b4ad8fc455]-> NovaTech Industries -[COMPETES_WITH#58bbab78acda310d]-> Helix Compute → Nova Edge Labs <-[PARENT_OF#956842e821f33878]- NovaTech Industries -[COMPETES_WITH#58bbab78acda310d]-> Helix C"
+        },
+        {
+          "case_id": "g2-open-0026",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Helix Compute COMPETES_WITH NovaTech Industries",
+          "prediction": "NovaTech Industries -[COMPETES_WITH#58bbab78acda310d]-> Helix Compute → NovaTech Industries -[PARENT_OF#956842e821f33878]-> Nova Edge Labs -[COMPETES_WITH#73f7396ebebacb8e]-> Helix Compute → NovaTech Industries -[SUPPLIES#0f432809b950f55c]-> Nova Edge Labs -[COMPETES_WITH#73f7396ebebacb8e]-> Helix C"
+        },
+        {
+          "case_id": "g2-open-0027",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Horizon Optics COMPETES_WITH SiliconForge",
+          "prediction": "Horizon Optics -[COMPETES_WITH#2cfa40046584d56c]-> SiliconForge → Horizon Optics -[PARENT_OF#df444cc1e49c50ea]-> Violet Optics -[COMPETES_WITH#1cac44670d9e4b97]-> SiliconForge → Horizon Optics <-[SUBSIDIARY_OF#d447421f5549c418]- Violet Optics -[COMPETES_WITH#1cac44670d9e4b97]-> SiliconForge → Horizo"
+        },
+        {
+          "case_id": "g2-open-0028",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Ivory Payments COMPETES_WITH Keystone Finance",
+          "prediction": "Keystone Finance -[SUPPLIES#58b114cff426f974]-> Ivory Payments → Keystone Finance <-[COMPETES_WITH#ba6a559d04d02eb9]- Ivory Payments → Keystone Finance -[PARENT_OF#8609b4556bfe40fc]-> Lotus FinOps -[COMPETES_WITH#22ce6820e65f5bb9]-> Ivory Payments → Keystone Finance -[PARTICIPATED_IN#25fd2cbca4c4081"
+        },
+        {
+          "case_id": "g2-open-0029",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Ivory Payments COMPETES_WITH Lotus FinOps",
+          "prediction": "Ivory Payments <-[COMPETES_WITH#22ce6820e65f5bb9]- Lotus FinOps → Ivory Payments -[COMPETES_WITH#ba6a559d04d02eb9]-> Keystone Finance -[PARENT_OF#8609b4556bfe40fc]-> Lotus FinOps → Ivory Payments -[COMPETES_WITH#ba6a559d04d02eb9]-> Keystone Finance -[SUPPLIES#006700856b87f156]-> Lotus FinOps → Ivory"
+        },
+        {
+          "case_id": "g2-open-0030",
+          "correct": true,
+          "score": 1.0,
+          "method": "token_overlap",
+          "gold": "Keystone Finance COMPETES_WITH Riverbank Credit",
+          "prediction": "Keystone Finance <-[COMPETES_WITH#6a17058a322a02c7]- Riverbank Credit → Keystone Finance -[SUBSIDIARY_OF#a289bdd035f9c707]-> Meridian Capital -[PARENT_OF#73657c48930d150d]-> Riverbank Credit → Keystone Finance -[SUBSIDIARY_OF#a289bdd035f9c707]-> Meridian Capital <-[SUBSIDIARY_OF#1b258e9b5851f8d5]- R"
+        },
+        {
+          "case_id": "g2-no_answer-0001",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0002",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0003",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0004",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0005",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0006",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0007",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0008",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0009",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0010",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0011",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0012",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0013",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0014",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0015",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0016",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0017",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0018",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0019",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        },
+        {
+          "case_id": "g2-no_answer-0020",
+          "correct": true,
+          "score": 1.0,
+          "method": "no_answer_abstain",
+          "gold": "no answer",
+          "prediction": "无法基于现有知识回答。原因: no evidence retrieved。已探索路径摘要: (none)。"
+        }
+      ],
+      "strict": {
+        "total": 150,
+        "set_recall": 150,
+        "exact_set": 150,
+        "exact_set_pct": 100.0,
+        "extra_entities": 0
+      }
+    },
+    "floor": "OK offline eval: 200/200 (floor 196)",
+    "floor_command": [
+      ".venv/bin/python",
+      "scripts/check_eval_floor.py",
+      "$EVAL_OUT/g2/poc_accuracy.json",
+      "--min-correct",
+      "196",
+      "--total",
+      "200"
+    ],
+    "trace_sha256": "fd4e9c0e7ddf2c73e09aec40acdb39679710f494b265fa20eacf6fbebd7fb686",
+    "minimum_correct": 196,
+    "checked_minimum_correct": 196,
+    "environment": {
+      "AGR_RUNTIME_DIR": "$EVAL_OUT/runtime-g2",
+      "AGR_USE_LIVE_STORES": "0",
+      "AGR_ALLOW_LLM": "0",
+      "PYTHONPATH": "src",
+      "AGR_PROFILE": "unset"
+    }
+  }
+]

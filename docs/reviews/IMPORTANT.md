@@ -2,7 +2,7 @@
 
 **用途：** 汇总所有**有意延期、被阻塞、未完成或明确不做**的事项，便于一眼扫完。  
 **不是**路线图重写——细节仍以各阶段计划为准；本文件是债务 / 缺口总览。  
-**最近汇总：** 2026-11-03
+**最近汇总：** 2026-11-04
 
 **来源：** `plan/roadmap.md`、各阶段计划、`reports/G1_review.md`、`reports/G1_to_G2_status.json`、PRD 开放问题、风险登记册、`pyproject.toml` 覆盖率 omit、代码注释。
 
@@ -42,7 +42,7 @@
 | 离线 CI | POC ≥30/31、G2 ≥196/200，probe ≥52/54 与 ≥19/20；金标审计 `--max-flagged 0` 阻塞合并 |
 | AgentState | v3 对象状态、追加 reducer、复制后修改、v1/v2 checkpoint 迁移及边界序列化已实现；见 [类型重构验证](TYPED_AGENT_STATE_PR.md) |
 | 解析与摄取 | 统一解析端口、签名/编码校验、MinerU、token 分块、UUID/版本/hash 去重、chunk checkpoint、partial/reconcile、租户隔离删除与 reindex 已实现；线上迁移和模型切换见 [RUNBOOK](../ops/RUNBOOK.md) |
-| 仍开 | 真域签字、live fair baseline、**生产** P95≤8s、G4 灰度流程 |
+| 仍开 | 真域签字、live fair baseline、**生产** fast P95<8s / deep 预算与首进度、G4 灰度流程 |
 | Live heldout（合成） | agentic **rescored 93.6%** / +70pp / recall 0.94；P95 **~92s**（未达 AC-4） |
 
 ```bash
@@ -165,6 +165,28 @@ PYTHONPATH=src .venv/bin/python scripts/p3_load_http.py --n 20
 
 ---
 
+### 分层问答、公共评测与知识运维（2026-11-04）
+
+[实施计划](../../plan/workstreams/triage-bench-ops.md) · [工程验证](TRIAGE_BENCH_OPS.md) ·
+[公共评测操作与未执行报告](../../evals/public/README.md)。
+用户授权完成全部代码，公共 head-to-head 标记 **Not Executed**。快速偏好可自动升级；登记表
+继续 opt-in。下表分别列出已交付工程与仍未取得的验收证据。
+
+| 范围 | 工程状态 | 仍开 |
+|---|---|---|
+| SSE / deadline | [x] 有界 worker/async bridge、即时 progress、毫秒总 deadline、取消与迟到费用结算 | 真实负载下的 fast P95 <8s、deep 30–60s 预算及首进度 <2s |
+| 模式与转换 | [x] hybrid + rerank 单次生成、保守升级、独立配置、持久幂等转换、双入口历史关联 | 人工答案正确性与 live 质量门禁 |
+| 路由与负载工具 | [x] dev/heldout 草稿、离线路由报告、socket JSON/SSE 工具 | L-10 草稿仅 215/195 条、闲聊 6/4 条；≥300/每类≥60、独立公共 dev 补题、双人标注与仲裁/正式冻结均 Pending |
+| 六系统公共 runner | [x] 六适配器、隔离环境锁、冻结/恢复、官方 scorer、证据对齐、完整/未知账单、配对统计、预算中止与降级、晋升验证 | B-00 spike / pilot / final / B-10 **Not Executed**；dev 数据、license、模型 revision、外部环境安装、价格/硬件/费用上限与晋升阈值 Pending |
+| 登记表默认引擎 | 已确认保持 opt-in | 公共统计、完整成本、hashed live load 和人工误判复核通过后才可考虑晋升 |
+| 文档与 chunk 运维 | [x] 5a：原文件/异步解析、reparse、revision/启停/编辑、持久命令、三索引可见性/fencing、恢复保留和双入口 UI | **5b 并发阶段延期**；真实 Neo4j/Qdrant/共享 worker 迁移与部署演练 |
+| 检索测试工具 | [x] 通道/RRF/rerank 快照、独立分数、operator/admin、租户隔离、未知与失效状态；offline 向量诚实 unavailable | 实际 embedder/reranker 效果与生产校准 |
+
+附加旧 POC gold audit 的 18 条告警在基线同样存在（旧 compound/path 标签的审计口径限制）；
+未改 gold 或离线启发式消除告警。要求的 G2 审计及两组 probe 审计均为 0 flagged。
+
+---
+
 ## 6. 工程债务与有意覆盖率缺口
 
 ### 初始化 / 环境（2026-11-02，[SETUP_DESIGN](../design/SETUP_DESIGN.md)）
@@ -271,7 +293,7 @@ BL-01…BL-14 均已实现，当前行为与边界见
 | # | 问题 | 代码当前默认 | 需要 |
 |---|------|--------------|------|
 | 1 | 图库：Neo4j vs NebulaGraph | tech-stack ADR 选 Neo4j；适配器已有 | 确认试点规模假设 |
-| 2 | 延迟 P95 ≤8s Agentic / ≤3s Fast Path | 未压测 | 业务确认 + P3-PERF-07 |
+| 2 | fast P95 <8s；deep 30–60s 预算、首进度 <2s | live Not Executed | 声明负载 + 分层压测 |
 | 3 | ≥200 条金标谁来标 | 仅 substrate + 合成生成 | 人力/流程（R6） |
 | 4 | 首个真实试点领域 | 合成公司关系脚手架 | 产品锁定（R5、C1） |
 | 5 | 各角色是否分级用模 | 有 Tier 枚举；生产策略未调优 | P3-PERF-05 + 预算 |
@@ -318,7 +340,7 @@ PRD 仍为**初稿待评审**；AC 数值指标需结合试点业务最终确认
 | AC-1 Accuracy | 相对向量 Baseline +≥25pp | 离线 interim 约 +15pp / 20 case | ≥200 held-out + live agentic/baseline |
 | AC-2 证据 Recall | ≥85%（跳数 ≥2） | 离线 interim 约 0.96 / 20 | 同上 + 金标证据标注 |
 | AC-3 审计 | 可按查询 ID 回查链 | 响应内 / run JSONL 中有 chain | 落库 + API（P3-AN-01）；生产抽样（P4） |
-| AC-4 延迟 | Agentic P95 ≤8s；Fast Path ≤3s | 仅离线毫秒级 | 压测 P3-PERF-07 |
+| AC-4 延迟 | 初始 fast（含升级）P95 <8s；deep 30–60s 预算、首进度 <2s | 离线 socket 工具通过；live Not Executed | 冻结真实负载后的分层验收 |
 | AC-5 增量 | 更新不中断查询 | offline smoke：`reports/g3_offline/incremental_drill.json` | 生产演练签字 |
 | AC-6 护栏/预算 | 硬上限 + 专项集 | 离线可配跳数/token 护栏 | P3-OP-02/04；生产告警 P4 |
 | AC-7 无引用不编造 | 编造率 0 | 离线引用绑定 + 报告字段 | live LLM + 人工抽样；灰度流量 |
@@ -330,7 +352,7 @@ PRD 仍为**初稿待评审**；AC 数值指标需结合试点业务最终确认
 1. **产品真域** — 按 `docs/ops/REAL_DOMAIN_PLAYBOOK.md` 授权语料 + MANIFEST 签字（工程无法代替）。  
 2. **配 `LLM_EMBEDDING_*`** — fair live baseline；消 OpenAI 401。  
 3. **Live 重跑 3 道 3-hop badcase**（验证 critic_guard）或全量 `--with-llm`。  
-4. **Staging P95** — `p3_load_http.py --target ...` + triage，目标 Agentic ≤8s。  
+4. **Staging 分层延迟** — `tier_load.py --target ... --live`；先锁定语料/模型/缓存/并发，再验证 fast、deep 与首进度目标。
 5. 人工金标抽检 + G2 材料诚实标注合成/真域。  
 
 ---

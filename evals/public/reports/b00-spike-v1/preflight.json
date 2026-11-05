@@ -1,0 +1,33 @@
+{
+  "status": "Not Executed",
+  "credentials_checked": false,
+  "blockers": [
+    "no live LLM credentials (LLM_API_KEY) configured",
+    "hardware/concurrency manifest is UNVERIFIED",
+    "gpt-4.1: model revision UNVERIFIED",
+    "text-embedding-3-small: model revision UNVERIFIED",
+    "BAAI/bge-reranker-v2-m3: model revision UNVERIFIED",
+    "gpt-4.1: model revision UNVERIFIED",
+    "gpt-4.1-mini: model revision UNVERIFIED",
+    "pinned reranker endpoint is missing",
+    "B-12 cost ceiling (money and provider tokens) not recorded",
+    "no dated model prices in the manifest",
+    "gpt-4.1: dated model prices/source are missing",
+    "text-embedding-3-small: dated model prices/source are missing",
+    "BAAI/bge-reranker-v2-m3: dated model prices/source are missing",
+    "gpt-4.1: dated model prices/source are missing",
+    "gpt-4.1-mini: dated model prices/source are missing",
+    "/home/arch1/.herdr/worktrees/AG/feat-rag-triage-bench-ops/evals/public/data/hotpotqa/hotpotqa.json: missing (download it; Not Executed)",
+    "/home/arch1/.herdr/worktrees/AG/feat-rag-triage-bench-ops/evals/public/data/hotpotqa/hotpot_dev_distractor_v1.json: missing (download it; Not Executed)",
+    "/home/arch1/.herdr/worktrees/AG/feat-rag-triage-bench-ops/evals/public/data/hotpotqa/hotpotqa_corpus.json: missing (download it; Not Executed)",
+    "/home/arch1/.herdr/worktrees/AG/feat-rag-triage-bench-ops/evals/public/data/hotpotqa/independent_dev_corpus.json: missing (download it; Not Executed)",
+    "hotpotqa: dataset-specific license review is Pending",
+    "hotpotqa: final/development corpus hashes are missing",
+    "/home/arch1/.herdr/worktrees/AG/feat-rag-triage-bench-ops/evals/public/data/musique/musique.json: missing (download it; Not Executed)",
+    "/home/arch1/.herdr/worktrees/AG/feat-rag-triage-bench-ops/evals/public/data/musique/musique_ans_v1.0_dev.jsonl: missing (download it; Not Executed)",
+    "/home/arch1/.herdr/worktrees/AG/feat-rag-triage-bench-ops/evals/public/data/musique/musique_corpus.json: missing (download it; Not Executed)",
+    "/home/arch1/.herdr/worktrees/AG/feat-rag-triage-bench-ops/evals/public/data/musique/independent_dev_corpus.json: missing (download it; Not Executed)",
+    "musique: dataset-specific license review is Pending",
+    "musique: final/development corpus hashes are missing"
+  ]
+}

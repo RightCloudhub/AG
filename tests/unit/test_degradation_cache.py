@@ -11,6 +11,7 @@ from agentic_graphrag.agent.executor import Executor, ToolCallSpec
 from agentic_graphrag.app.answer_cache import _maybe_cache_answer, _try_answer_cache
 from agentic_graphrag.app.contracts import QueryRequest, QueryResultData
 from agentic_graphrag.app.degradation_policy import apply_degradation_policy
+from agentic_graphrag.app.query_exec import start_execution
 from agentic_graphrag.app.query_service import QueryService
 from agentic_graphrag.app.wiring import build_executor_for_service
 from agentic_graphrag.config import get_config
@@ -182,12 +183,18 @@ def test_single_channel_degradation_never_enters_answer_cache(
     apply_degradation_policy(chain, health, service.cfg)
     assert not chain.metadata.get("low_confidence")
 
-    _maybe_cache_answer(service, req, chain, tenant_id="default", user_id="anonymous")
-    assert _try_answer_cache(service, req, tenant_id="default", user_id="anonymous") is None
+    execution = start_execution(service, req, tenant_id="default", user_id="anonymous")
+    policy = execution.policy.cache_key()
+    _maybe_cache_answer(
+        service, req, chain, tenant_id="default", user_id="anonymous", policy=policy
+    )
+    assert _try_answer_cache(service, execution) is None
 
     healthy = ReasoningChain(question=QUESTION, status=QueryStatus.ANSWERED, answer="Elena Varga")
-    _maybe_cache_answer(service, req, healthy, tenant_id="default", user_id="anonymous")
-    replayed = _try_answer_cache(service, req, tenant_id="default", user_id="anonymous")
+    _maybe_cache_answer(
+        service, req, healthy, tenant_id="default", user_id="anonymous", policy=policy
+    )
+    replayed = _try_answer_cache(service, execution)
     assert replayed is not None
     assert replayed.degraded_channels == []
     assert replayed.low_confidence is False

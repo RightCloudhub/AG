@@ -71,5 +71,13 @@
 - **响应式**（`responsive.css`）：≥1440 三栏常驻；1200–1439 检查器为覆盖抽屉；768–1199 笔记本折为 56px 图标栏；<768 笔记本为左侧抽屉（顶栏菜单按钮），检查器为 70dvh 底部面板，HopRail 改为竖向时间线，触控目标 ≥44px，输入框处理 `safe-area-inset-bottom`。
 - **数据对齐**（规范 §10）：只显示后端真有的字段。证据所属跳由 `steps[].evidence_ids` 推导；每跳耗时只在流式时由客户端测量；`answer_spans` 与降级标识缺失，故无逐句波浪线与「规则模式」标签；计划预览 / 从某跳重跑仍按 `FeatureFlag` 降级（§9 契约不变）。
 - **与规范的差异（均记录于 `.taste-skill/notes.md`）**：焦点环用 `outline` 实现（同观感，不触发阴影规则）；亮色主题浮层阴影减至 `0 4px 24px rgba(0,0,0,.10)`；HopRail 溢出不用渐隐遮罩（渐变为禁用样式）；知识库切换为只读范围标签（后端只回显租户）；文案沿用 `i18n.js` 而非 `copy.js`；评分低于 0.5 用 `--text-dim` 而非 `--text-faint`（规范 §8 规定 faint 只用于占位与禁用）；👍 / 👎 为描边图标。
+
+2026-11-04 扩展沿用以上 notebook 视觉系统与 vendored 图标，无新增前端运行时依赖。
+Knowledge 共用“文档 / 导入 / 检索测试”导航；文档为紧凑筛选表、分块导航和修订编辑器，
+独立显示保存与索引状态；未保存草稿保留，冲突显式读取最新版本。重解析/删除用带文档名
+的原生 dialog，支持 Escape、焦点圈定和返回触发按钮。检索页桌面三通道并排、下方 RRF/
+rerank 同屏初始行，窄屏堆叠与表格横向滚动，分数右对齐且不混用各阶段口径。
+两入口均使用快速/深度偏好与保留父答案的转换。截图与状态验证见
+[TRIAGE_BENCH_OPS.md](../reviews/TRIAGE_BENCH_OPS.md)；真实触控设备验收仍另行进行。
 - **图标与动效**：图标改为 Lucide 几何（vendored 子集 `web/static/vendor/lucide-icons.js`，由 `scripts/build_lucide_icons.mjs` 从 `lucide-static` 生成，v1.65.0 / ISC），16px、1.5 描边、`currentColor`，仅品牌标记 `mark` 自绘；动效沿用参考 demo 的词表 `enter-note`（页面上浮 8px，220ms）、`enter-node`（跳节点右移 8px，200ms，按 55ms 级联）、`panel-in`（检查器自右边缘进入，220ms）与 `breathe` / `spin`，`prefers-reduced-motion` 下取消位移、只留透明度。
 验证记录见 [CHANGELOG](../../CHANGELOG.md#ui-browser-results)；真机触控待验收项见 [IMPORTANT.md](../reviews/IMPORTANT.md) §6。

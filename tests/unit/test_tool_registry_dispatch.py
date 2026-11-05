@@ -28,6 +28,9 @@ def test_dispatch_routes_through_registry_middleware() -> None:
     class _Exec:
         tools = reg
 
+        def visible(self, hits, tenant_id):
+            return hits
+
     assert dispatch(_Exec(), "echo", {}, sub_question="q") == ["q"]
     assert seen == ["echo"]
     assert dispatch(_Exec(), "missing_tool", {}, sub_question="q") == []

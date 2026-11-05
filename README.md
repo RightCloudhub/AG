@@ -8,7 +8,7 @@
 
 ## 特性
 
-- **分诊双路径**：简单问题走 Fast Path，复杂问题走 LangGraph 循环（Planner → Executor → Critic → Answer）
+- **快速回答 / 深度推理**：快速模式使用向量 + BM25、RRF、重排和一次生成；复杂、含糊或证据不足的问题自动升级。深度模式使用 LangGraph 循环，需求登记表仍需显式启用。
 - **三路混合检索**：向量 / 图 Beam Search / BM25 并行召回，RRF 融合 + 缓存
 - **知识管线**：上传 → 抽取（LLM / 离线规则）→ Schema 校验 → 实体对齐 → 增量入图（按基数、时间、置信度裁决冲突）→ 人工复核并作用于图谱
 - **护栏与预算**：跳数、LLM 调用、token、超时上限；租户 / 用户 / 查询三级预算与熔断
@@ -16,6 +16,11 @@
 - **可审计**：每次回答产出 `ReasoningChain`，claim 须通过引用、关系一致与蕴含校验，可按 query ID 回查
 - **企业能力**：多租户、RBAC、限流、JSON 日志、Prometheus、可选 OTel、PII 脱敏
 - **独立多租户应用**：邮箱注册 / 登录、工作空间切换、成员邀请、服务密钥、账号安全与分区笔记历史；[使用指南](docs/product/WEBAPP_GUIDE.md)
+- **知识运维**：文档与分块检索、编辑、启停、原文件重解析、三路索引状态及只读检索测试；控制台和账号应用共用组件。
+
+六系统公共 head-to-head 的适配器、隔离环境锁、断点续跑、费用约束和报告已实现；
+公共/live 实验为 **Not Executed**，不声明公开数据集准确率或生产延迟达标。
+见 [评测操作说明](evals/public/README.md) 与 [本次工程验证](docs/reviews/TRIAGE_BENCH_OPS.md)。
 
 ## 快速开始
 
@@ -24,6 +29,7 @@
 source .venv/bin/activate
 
 agr-query --no-llm "Who is the CEO of the parent company of NovaTech Industries?"
+agr-query --no-llm --mode fast "Who is the CEO of Apex Holdings?"
 agr-run-cases --no-llm --cases evals/datasets/poc_cases.jsonl   # 样例评测（走生产路径 QueryApp，eval Profile）
 agr-api                                                          # http://localhost:8000/web（默认绑定 0.0.0.0:8000）
 AGR_INGEST_INLINE=1 agr-api   # 上传的文档自动抽取入图（冲突进复核队列）

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from agentic_graphrag.core.enums import RetrievalChannel
 from agentic_graphrag.core.ports.stores import EntityRecord, GraphStore, PathRecord, RelationRecord
+from agentic_graphrag.core.ports.visibility import AllVisible, ChunkVisibility
 from agentic_graphrag.observability.degradation import (
     REASON_RELATION_EMBED_UNAVAILABLE,
     ChannelHealth,
@@ -20,6 +21,7 @@ from agentic_graphrag.retrieval.graph_relation import (
     path_signature,
     relation_relevance,
 )
+from agentic_graphrag.retrieval.graph_visibility import visible_edges
 
 __all__ = [
     "BeamConfig",
@@ -65,11 +67,17 @@ class BeamExpander:
     """Store-backed beam expansion and path join (no Candidate assembly)."""
 
     def __init__(
-        self, store: GraphStore, cfg: BeamConfig, *, health: ChannelHealth | None = None
+        self,
+        store: GraphStore,
+        cfg: BeamConfig,
+        *,
+        health: ChannelHealth | None = None,
+        visibility: ChunkVisibility | None = None,
     ) -> None:
         self.store = store
         self.cfg = cfg
         self.health = health
+        self.visibility = visibility or AllVisible()
         self._embed_failure_seen = False
 
     def layer_edges(
@@ -87,7 +95,7 @@ class BeamExpander:
         rows = self.store.neighbors(
             entity_name,
             max_hops=1,
-            relation_types=hard_types if self.looks_high_degree(entity_name) else None,
+            relation_types=hard_types if self.looks_high_degree(entity_name, tenant_id) else None,
             limit=fetch_limit,
             tenant_id=tenant_id,
         )
@@ -101,6 +109,7 @@ class BeamExpander:
                 tenant_id=tenant_id,
             )
 
+        rows = visible_edges(rows, self.visibility, tenant_id or "default")
         scored = self._score_rows(rows, preferred_relations, sub_question)
         scored.sort(key=lambda t: (-t[0], t[1].type, t[2].name))
         return scored[: self.cfg.max_neighbors_per_layer]
@@ -159,12 +168,13 @@ class BeamExpander:
             health=self.health,
         )
 
-    def looks_high_degree(self, entity_name: str) -> bool:
+    def looks_high_degree(self, entity_name: str, tenant_id: str | None = None) -> bool:
         rows = self.store.neighbors(
             entity_name,
             max_hops=1,
             relation_types=None,
             limit=self.cfg.high_degree_threshold + 1,
+            tenant_id=tenant_id,
         )
         return len(rows) > self.cfg.high_degree_threshold
 

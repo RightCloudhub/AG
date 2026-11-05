@@ -22,6 +22,7 @@ from agentic_graphrag.api.tenant import request_tenant
 from agentic_graphrag.app.errors import INVALID_INPUT, ApiError
 from agentic_graphrag.core.json_types import JsonObject
 from agentic_graphrag.core.tenancy import tenant_matches
+from agentic_graphrag.observability.tier_metrics import Histogram, Labels, TierCounters
 
 router = APIRouter(prefix="/v1", tags=["admin"])
 
@@ -156,6 +157,7 @@ def prometheus_metrics_text(*, tenant_id: str | None = None) -> str:
         label="handler",
     )
     _degradation_family(lines, s.get("degradations"))
+    _tier_families(lines, get_metrics().tier_counters(tenant_id))
 
     lines.append("# HELP agr_budget_trips_total Budget trip events")
     lines.append("# TYPE agr_budget_trips_total counter")
@@ -163,6 +165,43 @@ def prometheus_metrics_text(*, tenant_id: str | None = None) -> str:
     lines.append("")
 
     return "\n".join(lines) + "\n"
+
+
+def _tier_families(lines: list[str], tiers: TierCounters) -> None:
+    """Tier latency / first-progress histograms and escalations (plan L-07)."""
+    _histogram_family(
+        lines, "agr_query_latency_ms", "Query latency by tier and outcome", series=tiers.latency
+    )
+    _histogram_family(
+        lines,
+        "agr_first_progress_ms",
+        "Time to the first SSE progress frame",
+        series=tiers.first_progress,
+    )
+    _labelled(
+        lines,
+        "agr_tier_escalations_total",
+        "Fast attempts handed to Deep by reason",
+        counts=tiers.escalations,
+        label="reason",
+    )
+
+
+def _histogram_family(
+    lines: list[str], name: str, help_text: str, *, series: Mapping[Labels, Histogram]
+) -> None:
+    if not series:
+        return
+    lines.append(f"# HELP {name} {help_text}")
+    lines.append(f"# TYPE {name} histogram")
+    for labels, hist in sorted(series.items()):
+        base = dict(labels)
+        for bound, count in zip(hist.bounds, hist.counts, strict=True):
+            lines.append(_prom_line(f"{name}_bucket", count, {**base, "le": str(bound)}))
+        lines.append(_prom_line(f"{name}_bucket", hist.total, {**base, "le": "+Inf"}))
+        lines.append(_prom_line(f"{name}_sum", hist.sum_ms, base))
+        lines.append(_prom_line(f"{name}_count", hist.total, base))
+    lines.append("")
 
 
 def _degradation_family(lines: list[str], rows: Sequence[Mapping[str, Any]] | None) -> None:

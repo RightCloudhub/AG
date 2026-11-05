@@ -115,6 +115,8 @@ class StreamEvent(StrEnum):
     # A query run finished with one or more channels degraded (O-9). Clients that
     # do not know the event ignore it, so emitting it is backward compatible.
     DEGRADED = "degraded"
+    # Fast Answer handed over to Deep Reasoning (plan L-08): {from, to, reason, engine}.
+    ESCALATED = "escalated"
     FINAL_CHAIN = "__final_chain__"
 
 

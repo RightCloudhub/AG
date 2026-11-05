@@ -8,6 +8,49 @@
 
 更新约定：文档和状态表只维护最新结论；变更过程、旧指标与关闭记录写在这里。
 
+## 2026-11-04
+
+### 分层问答、公共 runner 与文档运维 5a 实现
+
+完成 Fast/Deep 模式、一次 fast synthesis 与升级、共享毫秒 deadline（默认 60s）、
+非阻塞 SSE/取消/迟到费用、持久化来源转换；加入原文件保留、异步解析 opt-in、修订编辑/
+启停/reparse、按文档串行 fencing 与查询可见性校验，两个 Web 入口共用文档和检索比较页。
+诊断复用生产检索，保留 raw/RRF/rerank 独立快照；无 live embedder 时向量能力明确 unavailable。
+
+Fast 的 6s 阶段预算覆盖 setup 至生成/验证，并约束 provider/HTTP reranker timeout；
+阶段到期保留证据与费用供 deep 继续，重排批次中止不丢弃融合结果，超时分类 worker
+不能继续重试。新增 11 个离线回归验证阶段隔离、原始 deadline 和取消优先级。
+
+六系统公共 runner、固定协议/环境锁、来源冻结、恢复、quota/费用与晋升门禁已实现。
+公共 B-00/pilot/final/live 验收保持 **Not Executed**，register 默认仍 opt-in，
+人工路由标注 Pending、5b 并发阶段延期。新增可复现操作说明和未执行报告。
+
+验证：1294 passed、4 xfailed、92.62% coverage；全部静态/类型/模板/代码指标门禁通过。
+离线 POC ±triage 各 31/31、G2 200/200、probes 54/54 与 20/20；G2 配对 p=1.0，
+观测 P95 61→118ms，不声明延迟改善。微型公共 runner fixture 180 completed，resume 180 skipped。
+双入口工作流/转换/错误状态通过；40 张 layout/scroll 截图逐张审阅。
+详情、审计限制和截图见 [工程验证](docs/reviews/TRIAGE_BENCH_OPS.md)。
+
+### 分层延迟、公共评测与知识运维实施计划
+
+新增 [triage-bench-ops.md](plan/workstreams/triage-bench-ops.md)，按现有 triage、登记表、
+文档生命周期与 Vue 双入口梳理契约、并行依赖、交付顺序和验收。Fast Answer 自动升级
+Deep Reasoning 已由用户确认；六系统公共评测明确 AG 同配置消融、三套各 1000 题与
+至少三次运行，文档/检索运维明确原文件与三索引一致性前置。同步计划导航与 IMPORTANT
+计划台账；本次为文档规划，未声明运行时或 live 指标通过。
+
+计划复核修订至 V1.1：补齐 mode / force_agentic 优先级、转换重试与审计缺失契约；
+防止公共评测继承 eval profile 的 demo seed，并明确 pilot/final 隔离及保留查询内去重。
+原文件覆盖普通/续传上传，异步解析显式 opt-in；新增文档事务内待派发记录、修订级索引
+发布与清理约束，防止任务丢失和迟到写入覆盖新版本。补齐源文件保留配置、在途查询
+可见性检查、交付依赖和相应验收项；工程/live 验收状态保持未完成。
+
+计划复核修订至 V1.2：登记表默认引擎偏离 Goal（多跳仍走经典 agentic，待 B-10）列为待用户确认
+的开放决策；新增 increment 0 修复 SSE 在事件循环上同步推进迭代器、`timeout_ms` 向上取整到秒且
+可超出配置上限两个现存缺陷；新增路由标注集（L-10）、负载压测工具（L-11）、公共评测可行性
+spike（B-00）与费用上限及降级梯度（B-12）；外部基线的选择性准确率统一用共享弃答检测；文档变更
+拆分为按文档串行加 fencing 租约的 5a 与并发阶段的 5b；补充风险与非目标章节及对应验收项。
+
 ## 2026-11-03
 
 <a id="important-snapshot-13"></a>

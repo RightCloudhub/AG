@@ -18,6 +18,7 @@ def query_main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument("--neo4j", action="store_true", help="Force Neo4j graph backend")
     parser.add_argument("--seed-triples", default="data/processed/seed_triples.jsonl")
+    parser.add_argument("--mode", choices=["auto", "fast", "deep"], default=None)
     args = parser.parse_args(argv)
     # Reuse run_cases machinery for one question
     cases_path = resolve_path("data/processed/_single_case.jsonl")
@@ -36,4 +37,6 @@ def query_main(argv: list[str] | None = None) -> None:
         run_args.append("--memory-graph")
     if args.neo4j:
         run_args.append("--neo4j")
+    if args.mode:
+        run_args.extend(["--mode", args.mode])
     run_cases_main(run_args)

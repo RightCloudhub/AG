@@ -24,6 +24,11 @@ from agentic_graphrag.core.constants import DEFAULT_RRF_K
 from agentic_graphrag.core.enums import ExternalToolName, FusionMethod, RetrievalTool
 from agentic_graphrag.core.evidence import Candidate
 from agentic_graphrag.core.ports.llm import LLMClient
+from agentic_graphrag.core.ports.visibility import (
+    AllVisible,
+    ChunkVisibility,
+    filter_visible_candidates,
+)
 from agentic_graphrag.core.reasoning import ToolCallTrace
 from agentic_graphrag.observability.degradation import ChannelHealth
 from agentic_graphrag.retrieval.cache import RetrievalCache
@@ -72,6 +77,7 @@ class ExecutorDeps:
     # Per-run channel health (O-9): the retrievers and the executor share one
     # instance so a swallowed tool failure is visible in the response.
     health: ChannelHealth | None = None
+    visibility: ChunkVisibility | None = None
 
 
 @dataclass
@@ -85,6 +91,7 @@ class ExecutorConfig:
     cache: RetrievalCache | None = None
     reranker: Reranker | None = None
     candidate_pool: int | None = None
+    cache_policy: str = ""
 
 
 class Executor:
@@ -157,20 +164,40 @@ class Executor:
         allow_llm: bool = True,
         tenant_id: str | None = None,
     ) -> tuple[list[Candidate], list[ToolCallTrace]]:
+        generation = self.cache.index_token(tenant_id) if self.cache else None
         specs = self._choose_tools(sub_question, entities_hint or [], allow_llm=allow_llm)
         tools_key = ",".join(sorted(s.tool for s in specs))
+        if self.config.cache_policy:
+            tools_key += "|" + self.config.cache_policy
         # Cache keys are tenant-scoped (BL-04), so tenant-scoped runs no longer
         # have to bypass the cache to stay isolated.
         if self.cache is not None:
-            cached = self.cache.get_retrieval(sub_question, tools_key, tenant_id=tenant_id)
+            cached = self.cache.get_retrieval(
+                sub_question,
+                tools_key,
+                tenant_id=tenant_id,
+                index_token=generation,
+            )
             if cached is not None:
-                return cache_hit_result(cached, tools_key)
+                return cache_hit_result(self.visible(cached, tenant_id), tools_key)
 
         evidence, traces = run_tool_specs(self, specs, sub_question, tenant_id=tenant_id)
         fused = fuse_and_cache(
-            self, evidence, sub_question, tools_key=tools_key, tenant_id=tenant_id
+            self,
+            evidence,
+            sub_question,
+            tools_key=tools_key,
+            tenant_id=tenant_id,
+            index_token=generation,
         )
         return fused, traces
+
+    def visible(self, candidates: list[Candidate], tenant_id: str | None = None) -> list[Candidate]:
+        return filter_visible_candidates(
+            candidates,
+            self.deps.visibility or AllVisible(),
+            tenant_id or self.deps.tenant_id or "default",
+        )
 
     def resolve_entities(self, text: str, hint: list[str] | None = None) -> list[str]:
         base = list(hint or [])
@@ -236,6 +263,7 @@ def _merge_config(
         cache=base.cache if cache is None else cache,
         reranker=base.reranker if reranker is None else reranker,
         candidate_pool=base.candidate_pool,
+        cache_policy=base.cache_policy,
     )
 
 

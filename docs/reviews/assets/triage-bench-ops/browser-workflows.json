@@ -1,0 +1,30 @@
+[
+  {
+    "entry": "console",
+    "checkpoints": [
+      "upload, document list, source/chunk selection",
+      "dirty draft survives refresh and attempted selection; save",
+      "disabled chunk excluded from fresh retrieval; unavailable offline vector",
+      "concurrent revision conflict preserves draft; explicit latest-version reload",
+      "named reparse dialog, Escape cancel, source reparse restores original",
+      "retrieval hit opens document/chunk evidence",
+      "named delete dialog removes document and refreshes selection"
+    ],
+    "consoleErrors": [],
+    "status": "passed"
+  },
+  {
+    "entry": "product",
+    "checkpoints": [
+      "upload, document list, source/chunk selection",
+      "dirty draft survives refresh and attempted selection; save",
+      "disabled chunk excluded from fresh retrieval; unavailable offline vector",
+      "concurrent revision conflict preserves draft; explicit latest-version reload",
+      "named reparse dialog, Escape cancel, source reparse restores original",
+      "retrieval hit opens document/chunk evidence",
+      "named delete dialog removes document and refreshes selection"
+    ],
+    "consoleErrors": [],
+    "status": "passed"
+  }
+]

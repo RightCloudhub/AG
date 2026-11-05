@@ -207,14 +207,22 @@ def build_eval_app(
 
 
 def run_case_row_via_app(
-    case: dict[str, Any], *, app: QueryService, force_agentic: bool = False
+    case: dict[str, Any],
+    *,
+    app: QueryService,
+    force_agentic: bool = False,
+    mode: str | None = None,
 ) -> dict[str, Any]:
-    from agentic_graphrag.app.contracts import QueryRequest
+    from agentic_graphrag.app.contracts import QueryMode, QueryRequest
 
     q = case["question"]
     try:
         chain = app.run_query_chain(
-            QueryRequest(question=q, force_agentic=force_agentic),
+            QueryRequest(
+                question=q,
+                force_agentic=force_agentic,
+                mode=QueryMode(mode) if mode else None,
+            ),
             # Evaluation owns an isolated store bundle and explicitly uses the
             # unscoped offline path; "eval" is not a shared production tenant.
             tenant_id="",

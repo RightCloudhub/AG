@@ -17,7 +17,7 @@ import { record, text, number, strings } from '../responses.js';
 export function emptyProgress(now) {
   return {
     startedAt: now, phase: StepPhase.PLAN, state: StepState.ACTIVE, planText: '', planDetail: '',
-    note: '', route: '', cacheHit: false, degraded: [], lowConfidence: false, hops: [],
+    note: '', route: '', escalation: '', cacheHit: false, degraded: [], lowConfidence: false, hops: [],
   };
 }
 
@@ -69,6 +69,11 @@ export function applyHopDone(model, payload, now) {
     ? model.hops.map(h => (h.hop === hop ? { ...h, ...done, elapsedMs: Math.max(0, now - h.startedAt) } : h))
     : [...model.hops, { hop, subQuestion: '', startedAt: now, elapsedMs: 0, tools: [], hits: 0, ...done }];
   return { ...model, phase: StepPhase.EVALUATE, hops };
+}
+
+/** Fast Answer handed over to Deep Reasoning: keep the reason on the page (plan L-08). @param {ProgressModel} model @param {unknown} payload */
+export function applyEscalated(model, payload) {
+  return { ...model, route: text(record(payload).to) || model.route, escalation: text(record(payload).reason) };
 }
 
 /** @param {ProgressModel} model */

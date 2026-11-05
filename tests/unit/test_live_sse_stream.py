@@ -25,8 +25,10 @@ def test_stream_emits_hops_before_answer_multihop() -> None:
     )
     events = list(svc.stream_query_events(req, tenant_id="default", user_id="u"))
     types = [e for e, _ in events]
-    assert types[0] == "triage"  # synthetic force_agentic triage for contract stability
-    assert events[0][1].get("force_agentic") is True or events[0][1].get("rule_hit") == (
+    assert types[0] == "thinking"  # first progress precedes routing (plan L-04)
+    assert events[0][1]["stage"] == "accepted"
+    assert types[1] == "triage"  # synthetic force_agentic triage for contract stability
+    assert events[1][1].get("force_agentic") is True or events[1][1].get("rule_hit") == (
         "force_agentic"
     )
     assert "answer" in types
@@ -50,7 +52,7 @@ def test_stream_triage_then_progress() -> None:
     req = QueryRequest(question="Who is the CEO of Apex Holdings?")
     events = list(svc.stream_query_events(req, tenant_id="default", user_id="u"))
     types = [e for e, _ in events]
-    assert types[0] == "triage"
+    assert types[:2] == ["thinking", "triage"]
     assert "answer" in types
     svc.close()
 

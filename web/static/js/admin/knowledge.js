@@ -4,14 +4,16 @@
  * plus the ingest task table. Extraction preview is gated by FeatureFlag.EXTRACTION_PREVIEW.
  */
 import { ref, computed, onMounted, onUnmounted } from '../../vendor/vue.esm-browser.prod.js';
-import { uploadDocs, fetchIngestTasks, fetchIngestTask } from '../api.js';
+import { uploadDocs, fetchIngestTasks, fetchIngestTask, fetchMe } from '../api.js';
 import { parseTask } from '../responses.js';
-import { FeatureFlag, IngestStatus, IngestStep, KeyboardKey, UiPolicy, UploadPolicy, View } from '../contracts.js';
+import { Capability, FeatureFlag, IngestStatus, IngestStep, KeyboardKey, KnowledgeTab, UiPolicy, UploadPolicy, View } from '../contracts.js';
 import { text as T, fmt } from '../i18n.js';
 import { openNotebook } from '../store/shell.js';
 import { formatBytes, isActiveStatus, stageFiles, statusBadge, statusHint } from '../knowledge/ingest_wizard.js';
 import { useViewLifetime } from '../view_lifetime.js';
 import { navigateView } from '../navigation.js';
+import RetrievalTest from './retrieval_test.js';
+import DocumentBrowser from './documents.js';
 
 /** @template T @typedef {import('../../vendor/vue.esm-browser.prod.js').Ref<T>} Ref */
 /** @typedef {import('../knowledge/ingest_wizard.js').StagedFile} StagedFile */
@@ -19,8 +21,21 @@ import { navigateView } from '../navigation.js';
 
 export default {
   name: 'KnowledgeView',
+  components: { RetrievalTest, DocumentBrowser },
   setup() {
     const alive = useViewLifetime();
+    /** @type {Ref<string>} */
+    const tab = ref(KnowledgeTab.IMPORT);
+    const scope = ref('');
+    /** @type {Ref<import('../knowledge/document_models.js').EvidenceTarget | null>} */
+    const evidenceTarget = ref(null);
+    /** @type {Ref<Record<string, boolean>>} */
+    const abilities = ref({});
+    const tabs = computed(() => [
+      { id: KnowledgeTab.DOCUMENTS, label: T.knowledge.tabs.documents, on: abilities.value[Capability.DOCUMENTS] === true },
+      { id: KnowledgeTab.IMPORT, label: T.knowledge.tabs.import, on: true },
+      { id: KnowledgeTab.RETRIEVAL, label: T.knowledge.tabs.retrieval, on: abilities.value[Capability.RETRIEVAL_TEST] === true },
+    ].filter(item => item.on));
     /** @type {Ref<number>} */
     const step = ref(IngestStep.SELECT);
     /** @type {Ref<StagedFile[]>} */
@@ -117,10 +132,22 @@ export default {
       return epochSeconds ? new Date(epochSeconds * UiPolicy.MILLISECONDS_PER_SECOND).toLocaleString('zh-CN') : '—';
     }
 
-    onMounted(loadTasks);
+    async function loadAbilities() {
+      try {
+        const { data } = await fetchMe();
+        if (!alive()) return;
+        abilities.value = data.capabilities; scope.value = `${data.tenant_id}:${data.user_id}`;
+        if (data.capabilities[Capability.DOCUMENTS]) tab.value = KnowledgeTab.DOCUMENTS;
+      }
+      catch { /* tabs that need a capability stay hidden */ }
+    }
+    /** @param {import('../knowledge/document_models.js').EvidenceTarget} target */
+    function openEvidence(target) { evidenceTarget.value = target; tab.value = KnowledgeTab.DOCUMENTS; }
+    onMounted(() => { loadTasks(); loadAbilities(); });
     onUnmounted(stopPolling);
     return {
-      step, staged, dragActive, uploading, uploadError, task, fileInput, tasks, total, loading, page, validCount,
+      abilities, Capability, scope, evidenceTarget, openEvidence,
+      tab, tabs, KnowledgeTab, step, staged, dragActive, uploading, uploadError, task, fileInput, tasks, total, loading, page, validCount,
       canConfirm, onDrop, onDragOver, onDragLeave, triggerPick, onPick, removeFile, next, back, skip, onKeydown,
       reset, confirmUpload, gotoReview, loadTasks, totalPages, prevPage, nextPage, fmtCreated, formatBytes, statusBadge,
       statusHint, isActiveStatus, openNotebook, T, fmt, IngestStep, IngestStatus, FeatureFlag, UploadPolicy, UiPolicy,
@@ -132,11 +159,17 @@ export default {
   <div class="view-header">
     <button type="button" class="btn btn--icon btn--ghost menu-btn" @click="openNotebook" :aria-label="T.notebook.open"><ag-icon name="menu"></ag-icon></button>
     <h1 class="view-header__title">{{ T.knowledge.title }}</h1>
-    <div class="view-header__actions">
+    <div v-if="tab === KnowledgeTab.IMPORT" class="view-header__actions">
       <button type="button" class="btn btn--secondary btn--sm" @click="loadTasks" :disabled="loading"><ag-icon name="refresh" :size="14"></ag-icon>{{ T.knowledge.refresh }}</button>
     </div>
   </div>
   <div class="view-body">
+    <div v-if="tabs.length > 1" class="tab-bar" role="tablist" :aria-label="T.knowledge.title">
+      <button v-for="item in tabs" :key="item.id" type="button" role="tab" class="tab-bar__item" :class="{ 'tab-bar__item--active': tab === item.id }" :aria-selected="tab === item.id" @click="tab = item.id">{{ item.label }}</button>
+    </div>
+    <document-browser v-if="abilities[Capability.DOCUMENTS]" v-show="tab === KnowledgeTab.DOCUMENTS" :abilities="abilities" :scope="scope" :target="evidenceTarget" @import="tab = KnowledgeTab.IMPORT"></document-browser>
+    <retrieval-test v-if="abilities[Capability.RETRIEVAL_TEST]" v-show="tab === KnowledgeTab.RETRIEVAL" :can-open="abilities[Capability.DOCUMENTS]" @open="openEvidence"></retrieval-test>
+    <div v-show="tab === KnowledgeTab.IMPORT">
     <section class="import-wizard" :aria-label="T.knowledge.wizardTitle" @keydown="onKeydown">
       <div class="import-wizard__head"><h2 class="dialog__title">{{ T.knowledge.wizardTitle }}</h2></div>
       <ol class="wizard__steps">
@@ -221,6 +254,7 @@ export default {
         <div class="pagination"><button type="button" class="btn btn--xs btn--secondary" :disabled="page <= 1" @click="prevPage">{{ T.knowledge.prev }}</button>
           <span class="pagination__info">{{ fmt(T.knowledge.page, { page, pages: totalPages() }) }}</span>
           <button type="button" class="btn btn--xs btn--secondary" :disabled="page >= totalPages()" @click="nextPage">{{ T.knowledge.next }}</button></div></div>
+    </div>
     </div>
   </div>
 </div>`,

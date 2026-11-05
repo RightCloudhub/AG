@@ -31,14 +31,18 @@ def _limit(request: Request, *, action: str, account: str = "") -> WebRuntime:
 
 
 def grant_response(
-    ctx: WebRuntime, response: Response, grant: sessions.SessionGrant
+    ctx: WebRuntime,
+    response: Response,
+    grant: sessions.SessionGrant,
+    *,
+    query_service: object = None,
 ) -> dict[str, Any]:
     with ctx.database.transaction() as session:
         record = session.get(AuthSession, grant.session_id)
         if record is None:
             raise unauthorized()
         current = sessions.session_principal(session, record)
-    data = identity(ctx.database, current)
+    data = identity(ctx.database, current, query_service=query_service)
     data["csrf_token"] = cookies.issue_session(ctx, response, grant)
     return ok(data)
 
@@ -60,7 +64,9 @@ def register(request: Request, response: Response, body: RegisterInput) -> dict[
         password=body.password.get_secret_value(),
         display_name=body.display_name,
     )
-    return grant_response(ctx, response, grant)
+    return grant_response(
+        ctx, response, grant, query_service=getattr(request.app.state, "query_service", None)
+    )
 
 
 @router.post("/login")
@@ -69,7 +75,9 @@ def login(request: Request, response: Response, body: LoginInput) -> dict[str, A
     grant = accounts.login(
         ctx.database, ctx.settings, email=body.email, password=body.password.get_secret_value()
     )
-    return grant_response(ctx, response, grant)
+    return grant_response(
+        ctx, response, grant, query_service=getattr(request.app.state, "query_service", None)
+    )
 
 
 @router.post("/refresh")
@@ -78,7 +86,9 @@ def refresh(request: Request, response: Response) -> dict[str, Any]:
     grant = sessions.refresh_session(
         ctx.database, cookies.read_cookie(ctx, request, cookies.REFRESH)
     )
-    return grant_response(ctx, response, grant)
+    return grant_response(
+        ctx, response, grant, query_service=getattr(request.app.state, "query_service", None)
+    )
 
 
 @router.post("/logout")

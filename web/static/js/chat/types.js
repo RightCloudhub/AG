@@ -31,6 +31,7 @@
  * @property {string} planDetail
  * @property {string} note
  * @property {string} route
+ * @property {string} escalation
  * @property {boolean} cacheHit
  * @property {{channel: string, reason: string, status: string}[]} degraded
  * @property {boolean} lowConfidence
@@ -67,6 +68,9 @@
  * @property {boolean} [feedbackValue]
  * @property {string} [feedbackReason]
  * @property {string[]} [followups]
+ * @property {number} [conversionAttempts]
+ * @property {string} [parentQueryId]
+ * @property {boolean} [parentVerified]
  */
 
 /** A question page (§4.4): the question, the rows under it, its answer, and whether it is streaming now. */

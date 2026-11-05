@@ -1,0 +1,169 @@
+{
+  "total": 31,
+  "flagged": 18,
+  "by_issue": {
+    "gold_unreachable": 17,
+    "path_edge_missing": 12,
+    "ambiguous_gold": 2
+  },
+  "cases": [
+    {
+      "case_id": "poc-2hop-03",
+      "issues": [
+        "path_edge_missing:NovaTech Industries|PRODUCES|products",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    },
+    {
+      "case_id": "poc-2hop-04",
+      "issues": [
+        "gold_unreachable"
+      ],
+      "reachable": [
+        "Orion Systems"
+      ]
+    },
+    {
+      "case_id": "poc-2hop-05",
+      "issues": [
+        "path_edge_missing:QuantumEdge Server|PRODUCES INVERSE|NovaTech Industries",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    },
+    {
+      "case_id": "poc-2hop-06",
+      "issues": [
+        "gold_unreachable"
+      ],
+      "reachable": [
+        "Meridian Capital"
+      ]
+    },
+    {
+      "case_id": "poc-2hop-07",
+      "issues": [
+        "gold_unreachable",
+        "ambiguous_gold"
+      ],
+      "reachable": [
+        "Helix Compute",
+        "NovaTech Industries",
+        "SiliconForge"
+      ]
+    },
+    {
+      "case_id": "poc-2hop-08",
+      "issues": [
+        "path_edge_missing:suppliers|SUPPLIES_FOR|QuantumEdge Server",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    },
+    {
+      "case_id": "poc-2hop-10",
+      "issues": [
+        "path_edge_missing:BrightLink Logistics|OWNED BY|Apex Holdings",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    },
+    {
+      "case_id": "poc-2hop-14",
+      "issues": [
+        "gold_unreachable"
+      ],
+      "reachable": [
+        "Harbor Components"
+      ]
+    },
+    {
+      "case_id": "poc-3hop-01",
+      "issues": [
+        "path_edge_missing:NovaTech|PARENT|Apex",
+        "path_edge_missing:Apex|CEO|Elena",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    },
+    {
+      "case_id": "poc-3hop-02",
+      "issues": [
+        "path_edge_missing:QuantumEdge suppliers|INTERSECT|Helix Compute suppliers",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    },
+    {
+      "case_id": "poc-3hop-03",
+      "issues": [
+        "path_edge_missing:NovaTech|COMPETES_WITH|Helix Compute",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    },
+    {
+      "case_id": "poc-3hop-06",
+      "issues": [
+        "path_edge_missing:EdgeLite|PRODUCES INV|NovaTech",
+        "path_edge_missing:NovaTech|SUBSIDIARY_OF|Apex",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    },
+    {
+      "case_id": "poc-3hop-07",
+      "issues": [
+        "path_edge_missing:Meridian Capital|WORKED_AT INV|Priya Nair",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    },
+    {
+      "case_id": "poc-3hop-08",
+      "issues": [
+        "gold_unreachable"
+      ],
+      "reachable": [
+        "HelixCore Server"
+      ]
+    },
+    {
+      "case_id": "poc-3hop-09",
+      "issues": [
+        "ambiguous_gold"
+      ],
+      "reachable": [
+        "kenji watanabe",
+        "lee min-jun"
+      ]
+    },
+    {
+      "case_id": "poc-open-01",
+      "issues": [
+        "path_edge_missing:Elena|CEO_OF|Apex",
+        "path_edge_missing:Apex|PARENT_OF|NovaTech",
+        "path_edge_missing:NovaTech|PRODUCES|QuantumEdge",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    },
+    {
+      "case_id": "poc-open-04",
+      "issues": [
+        "path_edge_missing:SiliconForge/Lumen Photonics|LOCATED_IN|Hsinchu",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    },
+    {
+      "case_id": "poc-open-05",
+      "issues": [
+        "path_edge_missing:Elena Varga/Marcus Chen/Sofia Lindqvist|WORKED_AT|Orion Systems",
+        "gold_unreachable"
+      ],
+      "reachable": []
+    }
+  ]
+}

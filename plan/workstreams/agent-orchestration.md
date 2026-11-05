@@ -12,7 +12,7 @@
 [REQUIREMENT_REGISTER.md](../../docs/design/REQUIREMENT_REGISTER.md)。
 
 ```
-问题 → [分诊] ─简单─→ Fast Path(单轮向量RAG+生成) → 答案
+问题 → [筛查/闲聊/分诊] ─简单─→ 向量 + BM25 → RRF → 重排 → 单次生成 → 答案
           │复杂
           ▼
       Planner(分解) → Executor(选工具+检索) → Critic(证据充分?)
@@ -30,9 +30,13 @@
 ## 2. 组件职责与接口
 
 ### 2.1 分诊器（FR-AG-01，阶段三）
-- 两级：规则前置（单实体事实问句 → Fast Path）+ 轻量 LLM 判定（复杂度类别 + 预估跳数）。
-- 判定错误的兜底：Fast Path 生成时若 Critic 快检发现证据不足，可升级为 Agentic 流程（一次为限）。
+- 规则前置，可选轻量分类器受剩余预算约束；复杂、含糊或不确定的问题进入深度流程。
+- 快速模式固定混合召回和重排，单次生成保留引用/蕴含校验；失败或软预算耗尽升级深度，保留证据和已花费成本。
+- `mode` 与旧 force_agentic 的优先级由共享 policy 解析；每次请求使用独立配置。实时深度默认 classic agentic，登记表 opt-in；离线为 deterministic agentic。
 - 验证口径：分诊开启后整体 Accuracy 损失 <2pp（P3-EV-02）。
+
+路由标签的双人标注与生产阈值验收仍 Pending；提交的 dev/heldout 是 draft_auto 工具样例，
+不得用作独立人工标签证据。细节见 [分层实施与验收](triage-bench-ops.md)。
 
 ### 2.2 Planner（FR-AG-02）
 - 输入：原问题 + Memory 摘要；输出：子问题 DAG（节点=子问题，边=依赖）。
@@ -61,10 +65,14 @@
 | 最大跳数 | 4（`guardrails.max_hops`） | 停止循环，基于已有证据生成"部分答案 + 未解决子问题清单"或诚实兜底 |
 | 最大 LLM 调用 | 16（`guardrails.max_llm_calls`） | 同上 |
 | 单查询 token 预算 | 可配置 | 同上，并记录熔断事件（FR-OP-02 联动） |
-| 单查询超时 | 与 API timeout 联动 | 返回已完成部分 + 超时标记 |
+| 单查询超时 | 默认 60s；API timeout_ms 只缩短 | JSON/SSE/CLI 共用准入前开始的毫秒 deadline；fast 软预算默认 6s，升级使用剩余时间；取消后不再启动依赖调用 |
 | LangGraph recursion_limit | `2 × 跳数上限 + 5`（`guardrails.min_recursion_limit()`；配置值 15） | 最终兜底：正常情况下不应触达（自研护栏先行拦截），触达即视为护栏缺陷，兜底输出并记录告警 |
 
 **诚实兜底（AC-7 关键）**：证据不足时输出固定结构："无法基于现有知识回答 + 已探索路径摘要 + 缺失的关键信息"。生成层校验：答案中每个事实性论断必须绑定证据引用，无引用论断拦截重生成（上限 1 次，仍失败则降级为兜底输出）。
+
+上面的重生成限深度流程；快速流程只尝试一次生成，校验失败立即升级。最终释放前复核
+文档/分块 revision 与租户 generation；失效证据在原预算内刷新或返回部分/无答案，禁止
+发布旧证据对应的新缓存。SSE 首进度先于慢设置，迭代器由 worker/async bridge 推进。
 
 ## 3. 推理链契约（FR-AN-02，P2-AG-06 定稿）
 

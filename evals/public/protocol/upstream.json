@@ -1,0 +1,45 @@
+{
+  "upstream_repo": "https://github.com/OSU-NLP-Group/HippoRAG",
+  "revision": "d5c8329422e0a0b834a15874545cb6a74b4f9b26",
+  "scorer_sha256": {
+    "src/hipporag/evaluation/qa_eval.py": "b2a56adfa35294ecbc5c2eb2a4ffff0259f0d3020a6d6b47af31d00373868500",
+    "src/hipporag/utils/eval_utils.py": "104e15af8515b6432594e7e876d57a6a5c11ed0f02a4e5a74f0e8e8d1b64a90f",
+    "src/hipporag/HippoRAG.py": "3935854368bb11e960323c31fb3cc67bee9e393079ce522711586d5e643bdb46"
+  },
+  "datasets": {
+    "hotpotqa": {
+      "questions": 1000,
+      "raw_passages": 9811,
+      "question_sha256": "3ad9c0bcbf93f41d7004ca6007049c904d2605046b314a2f7ecfb379c64cba6d",
+      "corpus_file_sha256": "9333647b922382776cd2cb02893b390d77984df85a91bfa8be411284978aca7d",
+      "license_status": "Pending dataset-specific source-license review; repository code is MIT",
+      "canonical_passages": 9811,
+      "canonical_sha256": "f8c3df06d7eec804a956600213a02a775ba6c83179a5b2c6c4a73be3105e42cc",
+      "supporting_labels": 2000,
+      "conversion_issues": 0
+    },
+    "2wikimultihopqa": {
+      "questions": 1000,
+      "raw_passages": 6119,
+      "question_sha256": "895cba294064df0c3302c76847b1fc08d99b5619f7663dfaa3b65cd780f1cac4",
+      "corpus_file_sha256": "9d6e352952aafb18dab22bf8195039461321a44a949df902ae83bce134ad238a",
+      "license_status": "Pending dataset-specific source-license review; repository code is MIT",
+      "canonical_passages": 6119,
+      "canonical_sha256": "3d17d0237a82fd0f22c873e49033d83d2fb989166afd9085e1f85c57eb195f59",
+      "supporting_labels": 2470,
+      "conversion_issues": 0
+    },
+    "musique": {
+      "questions": 1000,
+      "raw_passages": 11656,
+      "question_sha256": "98ed4e21d3076532f6388d42320fb809599c63a0d8dffca8ece5e41922be6b46",
+      "corpus_file_sha256": "73157a03ce3f0b1a5673dd5dc12bb970c24976dbffc688af9eecdd758c97ffcb",
+      "license_status": "Pending dataset-specific source-license review; repository code is MIT",
+      "canonical_passages": 11656,
+      "canonical_sha256": "253819ffd016e70582a5210d8b1bea2374ed2b73c03cd3d2f0b738ee7e951bdc",
+      "supporting_labels": 2648,
+      "conversion_issues": 0
+    }
+  },
+  "status": "Source verified; public benchmark Not Executed"
+}

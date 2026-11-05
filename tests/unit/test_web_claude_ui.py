@@ -25,6 +25,7 @@ CSS_FILES = (
     "inspector.css",
     "wizard.css",
     "admin.css",
+    "retrieval.css",
     "responsive.css",
 )
 VIEW_FILES = (
@@ -61,11 +62,14 @@ FEATURE_JS = (
     "shell/use_palette.js",
     "shell/use_inspector.js",
     "knowledge/ingest_wizard.js",
+    "knowledge/retrieval_model.js",
+    "chat/conversion.js",
 )
 TEMPLATE_JS = (
     "app.js",
     "views/chat.js",
     "admin/knowledge.js",
+    "admin/retrieval_test.js",
     "chat/tpl_composer.js",
     "chat/tpl_page.js",
     "chat/tpl_thread.js",

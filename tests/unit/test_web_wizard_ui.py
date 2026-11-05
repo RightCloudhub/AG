@@ -28,6 +28,7 @@ NEW_MODULES = (
     "chat/pages.js",
     "chat/use_composer.js",
     "chat/use_clarify.js",
+    "chat/conversion.js",
     "chat/tpl_composer.js",
     "chat/tpl_page.js",
     "chat/tpl_thread.js",
@@ -42,6 +43,8 @@ NEW_MODULES = (
     "shell/tpl_notebook.js",
     "shell/tpl_inspector.js",
     "knowledge/ingest_wizard.js",
+    "knowledge/retrieval_model.js",
+    "admin/retrieval_test.js",
 )
 FEATURE_FLAGS = (
     "PLAN_PREVIEW",

@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass
 from agentic_graphrag.config_rerank import RerankConfig
 from agentic_graphrag.core.enums import RetrievalChannel
 from agentic_graphrag.core.evidence import Candidate
+from agentic_graphrag.governance.budget import BudgetExceeded, BudgetTracker
 from agentic_graphrag.llm.circuit import CircuitBreaker
 from agentic_graphrag.observability.degradation import (
     REASON_RERANK_UNAVAILABLE,
@@ -41,9 +42,11 @@ class CrossEncoderReranker:
         *,
         circuit: CircuitBreaker | None = None,
         health: ChannelHealth | None = None,
+        budget: BudgetTracker | None = None,
     ):
         self.cfg = cfg
         self.health = health
+        self.budget = budget
         self.circuit = circuit or CircuitBreaker(
             failure_threshold=cfg.failure_threshold, cooldown_seconds=cfg.cooldown_seconds
         )
@@ -67,7 +70,11 @@ class CrossEncoderReranker:
         started = time.perf_counter()
         with self._lock:
             try:
+                if self.budget is not None:
+                    self.budget.check_deadline()
                 return self._rerank(query, candidates)
+            except BudgetExceeded:
+                raise
             except Exception as exc:  # noqa: BLE001 — upstream failure cannot drop evidence
                 if not isinstance(exc, RerankCircuitOpen):
                     self.circuit.record_failure()
@@ -119,6 +126,8 @@ class CrossEncoderReranker:
         entries = list(pending.items())
         updates: dict[tuple[str, str, str], tuple[str, float]] = {}
         for start in range(0, len(entries), self.cfg.batch_size):
+            if self.budget is not None:
+                self.budget.check_deadline()
             batch = entries[start : start + self.cfg.batch_size]
             scores = self._score(query[: self.cfg.max_query_chars], [text for _, text in batch])
             if len(scores) != len(batch) or not all(math.isfinite(s) for s in scores):

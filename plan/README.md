@@ -1,7 +1,7 @@
 # AgenticGraphRAG 实施计划总览
 
 **关联文档**：[../PRD.md](../docs/product/PRD.md) · [../lixiang.md](../docs/product/PROPOSAL.md)
-**版本**：V1.2（2026-11-02：目录导航补齐 phases/p5-ui-01-vue-refactor.md、phases/p5-ui-02-console-replan.md、workstreams/multitenant-webapp.md；V1.1 2026-07-20：新增 engineering/rules.md 硬性规则汇总、api-and-ui.md 补充实现现状与前端交付）
+**版本**：V1.3（2026-11-04：新增 workstreams/triage-bench-ops.md，覆盖分层延迟、公共评测与知识运维；V1.2 2026-11-02：补齐 UI 与独立 Web 工作流导航）
 
 本目录是项目实施计划的唯一入口，按"阶段（时间维度）× 工作流（能力维度）"双视角组织。
 
@@ -26,7 +26,8 @@ plan/
 │   ├── agent-orchestration.md    # Agent 编排：Planner/Executor/Critic/Memory
 │   ├── api-and-ui.md             # 服务接口与问答界面
 │   ├── evaluation.md             # 评测体系：评测集、指标、回归
-│   └── multitenant-webapp.md     # 独立多租户 Web 应用（ADR-007）
+│   ├── multitenant-webapp.md     # 独立多租户 Web 应用（ADR-007）
+│   └── triage-bench-ops.md       # 分层延迟 / 六系统公共评测 / 文档与 chunk 运维
 ├── engineering/                  # 工程规范与基础设施
 │   ├── rules.md                  # 硬性规则汇总（代码指标/安全/架构边界/文档同步）
 │   ├── tech-stack.md             # 技术选型与决策记录
@@ -42,6 +43,7 @@ plan/
 
 - **看进度/排期** → [roadmap.md](./roadmap.md)，每阶段有明确的 Go/No-Go 门禁。
 - **领任务** → `phases/` 下对应阶段文件，任务带编号（如 `P1-KG-01`），编号规则：`P<阶段>-<工作流>-<序号>`。
+- **分层问答 / 公共评测 / 知识运维** → [triage-bench-ops.md](./workstreams/triage-bench-ops.md)，查询、串行文档变更（5a）、双入口 UI 与公共 runner 已实现；[工程验证](../docs/reviews/TRIAGE_BENCH_OPS.md)。公共/live/双人标注验收 Pending，5b 并发阶段延期，登记表仍 opt-in。
 - **查技术方案** → `workstreams/` 下对应工作流文件，需求引用 PRD 编号（FR-*）。
 - **查硬性规则** → [engineering/rules.md](./engineering/rules.md)，代码指标、安全清单、架构边界、文档同步的强制约定及其强制机制（CI/脚本/评审）。
 - **改选型** → 先在 [engineering/tech-stack.md](./engineering/tech-stack.md) 追加决策记录（ADR），再动代码。

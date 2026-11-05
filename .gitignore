@@ -98,3 +98,4 @@ secrets/
 coverage.json
 coverage.xml
 .coverage
+data/processed/query_conversions.sqlite3*

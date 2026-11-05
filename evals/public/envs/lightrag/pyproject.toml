@@ -1,0 +1,11 @@
+[project]
+name = "agr-bench-lightrag"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+  "lightrag-hku @ git+https://github.com/HKUDS/LightRAG@aaebfe1bb8d55deb6a4304d357a3bf4c92fcd40a",
+  "httpx==0.28.1",
+]
+
+[tool.uv]
+package = false

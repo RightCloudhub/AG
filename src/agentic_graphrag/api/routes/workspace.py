@@ -7,6 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request
 
+from agentic_graphrag.api.capabilities import query_capabilities
 from agentic_graphrag.api.envelope import MetaBody, ok
 from agentic_graphrag.api.rbac import Role, require_role
 from agentic_graphrag.api.routes.deps import principal, service
@@ -75,6 +76,7 @@ def get_current_user(request: Request) -> JsonObject:
         "knowledge": role in {Role.ADMIN.value, Role.OPERATOR.value},
         "review": role in {Role.ADMIN.value, Role.OPERATOR.value},
         "ops": role == Role.ADMIN.value,
+        **query_capabilities(getattr(request.app.state, "query_service", None), role=role),
     }
     return ok(
         {

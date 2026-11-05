@@ -9,6 +9,7 @@ generation / NLI can check a graph fact against its original text.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import Any
 
 from agentic_graphrag.core.evidence import Citation
 from agentic_graphrag.core.ports.stores import RelationRecord
@@ -31,15 +32,24 @@ def source_citations(relations: Iterable[RelationRecord]) -> list[Citation]:
 
 def _edge_citations(rel: RelationRecord) -> list[Citation]:
     return [
-        Citation(
-            doc_id=str(src.get("doc_id") or "") or None,
-            chunk_id=str(src["chunk_id"]),
-            relation_id=rel.id or None,
-            span=src.get("span") or None,
-        )
+        _source_citation(src, rel.id)
         for src in list(rel.sources or [])[:MAX_SOURCES_PER_EDGE]
         if src.get("chunk_id")
     ]
+
+
+def _source_citation(src: dict[str, Any], relation_id: str) -> Citation:
+    return Citation(
+        doc_id=str(src.get("doc_id") or "") or None,
+        chunk_id=str(src["chunk_id"]),
+        relation_id=relation_id or None,
+        span=src.get("span") or None,
+        doc_version=int(src.get("doc_version") or 1),
+        chunk_revision=int(src.get("revision") or 1),
+        stage_generation=int(src["generation"]) if "generation" in src else None,
+        index_stage="graph",
+        canonical_passage_id=src.get("canonical_passage_id"),
+    )
 
 
 def source_chunk_ids(citations: Iterable[Citation]) -> list[str]:

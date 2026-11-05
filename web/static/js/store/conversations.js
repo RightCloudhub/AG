@@ -5,7 +5,7 @@
  */
 import { ref } from '../../vendor/vue.esm-browser.prod.js';
 import { HistoryGroup, MessageRole, StorageKey, UiPolicy, isRecord } from '../contracts.js';
-import { parseDegradedChannels } from '../responses.js';
+import { parseDegradedChannels, parseExecution } from '../responses.js';
 
 /** @typedef {import('../chat/types.js').Conversation} Conversation */
 /** @typedef {import('../chat/types.js').ChatMessage} ChatMessage */
@@ -34,6 +34,7 @@ function migrateConversation(conversation) {
     const channels = Array.isArray(data.degraded) ? data.degraded.filter(isRecord) : [];
     return { ...message, data: {
       ...data, degraded: parseDegradedChannels(channels), low_confidence: data.low_confidence === true,
+      execution: parseExecution(data.execution),
     } };
   }) };
 }

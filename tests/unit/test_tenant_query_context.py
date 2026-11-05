@@ -40,7 +40,7 @@ def test_query_builds_tenant_local_entity_lexicon(monkeypatch):
         seen.extend(kwargs["executor"].known_entities)
         return ReasoningChain(question=req.question, answer="test")
 
-    monkeypatch.setattr(query_run, "run_agent_with_timeout", run)
+    monkeypatch.setattr(query_run, "run_agent", run)
     query_run._invoke_agent(svc, QueryRequest(question="question"), tenant_id="alpha", user_id="u")
     assert seen == ["Alpha Internal"]
     svc.close()

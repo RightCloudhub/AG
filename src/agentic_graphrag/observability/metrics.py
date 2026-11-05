@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import threading
 import time
 from collections import defaultdict
@@ -10,6 +11,7 @@ from typing import Any, TypedDict
 
 from agentic_graphrag.core.enums import QueryRoute
 from agentic_graphrag.core.tenancy import tenant_matches
+from agentic_graphrag.observability.tier_metrics import TierCounters, tier_summary
 
 
 class MetricsSummary(TypedDict):
@@ -23,6 +25,7 @@ class MetricsSummary(TypedDict):
     budget_trips: int
     event_handler_failures: dict[str, int]
     degradations: list[DegradationRow]
+    tiers: dict[str, Any]
 
 
 class DegradationRow(TypedDict):
@@ -49,6 +52,14 @@ class QueryMetrics:
     error_code: str = ""
     started_at: float = field(default_factory=time.time)
     tool_breakdown: dict[str, int] = field(default_factory=dict)
+    tier: str = ""
+    initial_tier: str = ""
+    requested_mode: str = ""
+    engine: str = ""
+    escalation_reason: str = ""
+    outcome: str = ""
+    cache_state: str = ""
+    first_progress_ms: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -65,6 +76,14 @@ class QueryMetrics:
             "user_id": self.user_id,
             "error_code": self.error_code,
             "tool_breakdown": dict(self.tool_breakdown),
+            "tier": self.tier,
+            "initial_tier": self.initial_tier,
+            "requested_mode": self.requested_mode,
+            "engine": self.engine,
+            "escalation_reason": self.escalation_reason,
+            "outcome": self.outcome,
+            "cache_state": self.cache_state,
+            "first_progress_ms": self.first_progress_ms,
         }
 
 
@@ -83,10 +102,20 @@ class MetricsRegistry:
         self._event_failures: dict[str, int] = defaultdict(int)
         self._degradations: dict[tuple[str, str], int] = defaultdict(int)
         self._tenants: dict[str, _TenantMetrics] = {}
+        self._tiers = TierCounters()
+
+    def tier_counters(self, tenant_id: str | None = None) -> TierCounters:
+        """Monotonic tier series for Prometheus (global or one tenant)."""
+        with self._lock:
+            tiers = self._tiers if tenant_id is None else self._tenant(tenant_id).tiers
+            return copy.deepcopy(tiers)
 
     def record(self, m: QueryMetrics) -> None:
         with self._lock:
-            self._events.append(m.to_dict())
+            event = m.to_dict()
+            self._tiers.observe(event)
+            self._tenant(m.tenant_id).tiers.observe(event)
+            self._events.append(event)
             if len(self._events) > self.max_events:
                 self._events = self._events[-self.max_events :]
             self._latency.append(m.latency_ms)
@@ -153,6 +182,7 @@ class MetricsRegistry:
                 "budget_trips": self._budget_trips,
                 "event_handler_failures": dict(self._event_failures),
                 "degradations": self._degradation_rows(dict(self._degradations)),
+                "tiers": tier_summary(self._events),
             }
 
     def _tenant_summary(self, tenant_id: str) -> MetricsSummary:
@@ -171,6 +201,7 @@ class MetricsRegistry:
             "budget_trips": totals.budget_trips,
             "event_handler_failures": dict(totals.failures),
             "degradations": self._degradation_rows(dict(totals.degradations)),
+            "tiers": tier_summary(events),
         }
 
     def recent(self, n: int = 50, *, tenant_id: str | None = None) -> list[dict[str, Any]]:
@@ -186,6 +217,7 @@ class _TenantMetrics:
     failures: dict[str, int] = field(default_factory=lambda: defaultdict(int))
     degradations: dict[tuple[str, str], int] = field(default_factory=lambda: defaultdict(int))
     budget_trips: int = 0
+    tiers: TierCounters = field(default_factory=TierCounters)
 
     def record(self, value: QueryMetrics) -> None:
         self.count += 1

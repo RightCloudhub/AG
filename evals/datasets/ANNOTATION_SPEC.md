@@ -174,3 +174,29 @@ All six must also pass the existing `score_pair`. Missing or errored predictions
 count as incorrect. Duplicate/incomplete groups and changed gold labels are rejected.
 See [the measured results](../../reports/paraphrase_robustness.md) for scorer limits,
 remaining expected planner failures, and reproduction commands.
+
+## 9. 分层路由集（L-10）
+
+当前 `routing_dev.jsonl`（215 条：闲聊 6、单跳 98、多跳 111）与
+`routing_heldout.jsonl`（195 条：闲聊 4、单跳 102、多跳 89）由
+`scripts/gen_routing_set.py` 生成，全部 `annotation_status=draft_auto`。
+它们用于离线工具与契约检查，**未达到每 split ≥300、每类 ≥60 的目标，未做双人独立标注**。
+当前仅运行 dev 的离线路由报告；未根据 heldout 调阈值。正式 heldout 冻结、独立公共 dev
+题目补充、语言/歧义/无证据分层、标注一致率与仲裁均 Pending。
+
+正式标注流程：
+
+1. 从 demo、pilot 与独立公共 dev 语料取题，排除三个公共 final ID 集；保留问题 ID、
+   来源、语料 hash、split 与语言/歧义/证据不足标签。先补齐数量和自然表达的多样性。
+2. 两位标注人各自记录 `chitchat|single_hop|multi_hop`、`answerable_from_one_passage`、
+   支持段落 ID 和简短理由。标签由语料证据决定，禁止查看 router 输出来生成标签。
+3. 汇总原始一致率、Cohen's kappa、分歧数量与仲裁记录；最终写入 adjudicated label。
+   无法确认的样本单列 ambiguous，不强行当单跳。
+4. 在调整阈值前冻结 heldout 的 ID/内容 hash；仅使用 dev 调整。发布抽样 seed、语料版本、
+   标注版本、类别计数及人工验收记录，正式结果才用于路由损失 <2pp 的门禁。
+
+`scripts/eval_routing.py` 使用真实 QueryApp 离线路由，报告来源 hash、annotation_status、
+confusion matrix、Wilson CI、false-fast 与升级恢复。没有审阅的答案正确性保持未知；
+harmful misrouting 要有同题 fast 与 forced-deep 的正确性标签，未知样本不能计为零错误。
+无任何 gold-deep 最终 fast 样本时，该标签集合下的 harmful count 为结构上的 0，仍不能
+据此证明未标注真实流量的正确性。thumbs-down、HTTP 错误和 Verifier 决策均不是正确性标签。

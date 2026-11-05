@@ -1,0 +1,27 @@
+// @ts-check
+/** Chinese-first document operations copy, re-exported by i18n.js. */
+export const documentCopy = Object.freeze({
+  title: '文档', search: '搜索文档标题或来源', status: '文档状态', all: '全部状态',
+  total: '共 {n} 份文档', empty: '还没有文档。导入资料后，可在这里查看分块和索引进度。',
+  noMatch: '没有匹配的文档。调整搜索条件后重试。', import: '导入文档', refresh: '刷新文档',
+  name: '文档与来源', parse: '解析', chunks: '分块', version: '版本', actions: '操作',
+  open: '打开文档', loading: '正在读取文档…', stale: '显示上次读取的内容，刷新完成后更新。',
+  failed: '读取失败：{msg}', forbidden: '当前账号没有文档操作权限。',
+  select: '选择文档，查看分块内容。', noChunks: '暂无分块。解析完成后将在这里显示。',
+  chunk: '分块 {n}', chunkTitle: '分块内容', chunkText: '编辑分块内容', tokens: '{n} tokens',
+  enabled: '参与检索', disabled: '已停用', revision: '修订 {n}', unsaved: '有未保存的修改',
+  save: '保存修改', saving: '正在保存…', saved: '已保存，正在更新索引。',
+  reset: '放弃修改', reload: '读取最新版本', conflict: '内容已被其他操作更新。你的修改仍保留，请读取最新版本后重新编辑。',
+  loadChunk: '正在读取分块…', saveFailed: '保存失败：{msg}', mutationPending: '正在处理文档操作，完成后可继续编辑。',
+  reparse: '重新解析', rechunk: '重新分块', delete: '删除文档', cancel: '取消', confirm: '确认',
+  reparseBody: '将从保留的原始文件重新解析并重建索引。当前分块的手动修改会被替换。',
+  rechunkBody: '原始文件未保留，将从现有正文重新分块并重建索引。当前分块的手动修改会被替换。',
+  deleteBody: '将删除这份文档及其分块，并移除相关索引。已经保存的历史回答仍保留。',
+  reparsing: '已安排重新解析，可在解析状态和接入任务中查看进度。', deleted: '文档已删除。',
+  deletePending: '删除已登记，索引清理仍在进行。刷新后查看状态。',
+  unavailable: '该证据不属于当前可访问的文档，或已被删除。',
+  draftNotice: '切换前请保存或放弃当前修改。',
+  states: { parsing: '解析中', parse_failed: '解析失败', queued: '排队中', running: '处理中', pending: '待处理',
+    partial: '部分完成', ready: '已就绪', failed: '失败', disabled: '已停用', unavailable: '不可用', deleting: '删除中', replacing: '替换中' },
+  filters: ['parsing', 'parse_failed', 'pending', 'ready', 'failed', 'deleting', 'replacing'],
+});

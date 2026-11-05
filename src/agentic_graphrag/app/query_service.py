@@ -11,9 +11,8 @@ from typing import Any
 
 from agentic_graphrag.agent.executor import Executor
 from agentic_graphrag.app.contracts import QueryRequest, QueryResultData
-from agentic_graphrag.app.query_run import (
-    execute_run_query,
-)
+from agentic_graphrag.app.conversion_store import ConversionStore
+from agentic_graphrag.app.query_entry import run_query_entry
 from agentic_graphrag.app.query_run import (
     stream_query_events as _stream_query_events,
 )
@@ -86,6 +85,8 @@ class QueryService:
     profile: str = "offline"
     # In-process domain event bus (GraphCommitted / IndexUpdated / ReviewDecided).
     events: EventBus | None = None
+    # Convert-to-Deep idempotency records, created on first use (plan L-09).
+    conversions: ConversionStore | None = None
     _read_side_subscribed: bool = False
     # Legacy field retained for tests that monkeypatch it; query paths no longer
     # hold this lock across agent/SSE lifetimes (see service_query / service_stream).
@@ -216,8 +217,11 @@ class QueryService:
         *,
         tenant_id: str = "default",
         user_id: str = "anonymous",
+        idempotency_key: str | None = None,
     ) -> QueryResultData:
-        return execute_run_query(self, req, tenant_id=tenant_id, user_id=user_id)
+        return run_query_entry(
+            self, req, tenant_id=tenant_id, user_id=user_id, idempotency_key=idempotency_key
+        )
 
     def run_query_chain(
         self,

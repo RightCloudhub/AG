@@ -66,7 +66,8 @@ export function useComposer() {
   onUnmounted(() => clearTimeout(timer));
 
   const mode = computed(() => preferences.value.mode);
-  const planUnavailable = computed(() => mode.value === QueryMode.PLAN_CONFIRM && !FeatureFlag.PLAN_PREVIEW);
+  const planConfirm = computed(() => preferences.value.planConfirm);
+  const planUnavailable = computed(() => planConfirm.value && !FeatureFlag.PLAN_PREVIEW);
   const wizardQuestion = computed(() => composeQuestion(wizard.value));
   const wizardRelations = computed(() => relationsFor(wizard.value));
   const wizardCanAdvance = computed(() => canAdvance(wizard.value) || wizardSuggestions.value.length > 0);
@@ -74,10 +75,13 @@ export function useComposer() {
   const startName = computed(() => startEntity(wizard.value).name);
   const wizardDraftLabels = computed(() => draftSubQuestions(wizard.value).map(q => q.replace(/\{(\d+)\}/g, (_, n) => `[${T.wizard.prevResult} ${n}]`)));
 
-  /** The request for the current mode and hop budget (§4.2). @param {string} q @returns {import('../contracts.js').QueryRequest} */
+  /** The request for the current tier and hop budget (§4.2). @param {string} q @returns {import('../contracts.js').QueryRequest} */
   function requestFor(q) {
-    const body = { question: q, max_hops: preferences.value.maxHops };
-    return mode.value === QueryMode.AUTO ? body : { ...body, force_agentic: true };
+    return { question: q, mode: mode.value, max_hops: preferences.value.maxHops };
+  }
+  /** Convert to Deep: the same question linked to its fast source (plan L-09). @param {string} q @param {string} sourceQueryId @returns {import('../contracts.js').QueryRequest} */
+  function conversionRequest(q, sourceQueryId) {
+    return { question: q, mode: QueryMode.DEEP, source_query_id: sourceQueryId, max_hops: preferences.value.maxHops };
   }
   function focusInput() { nextTick(() => inputEl.value?.focus()); }
   function autosize() {
@@ -222,8 +226,8 @@ export function useComposer() {
 
   return {
     question, inputEl, mention, slash, wizardOpen, wizard, wizardSuggestions, intersectSuggestions, wizardFirstEl, mode,
-    planUnavailable, wizardQuestion, wizardRelations, wizardCanAdvance, chainLabels, startName, wizardDraftLabels,
-    requestFor, focusInput, autosize, setQuestion, typeLabel, onInput, closeMenus, pickMention, pickSlash, menuKeydown,
+    planConfirm, planUnavailable, wizardQuestion, wizardRelations, wizardCanAdvance, chainLabels, startName, wizardDraftLabels,
+    requestFor, conversionRequest, focusInput, autosize, setQuestion, typeLabel, onInput, closeMenus, pickMention, pickSlash, menuKeydown,
     openWizard, closeWizard, wizardNext, wizardBack, wizardSkip, wizardKeydown, setWizardQuery, chooseWizardEntity,
     useTypedEntity, addRelation, dropRelation, shiftRelation, setConstraint, setIntersectRelation, setIntersectEntity,
     setOverride, applyWizard,

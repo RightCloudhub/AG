@@ -7,7 +7,7 @@ import { ref, computed, nextTick, onMounted, onUnmounted } from '../../vendor/vu
 import { streamQuery, postFeedback, fetchEntities } from '../api.js';
 import { record, text, parseAnswer } from '../responses.js';
 import {
-  ClarifyKind, FeatureFlag, FeedbackReason, KeyboardKey, MessageRole, QueryMode, QueryRoute, QueryStatus, SlashCommand,
+  ClarifyKind, FeatureFlag, FeedbackReason, HttpHeader, KeyboardKey, MessageRole, QueryMode, QueryRoute, QueryStatus, SlashCommand,
   StreamEvent, UiPolicy, View, WizardStep,
 } from '../contracts.js';
 import { text as T, fmt } from '../i18n.js';
@@ -20,10 +20,11 @@ import { RELATION_CATALOG } from '../chat/wizard.js';
 import { detectBroadQuestion, detectEntityAmbiguity, missingInfoCard } from '../chat/clarify.js';
 import { useClarify } from '../chat/use_clarify.js';
 import { suggestFollowups } from '../chat/followups.js';
+import { canConvert, conversionKey, sourceMissing } from '../chat/conversion.js';
 import { buildPages } from '../chat/pages.js';
 import { hopClass, hopOfEvidence, linkPending, railFromAnswer, railFromProgress } from '../chat/hoprail.js';
 import {
-  citationsFor, citeSnippet, confidenceClass, confidenceTag, copyText, degradedClass, degradedTag, logFrame, metaLine, railAria, railLabel, railMeta, routeLabel,
+  citationsFor, citeSnippet, confidenceClass, confidenceTag, copyText, degradedClass, degradedTag, logFrame, metaLine, railAria, railLabel, railMeta, routeLabel, tierTag,
 } from '../chat/presenters.js';
 import { COMPOSER_TEMPLATE, WIZARD_TEMPLATE } from '../chat/tpl_composer.js';
 import { PAGE_TEMPLATE, WELCOME_GROUPS, WELCOME_TEMPLATE } from '../chat/tpl_page.js';
@@ -114,7 +115,7 @@ export default {
       nextTick(composer.autosize);
       const page = push({ role: MessageRole.USER, text: q, ts: Date.now() });
       if (card) { push({ role: MessageRole.CLARIFY, clarify: card, ts: Date.now() }, page.target); return; }
-      if (composer.mode.value === QueryMode.PLAN_CONFIRM) {
+      if (composer.planConfirm.value) {
         const draft = composer.wizardQuestion.value === q ? composer.wizardDraftLabels.value : [];
         pendingPlan.value = { key: page.key, question: q, lines: draft.length ? draft : [q] };
         return;
@@ -128,30 +129,51 @@ export default {
     function settle() { streaming.value = false; live.value = null; abortCtrl.value = null; }
     /** @param {string} name @param {unknown} payload */
     function log(name, payload) { logFrames = [...logFrames, logFrame(name, payload, logStart)]; }
-    /** @param {string} q @param {string | null} target */
-    function runStream(q, target) {
+    /**
+     * @param {string} q @param {string | null} target
+     * @param {{request?: import('../contracts.js').QueryRequest, headers?: Record<string, string>, link?: Partial<ChatMessage>}} [run]
+     */
+    function runStream(q, target, run = {}) {
       streamConversationId.value = target;
       streaming.value = true;
       logStart = Date.now();
       logFrames = [];
       live.value = progress.emptyProgress(logStart);
       if (composer.planUnavailable.value) push({ role: MessageRole.NOTICE, text: T.composer.planUnavailable, ts: Date.now() }, target);
-      abortCtrl.value = streamQuery(composer.requestFor(q), {
+      abortCtrl.value = streamQuery(run.request ?? composer.requestFor(q), {
         [StreamEvent.TRIAGE](p) { log(StreamEvent.TRIAGE, p); update(m => progress.applyTriage(m, p)); },
         [StreamEvent.THINKING](p) { log(StreamEvent.THINKING, p); update(m => progress.applyThinking(m, p)); },
         [StreamEvent.SUB_QUESTION](p) { log(StreamEvent.SUB_QUESTION, p); update(m => progress.applySubQuestion(m, p, Date.now())); },
         [StreamEvent.HOP_DONE](p) { log(StreamEvent.HOP_DONE, p); update(m => progress.applyHopDone(m, p, Date.now())); },
+        [StreamEvent.ESCALATED](p) { log(StreamEvent.ESCALATED, p); update(m => progress.applyEscalated(m, p)); },
         [StreamEvent.CACHE_HIT](p) { log(StreamEvent.CACHE_HIT, p); update(progress.applyCacheHit); },
         [StreamEvent.DEGRADED](p) { log(StreamEvent.DEGRADED, p); update(m => progress.applyDegraded(m, p)); },
-        [StreamEvent.ANSWER](p) { log(StreamEvent.ANSWER, p); finish(parseAnswer(p), q, target); },
-        [StreamEvent.ERROR](p) { log(StreamEvent.ERROR, p); fail(text(record(p).message, T.common.unknownError), target); },
+        [StreamEvent.ANSWER](p) { log(StreamEvent.ANSWER, p); finish(parseAnswer(p), q, target, run.link); },
+        [StreamEvent.ERROR](p) {
+          log(StreamEvent.ERROR, p);
+          if (run.link?.parentQueryId && sourceMissing(record(p).code)) { settle(); runStream(q, target, { request: { ...composer.requestFor(q), mode: QueryMode.DEEP }, link: { parentVerified: false } }); return; }
+          fail(text(record(p).message, T.common.unknownError), target);
+        },
         done() { if (streaming.value) settle(); },
+      }, run.headers);
+    }
+    /** Keep the fast answer on its page and run the same question deep on a new linked page (plan L-09). @param {Page} p */
+    function convertToDeep(p) {
+      const msg = p.answer?.msg;
+      if (!msg?.data || !p.answer || streaming.value || !canConvert(msg.data)) return;
+      const attempt = msg.conversionAttempts ?? 0;
+      patch(p.answer.index, { conversionAttempts: attempt + 1 });
+      const page = push({ role: MessageRole.USER, text: p.question, ts: Date.now() });
+      runStream(p.question, page.target, {
+        request: composer.conversionRequest(p.question, msg.data.query_id),
+        headers: { [HttpHeader.IDEMPOTENCY_KEY]: conversionKey(msg.data.query_id, attempt) },
+        link: { parentQueryId: msg.data.query_id, parentVerified: true },
       });
     }
-    /** @param {Answer} answer @param {string} q @param {string | null} target */
-    function finish(answer, q, target) {
+    /** @param {Answer} answer @param {string} q @param {string | null} target @param {Partial<ChatMessage>} [link] */
+    function finish(answer, q, target, link = {}) {
       const done = live.value ? progress.finishProgress(live.value, answer) : null;
-      push({ role: MessageRole.ASSISTANT, data: answer, progress: done, log: logFrames, followups: suggestFollowups(answer, q), ts: Date.now() }, target);
+      push({ role: MessageRole.ASSISTANT, data: answer, progress: done, log: logFrames, followups: suggestFollowups(answer, q), ts: Date.now(), ...link }, target);
       const missing = missingInfoCard(answer, q);
       if (missing) push({ role: MessageRole.CLARIFY, clarify: missing, ts: Date.now() }, target);
       settle();
@@ -169,7 +191,7 @@ export default {
     /** @param {import('../contracts.js').SlashCommandName} cmd */
     function runSlash(cmd) {
       if (cmd === SlashCommand.WIZARD) composer.openWizard();
-      else if (cmd === SlashCommand.PLAN) setPreferences({ mode: QueryMode.PLAN_CONFIRM });
+      else if (cmd === SlashCommand.PLAN) setPreferences({ planConfirm: !composer.planConfirm.value });
       else if (cmd === SlashCommand.IMPORT) navigateView(View.KNOWLEDGE);
     }
     /** @param {{id: import('../contracts.js').SlashCommandName, label: string, icon: string}} item */
@@ -253,7 +275,7 @@ export default {
     return {
       ...composer, ...inspector, ...clarify, streaming, live, scrollEl, editEl, copiedId, copyMenuId, hopMenuId, editingKey, editText, pendingPlan,
       pages, planLines, canSend, feedbackReasons, sendQuestion, confirmPlan, cancelPlan, cancelStream, handleKeydown, onSlash, submitFeedback,
-      startNegative, useHint, selectHop, isSelected, openEvidence, hopOf, rerunFromHop, askAgain, startEdit, saveEdit, cancelEdit, supplyKnowledge,
+      startNegative, useHint, convertToDeep, canConvert, tierTag, selectHop, isSelected, openEvidence, hopOf, rerunFromHop, askAgain, startEdit, saveEdit, cancelEdit, supplyKnowledge,
       noAnswerReason, toggleCopyMenu, closeCopyMenu, toggleHopMenu, closeHopMenu, copyValue, applyWizardAndSend, linkPending, hopClass,
       citationsFor, citeSnippet, confidenceClass, confidenceTag, degradedClass, degradedTag, metaLine, railAria, railLabel, railMeta, routeLabel,
       T, fmt, UiPolicy, MessageRole, ClarifyKind, QueryStatus, QueryRoute, WizardStep, RELATION_CATALOG, WELCOME_GROUPS,

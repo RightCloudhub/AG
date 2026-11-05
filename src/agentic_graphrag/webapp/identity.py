@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import select
 
 from agentic_graphrag.api.auth import Principal
+from agentic_graphrag.api.capabilities import query_capabilities
 from agentic_graphrag.webapp.database import Database
 from agentic_graphrag.webapp.models import Membership, Tenant, User
 
@@ -28,7 +29,7 @@ def tenant_memberships(db: Database, user_id: str) -> list[dict[str, Any]]:
         ]
 
 
-def identity(db: Database, principal: Principal) -> dict[str, Any]:
+def identity(db: Database, principal: Principal, *, query_service: object = None) -> dict[str, Any]:
     admin = principal.role == "admin"
     data: dict[str, Any] = {
         "tenant_id": principal.tenant_id,
@@ -38,6 +39,7 @@ def identity(db: Database, principal: Principal) -> dict[str, Any]:
         "email": None,
         "display_name": None,
         "capabilities": {
+            **query_capabilities(query_service, role=principal.role.value),
             "chat": True,
             "graph": True,
             "knowledge": principal.role in {"admin", "operator"},

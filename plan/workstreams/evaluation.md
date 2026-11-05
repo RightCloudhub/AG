@@ -31,8 +31,8 @@
 | Answer Accuracy | **确定性判卷**：包含匹配（归一化 + 词边界）为主、token 重叠为回退（`eval/scoring.py`、`evals/judge.py`）；无答案问题答"不知道"记为正确。LLM 判卷延后（`evals/judge.py` 注明 deferred），无 20% 人工校准 |
 | 证据 Recall | 金标证据条目被推理链引用的比例，按题平均；仅统计跳数 ≥2 的题（AC-2 口径） |
 | 编造率 | 严格口径：论断须（1）带 `evidence_ids`、（2）id 在检索集合内、（3）与所引证据词项支持且**关系一致**（`eval/metrics_evidence.py`），目标 0（AC-7）。"仅看 `evidence_ids` 是否为空"的历史口径保留为 `unbound_claim_rate` |
-| 延迟 | 端到端 P50/P95；当前输出总体值 + 按跳数（`by_hops`）分解（`eval/metrics.py`），未按 Fast Path / Agentic 路由分解 |
-| 成本 | 单题 LLM 调用次数、token 消耗；同样按跳数分解，未按路由统计 |
+| 延迟 | 保留总体与 by_hops；新增 requested-mode、initial/final-tier、升级、缓存和失败维度。socket 压测见 scripts/tier_load.py，offline 结果不判生产 SLO |
+| 成本 | 查询调用/token、prompt/completion/embed/rerank/provider 账单；公共评测单列各系统索引费用、未知值和测量覆盖率 |
 
 ## 4. Baseline（P2-EV-03）
 
@@ -77,3 +77,16 @@ agr-eval --agentic reports/dev.jsonl --baseline reports/baseline_run.jsonl \
 - **MVP**：两轮全量评测（P2-EV-05/06），G2 用 dev 集
 - **优化**：回归评测常态化，G3 用 held-out 集出最终达标结论（P3-EV-01）
 - **试点后**：评测纳入 CI 周期回归（cicd-observability.md），线上反馈按季回流 dev 集（P5-GOV-02）
+
+## 8. 六系统公共对照与路由验收（2026-11-04）
+
+`eval/public/` 已实现纯向量、向量+重排、LightRAG、HippoRAG 2、AG 单层和 AG 登记表
+六个适配器、隔离 corpus/环境、冻结与恢复、计费上限、官方 scorer、配对统计和晋升门禁。
+固定 HippoRAG 上游 revision、三个各 1000 final IDs 与 corpus 转换校验已核对；独立 dev
+语料、license 审核、模型 revision/价格/费用上限、外部环境安装与生产实测仍 Pending。
+公共 spike/pilot/final 的 query trials 均 **Not Executed**；不以 fixture 输出替代公共成绩。
+
+操作与报告：[evals/public/README.md](../../evals/public/README.md)。默认登记表保持关闭，
+只有完整 B-10（含带 hash 的 live 负载和人工误判复核）通过后才可考虑晋升。
+路由集补标规范：[ANNOTATION_SPEC.md](../../evals/datasets/ANNOTATION_SPEC.md#9-分层路由集l-10)。
+本次离线门禁和架构 A/B：[工程验证](../../docs/reviews/TRIAGE_BENCH_OPS.md)。

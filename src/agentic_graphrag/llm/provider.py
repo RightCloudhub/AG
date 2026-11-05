@@ -12,6 +12,7 @@ import httpx
 
 from agentic_graphrag.core.ports.llm import Message, Tier
 from agentic_graphrag.governance.budget import BudgetTracker
+from agentic_graphrag.governance.provider_usage import provider_call, with_provider_seed
 from agentic_graphrag.llm import response_cache
 from agentic_graphrag.llm.circuit import (
     ROUTE_EMBED,
@@ -20,6 +21,7 @@ from agentic_graphrag.llm.circuit import (
     CircuitBreaker,
     CircuitBreakerSet,
 )
+from agentic_graphrag.llm.http_timeout import provider_timeout
 from agentic_graphrag.llm.responses import JSON_OBJECT, CompletionResponse, CompletionUsage
 from agentic_graphrag.llm.verifier import warn_same_model
 
@@ -114,16 +116,13 @@ class LLMProvider:
         }
         if response_format:
             payload["response_format"] = response_format
+        payload = with_provider_seed(payload)
 
         cache_key = response_cache.cache_key("chat", payload)
         cached = response_cache.read_cache(self.cache_dir, cache_key)
         if cached is not None:
             if self.budget:
-                usage = cached.get("usage") or {}
-                self.budget.record_call(
-                    int(usage.get("prompt_tokens", 0)),
-                    int(usage.get("completion_tokens", 0)),
-                )
+                self.budget.events.append("chat_cache_hit")
             return str(cached["content"])
 
         data = self._post(
@@ -141,6 +140,7 @@ class LLMProvider:
             self.budget.record_call(
                 int(usage.get("prompt_tokens", 0)),
                 int(usage.get("completion_tokens", 0)),
+                inflight=True,
             )
         response_cache.write_cache(
             self.cache_dir,
@@ -153,6 +153,8 @@ class LLMProvider:
         return self.embed_for_model(text, self.embedding_model)
 
     def embed_for_model(self, text: str, model: str) -> list[float]:
+        if self.budget:
+            self.budget.check()
         payload = {"model": model or self.embedding_model, "input": text}
         # Include endpoint in cache key so multi-provider caches do not collide.
         cache_key = response_cache.cache_key(
@@ -185,6 +187,8 @@ class LLMProvider:
     def embed_many(self, texts: list[str]) -> list[list[float]]:
         if not texts:
             return []
+        if self.budget:
+            self.budget.check()
         payload = {"model": self.embedding_model, "input": texts}
         data = self._post(
             "/embeddings",
@@ -222,18 +226,20 @@ class LLMProvider:
             "Content-Type": "application/json",
         }
         # Connect must fail fast: SSL hang otherwise dominates Fast Path P95.
-        connect_s = min(3.0, float(self.timeout_seconds))
-        timeout = httpx.Timeout(
-            connect=connect_s,
-            read=float(self.timeout_seconds),
-            write=min(30.0, float(self.timeout_seconds)),
-            pool=connect_s,
-        )
+        timeout = provider_timeout(float(self.timeout_seconds), self.budget)
         try:
-            with httpx.Client(base_url=base_url, timeout=timeout) as client:
+            with (
+                provider_call(
+                    str(payload["model"]),
+                    "embedding" if route == ROUTE_EMBED else "chat",
+                    payload=payload,
+                ) as call,
+                httpx.Client(base_url=base_url, timeout=timeout) as client,
+            ):
                 resp = client.post(path, headers=headers, json=payload)
                 resp.raise_for_status()
                 data = JSON_OBJECT.validate_python(resp.json())
+                call.complete(data)
         except Exception:
             breaker.record_failure()
             raise
@@ -268,7 +274,8 @@ class MockLLMProvider(LLMProvider):
     ) -> str:
         del temperature, response_format
         if self.budget:
-            self.budget.record_call(prompt_tokens=10, completion_tokens=5)
+            self.budget.check()
+            self.budget.record_call(prompt_tokens=10, completion_tokens=5, inflight=True)
         self.calls.append(messages)
         blob = " ".join(m.content for m in messages)
         for key, value in self.responses.items():

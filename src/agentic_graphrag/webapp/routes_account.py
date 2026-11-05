@@ -22,7 +22,13 @@ router = APIRouter(tags=["account"])
 
 @router.get("/me")
 def me(request: Request) -> dict[str, Any]:
-    return ok(identity(runtime(request).database, principal(request)))
+    return ok(
+        identity(
+            runtime(request).database,
+            principal(request),
+            query_service=getattr(request.app.state, "query_service", None),
+        )
+    )
 
 
 @router.patch("/me")
@@ -37,7 +43,11 @@ def update_profile(request: Request, body: ProfileInput) -> dict[str, Any]:
         if user is None:
             raise unauthorized()
         user.display_name = name
-    return ok(identity(ctx.database, current))
+    return ok(
+        identity(
+            ctx.database, current, query_service=getattr(request.app.state, "query_service", None)
+        )
+    )
 
 
 @router.post("/auth/password/change")

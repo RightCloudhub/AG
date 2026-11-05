@@ -1,0 +1,34 @@
+[
+  {
+    "entry": "console",
+    "status": "passed",
+    "checks": [
+      "real no-match document search",
+      "delayed refresh retains rows with loading and stale notice",
+      "injected permission error preserves last good rows and recovers on refresh",
+      "initial retrieval empty state; refresh and injected transport error retain old results with stale marker",
+      "injected graph failure, rerank fallback, unknown scores and changed-index warning remain explicit",
+      "390px RRF and rerank tables accept keyboard horizontal scrolling without page overflow",
+      "injected read-only capabilities keep document text readable while hiding mutations; document columns remain keyboard-scrollable at 390px",
+      "injected missing capabilities keep undeployed document/retrieval views unmounted"
+    ],
+    "fixture": "UI error/capability states use browser fetch interception; normal data comes from the real offline API",
+    "consoleErrors": []
+  },
+  {
+    "entry": "product",
+    "status": "passed",
+    "checks": [
+      "real no-match document search",
+      "delayed refresh retains rows with loading and stale notice",
+      "injected permission error preserves last good rows and recovers on refresh",
+      "initial retrieval empty state; refresh and injected transport error retain old results with stale marker",
+      "injected graph failure, rerank fallback, unknown scores and changed-index warning remain explicit",
+      "390px RRF and rerank tables accept keyboard horizontal scrolling without page overflow",
+      "injected read-only capabilities keep document text readable while hiding mutations; document columns remain keyboard-scrollable at 390px",
+      "injected missing capabilities keep undeployed document/retrieval views unmounted"
+    ],
+    "fixture": "UI error/capability states use browser fetch interception; normal data comes from the real offline API",
+    "consoleErrors": []
+  }
+]

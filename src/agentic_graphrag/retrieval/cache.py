@@ -11,14 +11,14 @@ from __future__ import annotations
 
 import hashlib
 import json
-import threading
-import time
-from dataclasses import dataclass
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from agentic_graphrag.core.evidence import Candidate
 from agentic_graphrag.core.versioning import IndexVersion
+from agentic_graphrag.retrieval.memory_cache import CacheEntry as CacheEntry
+from agentic_graphrag.retrieval.memory_cache import MemoryCache as MemoryCache
 
 _DEFAULT_TENANT = "default"
 _DEFAULT_USER = "anonymous"
@@ -30,71 +30,6 @@ def normalize_query_key(text: str) -> str:
 
 def content_hash(text: str) -> str:
     return hashlib.sha256((text or "").encode("utf-8")).hexdigest()
-
-
-@dataclass
-class CacheEntry:
-    value: Any
-    created_at: float
-    ttl_seconds: float | None = None
-
-    def expired(self, now: float | None = None) -> bool:
-        if self.ttl_seconds is None:
-            return False
-        t = now if now is not None else time.time()
-        return (t - self.created_at) > self.ttl_seconds
-
-
-class MemoryCache:
-    """Thread-safe in-process cache with optional TTL."""
-
-    def __init__(self, *, max_entries: int = 10_000) -> None:
-        self.max_entries = max_entries
-        self._data: dict[str, CacheEntry] = {}
-        self._lock = threading.Lock()
-        self.hits = 0
-        self.misses = 0
-
-    def get(self, key: str) -> Any | None:
-        with self._lock:
-            entry = self._data.get(key)
-            if entry is None:
-                self.misses += 1
-                return None
-            if entry.expired():
-                del self._data[key]
-                self.misses += 1
-                return None
-            self.hits += 1
-            return entry.value
-
-    def set(self, key: str, value: Any, *, ttl_seconds: float | None = None) -> None:
-        with self._lock:
-            if len(self._data) >= self.max_entries and key not in self._data:
-                oldest = min(self._data.items(), key=lambda kv: kv[1].created_at)
-                del self._data[oldest[0]]
-            self._data[key] = CacheEntry(
-                value=value, created_at=time.time(), ttl_seconds=ttl_seconds
-            )
-
-    def invalidate_prefix(self, prefix: str) -> int:
-        with self._lock:
-            keys = [k for k in self._data if k.startswith(prefix)]
-            for k in keys:
-                del self._data[k]
-            return len(keys)
-
-    def clear(self) -> None:
-        with self._lock:
-            self._data.clear()
-
-    def stats(self) -> dict[str, int]:
-        with self._lock:
-            return {
-                "size": len(self._data),
-                "hits": self.hits,
-                "misses": self.misses,
-            }
 
 
 class RetrievalCache:
@@ -113,8 +48,26 @@ class RetrievalCache:
         self.answers = MemoryCache()
         self.embeddings = MemoryCache(max_entries=50_000)
         self.cache_dir = Path(cache_dir) if cache_dir else None
+        # Shared per-tenant index generation (plan C-04): process-local IndexVersion
+        # alone cannot invalidate entries after another process mutates the index.
+        self.tenant_generation: Callable[[str], int] | None = None
 
-    def retrieval_key(self, query: str, tools: str = "", *, tenant_id: str | None = None) -> str:
+    def _generation(self, tenant_id: str | None) -> int:
+        if self.tenant_generation is None:
+            return 0
+        return self.tenant_generation(tenant_id or _DEFAULT_TENANT)
+
+    def index_token(self, tenant_id: str | None = None) -> str:
+        return f"{self.index_version.current()}:{self._generation(tenant_id)}"
+
+    def retrieval_key(
+        self,
+        query: str,
+        tools: str = "",
+        *,
+        tenant_id: str | None = None,
+        index_token: str | None = None,
+    ) -> str:
         """Tenant-scoped key — a tenant-scoped run must never read another's hits.
 
         Before ENT-06 hardening the key omitted the tenant and isolation relied
@@ -122,7 +75,7 @@ class RetrievalCache:
         P3-PERF-04 for every authenticated query. Scoping the key restores the
         cache and makes isolation structural (BL-04).
         """
-        v = self.index_version.current()
+        v = index_token if index_token is not None else self.index_token(tenant_id)
         scope = json.dumps([tenant_id, normalize_query_key(query), tools])
         return f"ret:v{v}:{content_hash(scope)}"
 
@@ -135,11 +88,21 @@ class RetrievalCache:
         max_hops: int | None = None,
         force_agentic: bool = False,
         timeout_ms: int | None = None,
+        policy: str = "",
+        index_token: str | None = None,
     ) -> str:
         """Tenant/user/params scoped key — never share answers across tenants."""
-        v = self.index_version.current()
+        v = index_token if index_token is not None else self.index_token(tenant_id)
         scope = json.dumps(
-            [tenant_id, user_id, max_hops, force_agentic, timeout_ms, normalize_query_key(question)]
+            [
+                tenant_id,
+                user_id,
+                max_hops,
+                force_agentic,
+                timeout_ms,
+                normalize_query_key(question),
+                policy,
+            ]
         )
         return f"ans:v{v}:{content_hash(scope)}"
 
@@ -147,9 +110,21 @@ class RetrievalCache:
         return f"emb:{content_hash(text)}"
 
     def get_retrieval(
-        self, query: str, tools: str = "", *, tenant_id: str | None = None
+        self,
+        query: str,
+        tools: str = "",
+        *,
+        tenant_id: str | None = None,
+        index_token: str | None = None,
     ) -> list[Candidate] | None:
-        raw = self.retrieval.get(self.retrieval_key(query, tools, tenant_id=tenant_id))
+        raw = self.retrieval.get(
+            self.retrieval_key(
+                query,
+                tools,
+                tenant_id=tenant_id,
+                index_token=index_token,
+            )
+        )
         if raw is None:
             return None
         return [Candidate.model_validate(c) for c in raw]
@@ -161,9 +136,18 @@ class RetrievalCache:
         tools: str = "",
         *,
         tenant_id: str | None = None,
+        index_token: str | None = None,
     ) -> None:
         payload = [c.model_dump(mode="json") for c in candidates]
-        self.retrieval.set(self.retrieval_key(query, tools, tenant_id=tenant_id), payload)
+        self.retrieval.set(
+            self.retrieval_key(
+                query,
+                tools,
+                tenant_id=tenant_id,
+                index_token=index_token,
+            ),
+            payload,
+        )
 
     def get_answer(
         self,
@@ -174,6 +158,8 @@ class RetrievalCache:
         max_hops: int | None = None,
         force_agentic: bool = False,
         timeout_ms: int | None = None,
+        policy: str = "",
+        index_token: str | None = None,
     ) -> dict[str, Any] | None:
         return self.answers.get(
             self.answer_key(
@@ -183,6 +169,8 @@ class RetrievalCache:
                 max_hops=max_hops,
                 force_agentic=force_agentic,
                 timeout_ms=timeout_ms,
+                policy=policy,
+                index_token=index_token,
             )
         )
 
@@ -196,6 +184,8 @@ class RetrievalCache:
         max_hops: int | None = None,
         force_agentic: bool = False,
         timeout_ms: int | None = None,
+        policy: str = "",
+        index_token: str | None = None,
     ) -> None:
         self.answers.set(
             self.answer_key(
@@ -205,6 +195,8 @@ class RetrievalCache:
                 max_hops=max_hops,
                 force_agentic=force_agentic,
                 timeout_ms=timeout_ms,
+                policy=policy,
+                index_token=index_token,
             ),
             chain_payload,
             ttl_seconds=self.answer_ttl_seconds,
