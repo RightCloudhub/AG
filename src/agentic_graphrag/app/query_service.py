@@ -45,6 +45,7 @@ from agentic_graphrag.governance.source_store import SourceStore
 from agentic_graphrag.knowledge.ingest_tasks import IngestTaskStore
 from agentic_graphrag.knowledge.review.executor import ReviewExecutor
 from agentic_graphrag.knowledge.review.queue import ReviewQueue
+from agentic_graphrag.llm.http_transport import ProviderHttpPool
 from agentic_graphrag.llm.provider import MockLLMProvider
 from agentic_graphrag.retrieval.cache import RetrievalCache
 from agentic_graphrag.stores.factory import (
@@ -94,6 +95,7 @@ class QueryService:
     knowledge_base: KnowledgeBase | None = None
     snapshot: KnowledgeSnapshot | None = None
     parent: QueryService | None = field(default=None, repr=False)
+    llm_http_pool: ProviderHttpPool = field(default_factory=ProviderHttpPool, repr=False)
     _lock: threading.Lock = field(default_factory=threading.Lock)
 
     @classmethod
@@ -190,6 +192,8 @@ class QueryService:
         )
 
     def close(self) -> None:
+        if self.parent is None:
+            self.llm_http_pool.close()
         self.bundle.close()
         if self.knowledge_store is not None and self.parent is None:
             self.knowledge_store.close()

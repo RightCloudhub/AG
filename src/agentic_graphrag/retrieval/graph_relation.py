@@ -76,6 +76,29 @@ _RELATION_CUES: dict[str, tuple[str, ...]] = {
     ),
 }
 
+_HISTORICAL_EMPLOYMENT = re.compile(
+    r"\b(?:work(?:ed|s)?|employ(?:ed|er|ment)?)\b.*\bbefore\b"
+    r"|\bbefore\b.*\b(?:work(?:ed|s)?|employ(?:ed|er|ment)?)\b"
+    r"|(?:之前|以前).*(?:工作|任职|就职)|(?:工作|任职|就职).*(?:之前|以前)"
+)
+_BROAD_CONNECTION_QUERY = re.compile(
+    r"\b(?:business (?:connections?|relationships?)|"
+    r"(?:shared|common) (?:business )?connections?|all relationships?)\b"
+    r"|业务关系|商业关系|共同联系|共同关联"
+)
+_BUSINESS_CONNECTION_RELS = frozenset(
+    {
+        "PARENT_OF",
+        "SUBSIDIARY_OF",
+        "COMPETES_WITH",
+        "SUPPLIES",
+        "SUPPLIES_FOR",
+        "PARTICIPATED_IN",
+        "ACQUIRED",
+        "PARTNER_OF",
+    }
+)
+
 _EMBED_RERANK_WEIGHT = 0.35
 
 
@@ -99,11 +122,16 @@ def relation_relevance(relation_type: str, sub_question: str | None) -> float:
     if not sub_question:
         return 0.5
     q = sub_question.lower()
+    if _BROAD_CONNECTION_QUERY.search(q):
+        # Put organization connections ahead of role/location context within the prompt cap.
+        return 0.5 if relation_type.upper() in _BUSINESS_CONNECTION_RELS else 0.25
     cues = _RELATION_CUES.get(relation_type.upper(), ())
     if not cues:
         # Unknown relation: mild default so it is not totally pruned
         return 0.25
     hits = sum(1 for c in cues if _cue_in(c, q))
+    if relation_type.upper() == "WORKED_AT" and _HISTORICAL_EMPLOYMENT.search(q):
+        hits += 1
     if hits == 0:
         return 0.08
     return min(1.0, 0.45 + 0.2 * hits)
@@ -131,6 +159,8 @@ def infer_relation_types(
     None means "no strong cue" → caller may still score edges but not hard-filter.
     """
     if not sub_question or not sub_question.strip():
+        return None
+    if _BROAD_CONNECTION_QUERY.search(sub_question.lower()):
         return None
     avail = {a.upper() for a in available} if available is not None else None
     scored = _score_relation_cues(sub_question, avail, min_score)

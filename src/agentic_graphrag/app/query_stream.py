@@ -155,11 +155,7 @@ def _stream_agent(
     guard_cfg, budget = _guard_and_budget(svc, req)
     if control := current_execution.get():
         control.budget = budget
-        control.deadline = (
-            time.monotonic() + guard_cfg.query_timeout_seconds
-            if guard_cfg.query_timeout_seconds
-            else None
-        )
+        control.start_timeout(guard_cfg.query_timeout_seconds)
     executor, llm, opts = _build_stream_deps(
         svc, req, (guard_cfg, budget), tenant_id=tenant_id, query_id=trace_ctx.query_id
     )

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 from pydantic import ValidationError
 
 from agentic_graphrag.core.ports.llm import Message, Tier
+from agentic_graphrag.governance.execution import check_execution
 from agentic_graphrag.llm import response_cache
 from agentic_graphrag.llm.responses import CompletionUsage
 from agentic_graphrag.llm.scoped import completion_payload
@@ -23,6 +24,7 @@ def complete(
     temperature: float | None,
     response_format: dict[str, Any] | None,
 ) -> str:
+    check_execution()
     if provider.budget:
         provider.budget.check()
     tier = provider._effective_tier(tier)
@@ -43,9 +45,12 @@ def complete(
         provider.usage["cache_hits"] += 1
         if provider.budget:
             provider.budget.record_call(usage.prompt_tokens, usage.completion_tokens)
+        check_execution()
         return str(cached["content"])
     content, raw_usage = provider._metered_chat(payload, tier)
     usage = CompletionUsage.model_validate(raw_usage)
+    # Completed remote usage is settled before rejecting a late response.
+    check_execution()
     response_cache.write_cache(
         provider.cache_dir,
         key,
@@ -104,6 +109,7 @@ def record_embedding_usage(provider: LLMProvider, data: dict[str, Any], *, kind:
         provider.usage["prompt_tokens"] += max(0, tokens)
         if provider.budget:
             provider.budget.record_embedding(tokens)
+    check_execution()
 
 
 def empty_usage() -> dict[str, int]:

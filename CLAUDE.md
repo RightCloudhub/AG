@@ -43,7 +43,8 @@ agr-run-cases --no-llm --memory-graph --cases evals/datasets/g2_all.jsonl --seed
 python scripts/eval_compare.py reports/base.jsonl reports/cand.jsonl --cases evals/datasets/g2_all.jsonl
 python scripts/audit_gold.py evals/datasets/g2_all.jsonl --triples data/processed/pilot_triples.jsonl  # gold-label defects
 # Experiment switches: AGR_RERANK=none|lexical|http|local (default none; live promotion gated by
-# reports/rerank_eval.md via scripts/rerank_eval.py), AGR_CRITIC_MODE=llm|tiered|offline, and the
+# reports/rerank_eval.md via scripts/rerank_eval.py), AGR_CRITIC_MODE=planned|llm|tiered|offline
+# (default planned), and the
 # requirement register (guardrails.requirement_register, default off) — see docs/design/ARCH_OPTIMIZATION_V2.md
 
 # Offline dev loop — deterministic, no LLM, no Docker (run-cases loads seed triples itself)
@@ -121,6 +122,22 @@ The offline answer path (`generation/offline_answer.py` + `generation/offline_he
 **All three retrievers return the same `Candidate` shape** (`core/evidence.py`) — fusion, agent memory, citation binding, and eval evidence-recall all consume it. Adding a retriever means conforming to that contract, not inventing a new one.
 
 The output contract is `ReasoningChain` (`core/reasoning.py`); its JSON Schema is `configs/schema/reasoning_chain_v1.json` (regenerate with `export-reasoning-schema`). Chains are persisted to the audit store (`governance/audit_store.py`) and carry `metadata.prompt_versions` (content hashes of every `configs/prompts/*.md` used); `POST /v1/feedback` links user feedback to a chain and enqueues inaccurate ones into the review queue.
+
+Live critic, writer and entailment prompts use `core/evidence_prompt.py`: bounded attributed
+source spans retain qualifiers, short evidence labels are unique within each model request,
+and labels are restored to original candidate IDs before citation validation and persistence.
+`generation/citation_context.py` binds at most two already retrieved graph context edges when
+an attributed source fragment names an intermediary; citation and entailment gates still apply.
+The critic advances covered sub-questions through pending plan nodes; synthesis belongs to
+the final answer stage. Required facts come from the original question. Broad business-connection
+retrieval preserves all relation categories.
+
+The default `planned` critic mode advances only attributed, unambiguous single-valued
+canonical graph relations in intermediate plan nodes. Final/global decisions and uncertain
+or qualified questions still call the LLM; writer citation and entailment gates remain enabled.
+QueryService owns credential-partitioned HTTP pools across queries; each query retains its own
+provider budget and usage. REST and SSE share a monotonic deadline that limits HTTP phases;
+completed usage settles before cancellation rejects a late reply.
 
 `app/query_persistence.py` publishes versioned source artifacts and an explicit audit receipt.
 `audit_required=true` fails with `AUDIT_UNAVAILABLE` unless durable audit succeeds. Deletion is

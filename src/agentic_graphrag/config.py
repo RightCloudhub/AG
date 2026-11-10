@@ -47,7 +47,7 @@ class GuardrailsConfig(BaseModel):
     max_sub_questions: int = 5
     parallel_branches: bool = True
     max_parallel_branches: int = 3
-    critic_mode: CriticMode = CriticMode.LLM
+    critic_mode: CriticMode = CriticMode.PLANNED
 
 
 class GraphRetrievalConfig(BaseModel):

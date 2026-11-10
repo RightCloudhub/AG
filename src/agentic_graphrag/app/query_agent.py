@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeout
@@ -54,6 +55,9 @@ def run_agent_with_timeout(
 ) -> ReasoningChain:
     """Hard wall-clock timeout around the agent (hop checks alone cannot cancel LLM I/O)."""
     timeout_s = float(guard_cfg.query_timeout_seconds or 0)
+    control = current_execution.get()
+    if control is not None:
+        control.start_timeout(timeout_s)
     fut = submit_with_context(
         _AGENT_POOL,
         run_agent,
@@ -67,11 +71,16 @@ def run_agent_with_timeout(
         budget_error_factory=budget_error_factory,
         tenant_id=tenant_id,
     )
-    if control := current_execution.get():
+    if control is not None:
         control.pending = fut
     try:
         if timeout_s > 0:
-            return fut.result(timeout=timeout_s)
+            remaining = (
+                max(0.0, control.deadline - time.monotonic())
+                if control is not None and control.deadline is not None
+                else timeout_s
+            )
+            return fut.result(timeout=remaining)
         return fut.result()
     except FuturesTimeout as exc:
         if control is not None:

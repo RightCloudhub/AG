@@ -2,6 +2,8 @@
 
 ``critic_mode``:
 
+* ``planned`` — default: attributed, unambiguous canonical intermediate facts
+  advance the existing plan; final/global and uncertain decisions use the LLM.
 * ``llm``     — V1 behaviour: every hop with evidence asks the LLM critic.
 * ``tiered``  — run the offline critic first and accept its verdict when it is
   *decisive*; otherwise ask the LLM (LIGHT tier via the critic prompt).
@@ -30,7 +32,7 @@ TIER_LLM = "llm"
 
 
 def normalize_mode(mode: CriticMode | None) -> CriticMode:
-    return CriticMode((mode or CriticMode.LLM).strip().lower())
+    return CriticMode((mode or CriticMode.PLANNED).strip().lower())
 
 
 def is_decisive(ctx: CritiqueContext, result: CriticResult) -> bool:

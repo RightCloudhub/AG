@@ -16,6 +16,7 @@ from agentic_graphrag.core.enums import LLMRole, RetrievalChannel
 from agentic_graphrag.core.models import ModelRole
 from agentic_graphrag.core.ports.llm import Message, Tier
 from agentic_graphrag.governance.budget import BudgetTracker
+from agentic_graphrag.governance.execution import check_execution
 from agentic_graphrag.llm import response_cache
 from agentic_graphrag.llm.accounting import settle_completion
 from agentic_graphrag.llm.circuit import (
@@ -68,6 +69,7 @@ class LLMProvider:
     ) -> None:
         self.options = options or ProviderOptions()
         self.http_pool = ProviderHttpPool()
+        self._owns_http_pool = True
         self.usage = empty_usage()
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
@@ -181,6 +183,7 @@ class LLMProvider:
         return self.embed_for_model(text, self.embedding_model)
 
     def embed_for_model(self, text: str, model: str) -> list[float]:
+        check_execution()
         if self.max_output_tokens is not None:
             check_embedding_budget(text, self.budget)
         payload = {"model": model or self.embedding_model, "input": text}
@@ -208,6 +211,7 @@ class LLMProvider:
         return list(embedding)
 
     def embed_many(self, texts: list[str]) -> list[list[float]]:
+        check_execution()
         if not texts:
             return []
         data = self._post_embeddings({"model": self.embedding_model, "input": texts})
@@ -235,8 +239,6 @@ class LLMProvider:
         api_key: str,
         route: str = ROUTE_STRONG,
     ) -> dict[str, Any]:
-        from agentic_graphrag.governance.execution import check_execution
-
         check_execution()
         if self.budget:
             self.budget.check_tokens()
@@ -277,7 +279,16 @@ class LLMProvider:
             breaker.release_probe(permit=permit)
 
     def close(self) -> None:
-        self.http_pool.close()
+        if self._owns_http_pool:
+            self.http_pool.close()
+
+    def use_http_pool(self, pool: ProviderHttpPool) -> None:
+        """Borrow a service-owned pool while keeping usage and budgets query-local."""
+        if self.http_pool is pool:
+            return
+        if self._owns_http_pool:
+            self.http_pool.close()
+        self.http_pool, self._owns_http_pool = pool, False
 
     def _meter_remote(self, route: str, started: float, *, failed: bool) -> None:
         if self.budget:

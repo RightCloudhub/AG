@@ -10,6 +10,7 @@ from agentic_graphrag.core.models import ModelRole
 from agentic_graphrag.core.ports.llm import Message, Tier
 from agentic_graphrag.governance.budget import BudgetTracker
 from agentic_graphrag.llm.circuit import CircuitBreaker
+from agentic_graphrag.llm.http_transport import ProviderHttpPool
 from agentic_graphrag.llm.provider import LLMProvider
 
 
@@ -88,3 +89,7 @@ class RoleLLMProvider(LLMProvider):
         for client in self.clients.values():
             client.close()
         super().close()
+
+    def use_http_pool(self, pool: ProviderHttpPool) -> None:
+        for client in self.clients.values():
+            client.use_http_pool(pool)

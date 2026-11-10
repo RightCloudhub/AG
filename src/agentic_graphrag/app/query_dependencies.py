@@ -10,6 +10,7 @@ from agentic_graphrag.app.tenant_context import tenant_entities
 from agentic_graphrag.app.wiring import build_executor_for_service, build_llm_for_service
 from agentic_graphrag.core.ports.llm import LLMClient
 from agentic_graphrag.governance.budget import BudgetTracker
+from agentic_graphrag.llm.http_transport import share_http_pool
 
 if TYPE_CHECKING:
     from agentic_graphrag.app.query_service import QueryService
@@ -27,6 +28,7 @@ def query_dependencies(
         tenant_id=tenant_id,
         kb_id=kb_id,
     )
+    share_http_pool(llm, svc.llm_http_pool)
     executor = build_executor_for_service(
         bundle=svc.bundle,
         cfg=svc.cfg,

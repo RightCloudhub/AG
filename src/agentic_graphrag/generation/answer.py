@@ -14,10 +14,12 @@ from agentic_graphrag.config import load_prompt
 from agentic_graphrag.core.constants import PROMPT_SYSTEM_HEADER, PROMPT_USER_HEADER
 from agentic_graphrag.core.enums import LLMRole, MessageRole, PromptName, RetrievalChannel
 from agentic_graphrag.core.evidence import Candidate
+from agentic_graphrag.core.evidence_prompt import EvidencePrompt
 from agentic_graphrag.core.models import ModelRole
 from agentic_graphrag.core.ports.llm import CircuitControlledClient, LLMClient, Message, Tier
 from agentic_graphrag.core.reasoning import Claim, QueryStatus, ReasoningChain
 from agentic_graphrag.generation.answer_fallback import _offline_or_abstain
+from agentic_graphrag.generation.citation_context import bind_source_context
 
 # Re-export for older imports / tests
 from agentic_graphrag.generation.citations import (
@@ -73,18 +75,12 @@ _REPAIR_HINTS: dict[str, str] = {
 }
 _REPAIR_HINTS.update(ENTAILMENT_REPAIR_HINTS)
 _DEFAULT_REPAIR_HINT = "Re-ground every claim in the evidence above, citing ids exactly as shown."
+_ANSWER_EVIDENCE_CHARS = 500
 
 
 def _repair_instruction(reason: str) -> str:
     hint = _REPAIR_HINTS.get(reason, _DEFAULT_REPAIR_HINT)
     return f"\n\nIMPORTANT — your previous answer was rejected ({reason}). {hint}"
-
-
-def _format_evidence(evidence: list[Candidate]) -> str:
-    lines = []
-    for c in evidence:
-        lines.append(f"[{c.id}] ({c.type}, score={c.score:.3f}) {c.content[:500]}")
-    return "\n".join(lines) if lines else "(no evidence)"
 
 
 def _split(text: str) -> tuple[str, str]:
@@ -139,17 +135,18 @@ def _llm_answer(
     tier: Tier = Tier.STRONG,
 ) -> AnswerPayload:
     prompt = load_prompt(PromptName.ANSWER)
+    catalog = EvidencePrompt.from_candidates(evidence)
     extra = _repair_instruction(repair_reason) if repair_reason else ""
     system, user = _split(
         prompt.format(
             question=chain.question,
-            evidence_list=_format_evidence(evidence),
+            evidence_list=catalog.render(content_chars=_ANSWER_EVIDENCE_CHARS),
             conclusions=conclusions or "(none)",
             guardrail_status=guardrail_status,
         )
         + extra
     )
-    return complete_structured(
+    payload = complete_structured(
         for_role(llm, ModelRole.WRITER),
         [
             Message(role=MessageRole.SYSTEM, content=system),
@@ -160,6 +157,10 @@ def _llm_answer(
         max_retries=1,  # P95: one repair pass max (was 2 → up to 3 LLM calls)
         role=LLMRole.COMPOSER,
     )
+    for claim in payload.claims:
+        claim.evidence_ids = catalog.resolve_ids(claim.evidence_ids)
+    bind_source_context(payload.claims, evidence)
+    return payload
 
 
 def generate_answer(

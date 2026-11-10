@@ -62,6 +62,7 @@ class ToolArgument(StrEnum):
 
 
 class CriticMode(StrEnum):
+    PLANNED = "planned"
     LLM = "llm"
     TIERED = "tiered"
     OFFLINE = "offline"

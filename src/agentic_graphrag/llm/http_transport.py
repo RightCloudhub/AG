@@ -2,26 +2,39 @@
 
 from __future__ import annotations
 
+import hashlib
 import threading
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
 
 import httpx
 
 from agentic_graphrag.llm.responses import JSON_OBJECT
 
+CONNECT_TIMEOUT_SECONDS = 3.0
+WRITE_TIMEOUT_SECONDS = 30.0
+
+
+def http_timeout(seconds: float) -> httpx.Timeout:
+    connect = min(CONNECT_TIMEOUT_SECONDS, seconds)
+    return httpx.Timeout(
+        connect=connect, read=seconds, write=min(WRITE_TIMEOUT_SECONDS, seconds), pool=connect
+    )
+
 
 class ProviderHttpPool:
     def __init__(self) -> None:
-        self._clients: dict[tuple[str, float], httpx.Client] = {}
+        self._clients: dict[tuple[str, str], httpx.Client] = {}
         self._lock = threading.Lock()
 
-    def client(self, base_url: str, timeout_seconds: float) -> httpx.Client:
-        key = (base_url, timeout_seconds)
+    def client(self, base_url: str, timeout_seconds: float, *, api_key: str = "") -> httpx.Client:
+        # HTTP clients retain cookies: credentials must not share that state.
+        key = (base_url, hashlib.sha256(api_key.encode()).hexdigest())
         with self._lock:
             if key not in self._clients:
-                timeout = httpx.Timeout(timeout_seconds, connect=min(3.0, timeout_seconds))
                 self._clients[key] = httpx.Client(
-                    base_url=base_url, timeout=timeout, follow_redirects=False
+                    base_url=base_url,
+                    timeout=http_timeout(timeout_seconds),
+                    follow_redirects=False,
                 )
             return self._clients[key]
 
@@ -31,7 +44,9 @@ class ProviderHttpPool:
         headers = {"Content-Type": "application/json"}
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
-        response = self.client(base_url, timeout).post(path, json=payload, headers=headers)
+        response = self.client(base_url, timeout, api_key=api_key).post(
+            path, json=payload, headers=headers, timeout=http_timeout(timeout)
+        )
         response.raise_for_status()
         data = response.json()
         if path == "/rerank" and isinstance(data, list):
@@ -43,3 +58,14 @@ class ProviderHttpPool:
             for client in self._clients.values():
                 client.close()
             self._clients.clear()
+
+
+@runtime_checkable
+class PooledClient(Protocol):
+    def use_http_pool(self, pool: ProviderHttpPool) -> None: ...
+
+
+def share_http_pool(client: object, pool: ProviderHttpPool) -> None:
+    """Only real HTTP-capable providers borrow a service's transport."""
+    if isinstance(client, PooledClient):
+        client.use_http_pool(pool)

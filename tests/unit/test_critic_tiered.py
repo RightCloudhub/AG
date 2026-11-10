@@ -75,7 +75,7 @@ def test_llm_mode_keeps_v1_behaviour_and_offline_never_calls() -> None:
 
 
 def test_mode_validation_and_config_plumbing() -> None:
-    assert normalize_mode(None) == "llm"
+    assert normalize_mode(None) == "planned"
     assert normalize_mode(" Tiered ") == "tiered"
     with pytest.raises(ValueError):
         normalize_mode("sometimes")

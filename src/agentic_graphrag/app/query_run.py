@@ -207,6 +207,7 @@ def _invoke_agent(
     guard_cfg, budget = guard_and_budget(svc, req)
     if control := current_execution.get():
         control.budget = budget
+        control.start_timeout(guard_cfg.query_timeout_seconds)
     trace_ctx = get_tracer().start(
         query_id=query_id_var.get() or None, tenant_id=tenant_id, user_id=user_id
     )

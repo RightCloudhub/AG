@@ -59,7 +59,7 @@ class GuardrailConfig:
     # BL-12: independent ready DAG nodes are retrieved concurrently and share a hop.
     parallel_branches: bool = True
     max_parallel_branches: int = 3
-    critic_mode: CriticMode = CriticMode.LLM  # O-7 tiered critic
+    critic_mode: CriticMode = CriticMode.PLANNED
     requirement_register: RequirementRegisterConfig = field(
         default_factory=RequirementRegisterConfig
     )

@@ -96,6 +96,10 @@ O-1…O-8 已实现并有离线单测；重排默认关闭，分层 critic 等�
 ### O-7（A-1）分层 critic
 
 - `guardrails.critic_mode: llm | tiered | offline`，默认 `llm`，与现状一致。
+- ⚠ 2026-11-08 实现差异：新增并默认使用 `planned`，仅在有出处、无冲突的规范化
+  单值关系已经回答中间节点时推进原计划；最终／全局判断及其余问题继续调用 LLM。
+  `llm`、`tiered`、`offline` 保留原语义。范围与验收见
+  [在线耗时优化](../reviews/ONLINE_LATENCY_OPTIMIZATION.md)。
 - `tiered`：先运行 `offline_critique`。若结果是“确定性结论”，就不调 LLM；否则再调 LIGHT 模型。确定性结论指：
   - `ANSWER` 或 `NEXT_HOP`，且能抽取出实体结论；
   - 或者证据为空，直接给出 NEXT_HOP / GIVE_UP。

@@ -77,6 +77,52 @@ def test_relation_relevance_scores():
     )
 
 
+def test_broad_business_connections_keep_relationships_outside_example_categories():
+    ret = GraphRetriever.from_config(_seed_store())
+    hits = ret.neighbors(
+        "NovaTech Industries",
+        max_hops=1,
+        sub_question=(
+            "What business connections, including suppliers and products, "
+            "are associated with NovaTech Industries?"
+        ),
+    )
+    relations = {hit.structured["relation"] for hit in hits}
+    assert "COMPETES_WITH" in relations
+    assert "CEO_OF" in relations
+    assert "PRODUCES" in relations
+
+
+def test_broad_chinese_business_relationships_are_unfiltered():
+    assert infer_relation_types("这家公司的业务关系包括哪些供应和产品联系？") is None
+
+
+def test_broad_business_connections_rank_company_links_before_person_roles():
+    store = InMemoryGraphStore()
+    triples = [
+        Triple(
+            head=EntityMention(name="Alice Vale", type="Person"),
+            relation="CEO_OF",
+            tail=EntityMention(name="NewCo", type="Company"),
+            confidence=0.99,
+        ),
+        Triple(
+            head=EntityMention(name="Component Maker", type="Company"),
+            relation="SUPPLIES",
+            tail=EntityMention(name="NewCo", type="Company"),
+            confidence=0.8,
+        ),
+    ]
+    entities, relations = triples_to_records(triples)
+    store.upsert_entities(entities)
+    store.upsert_relations(relations)
+    ret = GraphRetriever.from_config(store, GraphRetrievalConfig(max_neighbors_per_layer=1))
+    hits = ret.neighbors(
+        "NewCo", max_hops=1, sub_question="What business connections does NewCo have?"
+    )
+    assert hits[0].structured["relation"] == "SUPPLIES"
+
+
 def test_neighbors_prefers_relevant_relations():
     store = _seed_store()
     ret = GraphRetriever.from_config(store, GraphRetrievalConfig(max_neighbors_per_layer=10))

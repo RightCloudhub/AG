@@ -88,7 +88,7 @@ def http_probe(monkeypatch):
             }
         return httpx.Response(200, json=data)
 
-    def client(_self, base_url, _timeout):
+    def client(_self, base_url, _timeout, *, api_key=""):
         result = httpx.Client(base_url=base_url, transport=httpx.MockTransport(handler))
         clients.append(result)
         return result

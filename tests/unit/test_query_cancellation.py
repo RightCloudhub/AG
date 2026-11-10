@@ -10,6 +10,8 @@ from agentic_graphrag.app.errors import ApiError
 from agentic_graphrag.app.query_service import QueryService
 from agentic_graphrag.config import AppConfig, Settings
 from agentic_graphrag.core.ports.llm import Message
+from agentic_graphrag.core.reasoning import ReasoningChain
+from agentic_graphrag.governance.execution import current_execution
 from agentic_graphrag.llm.provider import LLMProvider
 
 
@@ -87,3 +89,17 @@ def test_timeout_releases_reservation_then_accounts_late_response(service, monke
     assert calls == ["issued"]
     usage = service.multi_budget.snapshot()["tenants"]["default"]
     assert (usage["llm_calls"], usage["tokens"]) == (1, 22)
+
+
+def test_rest_deadline_is_visible_inside_the_model_worker(service, monkeypatch):
+    observed = []
+
+    def agent(question, executor, llm, *, options):
+        control = current_execution.get()
+        assert control is not None
+        observed.append(control.deadline)
+        return ReasoningChain(question=question)
+
+    monkeypatch.setattr(query_agent, "agent_run_query", agent)
+    service.run_query(QueryRequest(question="q", force_agentic=True, timeout_ms=1000))
+    assert len(observed) == 1 and observed[0] is not None

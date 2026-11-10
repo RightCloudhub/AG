@@ -31,6 +31,12 @@ class ExecutionControl:
     pending: Future[Any] | None = None
     settled: bool = False
 
+    def start_timeout(self, seconds: float) -> None:
+        """Start a query deadline once; nested stages can only shorten it."""
+        if seconds > 0:
+            deadline = time.monotonic() + seconds
+            self.deadline = min(self.deadline, deadline) if self.deadline is not None else deadline
+
     def check(self) -> None:
         if self.cancelled.is_set():
             raise ExecutionStopped("Query cancelled")
@@ -46,6 +52,17 @@ def check_execution() -> None:
     control = current_execution.get()
     if control is not None:
         control.check()
+
+
+def execution_timeout(seconds: float) -> float:
+    """Limit an I/O phase to the query's remaining time, including queued time."""
+    control = current_execution.get()
+    if control is None:
+        return seconds
+    control.check()
+    if control.deadline is None:
+        return seconds
+    return min(seconds, max(0.0, control.deadline - time.monotonic()))
 
 
 @contextmanager

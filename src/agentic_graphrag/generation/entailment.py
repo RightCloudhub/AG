@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from agentic_graphrag.core.constants import PROMPT_SYSTEM_HEADER
 from agentic_graphrag.core.enums import LLMRole, MessageRole, PromptName, RetrievalChannel
 from agentic_graphrag.core.evidence import Candidate
+from agentic_graphrag.core.evidence_prompt import EvidencePrompt
 from agentic_graphrag.core.json_types import JsonObject
 from agentic_graphrag.core.models import ModelRole
 from agentic_graphrag.core.ports.llm import EntailmentPolicy, LLMClient
@@ -109,7 +110,8 @@ def _ask(claims: list[Claim], evidence: list[Candidate], llm: LLMClient) -> Verd
 
 
 def _claim_block(index: int, claim: Claim, by_id: dict[str, Candidate]) -> str:
-    cited = [by_id[e] for e in claim.evidence_ids if e in by_id]
-    lines = [f"Claim {index}: {claim.text}", "Cited evidence:"]
-    lines += [f"- [{c.id}] {(c.content or '')[:_EVIDENCE_CHARS]}" for c in cited]
-    return "\n".join(lines)
+    catalog = EvidencePrompt.from_candidates(by_id.values())
+    return (
+        f"Claim {index}: {claim.text}\nCited evidence:\n"
+        f"{catalog.render(content_chars=_EVIDENCE_CHARS, identifiers=claim.evidence_ids)}"
+    )

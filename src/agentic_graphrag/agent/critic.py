@@ -28,6 +28,7 @@ from agentic_graphrag.core.enums import (
     PromptName,
 )
 from agentic_graphrag.core.evidence import Candidate
+from agentic_graphrag.core.evidence_prompt import EvidencePrompt
 from agentic_graphrag.core.models import ModelRole
 from agentic_graphrag.core.ports.llm import CompletionClient, Message, Tier
 from agentic_graphrag.llm.roles import for_role
@@ -186,6 +187,7 @@ def _critique_impl(
     allow_llm: bool,
 ) -> CriticResult:
     from agentic_graphrag.agent.critic_guard import force_incomplete_multihop
+    from agentic_graphrag.agent.critic_planned import planned_critique
     from agentic_graphrag.agent.critic_tiered import normalize_mode, tiered_critique
 
     if not ctx.evidence:
@@ -193,6 +195,8 @@ def _critique_impl(
     mode = normalize_mode(ctx.critic_mode)
     if not allow_llm or llm is None or mode is CriticMode.OFFLINE:
         result = offline_critique(ctx)
+    elif mode is CriticMode.PLANNED:
+        result = planned_critique(ctx) or _llm_critique(ctx, llm)
     elif mode is CriticMode.TIERED:
         result, tier = tiered_critique(ctx, lambda c: _llm_critique(c, llm))
         result.rationale = f"[critic_tier={tier}] {result.rationale}".strip()
@@ -218,24 +222,15 @@ def _critique_no_evidence(ctx: CritiqueContext) -> CriticResult:
 
 def _llm_critique(ctx: CritiqueContext, llm: CompletionClient) -> CriticResult:
     prompt = load_prompt(PromptName.CRITIC)
-    evidence_list = "\n".join(
-        f"[{c.id}] {c.content[:_EVIDENCE_CONTENT_CHARS]}"
-        for c in ctx.evidence[:_EVIDENCE_PROMPT_CAP]
-    )
+    catalog = EvidencePrompt.from_candidates(ctx.evidence, limit=_EVIDENCE_PROMPT_CAP)
     system, user = _split(
         prompt.format(
             question=ctx.question,
             sub_question=ctx.sub_question,
-            evidence_list=evidence_list or "(none)",
+            evidence_list=catalog.render(content_chars=_EVIDENCE_CONTENT_CHARS),
             explored_paths="; ".join(ctx.explored_paths[:_EVIDENCE_PROMPT_CAP]) or "(none)",
+            remaining_subquestions=ctx.remaining_subquestions,
         )
-    )
-    user = (
-        user + "\n\nJudge BOTH levels: set sub_answered if the sub-question is covered; "
-        "set global_answered only if the original question can be fully answered. "
-        "If sub is done but global is not, action=next_hop with a new sub-question "
-        "(or rewrite the current one). Prefer rewrite when the sub-question wording "
-        "is the bottleneck."
     )
     # LIGHT tier for critic: large latency win on live multi-hop (P95 path).
     raw = complete_structured(
@@ -248,10 +243,19 @@ def _llm_critique(ctx: CritiqueContext, llm: CompletionClient) -> CriticResult:
         tier=Tier.LIGHT,
         role=LLMRole.CRITIC,
     )
+    raw.evidence_ids = catalog.resolve_ids(raw.evidence_ids)
     return _normalize_scope(raw, remaining_subquestions=ctx.remaining_subquestions)
 
 
 def _normalize_scope(result: CriticResult, *, remaining_subquestions: int) -> CriticResult:
+    if (
+        result.action == CriticAction.NEXT_HOP
+        and result.sub_answered
+        and remaining_subquestions > 0
+    ):
+        # A completed hop must retain the planned nodes and their dependency IDs.
+        result.action = CriticAction.SUFFICIENT
+        result.new_sub_question = None
     if result.action == CriticAction.SUFFICIENT:
         result.sub_answered = True
         if remaining_subquestions > 0:
