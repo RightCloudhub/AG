@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from agentic_graphrag.core.enums import RetrievalChannel
 from agentic_graphrag.core.evidence import Candidate
 from agentic_graphrag.core.ports.stores import EntityRecord, GraphStore, RelationRecord
+from agentic_graphrag.core.ports.visibility import AllVisible, ChunkVisibility
 from agentic_graphrag.observability.degradation import (
     REASON_GRAPH_STORE_UNAVAILABLE,
     ChannelHealth,
@@ -38,6 +39,7 @@ from agentic_graphrag.retrieval.graph_candidates import (
     neighbor_candidates,
 )
 from agentic_graphrag.retrieval.graph_paths import path_candidates, score_paths
+from agentic_graphrag.retrieval.graph_visibility import visible_paths
 
 if TYPE_CHECKING:
     from agentic_graphrag.config import AppConfig, GraphRetrievalConfig
@@ -74,6 +76,7 @@ class GraphRetriever:
         relation_relevance_threshold: float = 0.12,
         relation_embed_sim: RelationEmbedSim | None = None,
         health: ChannelHealth | None = None,
+        visibility: ChunkVisibility | None = None,
     ) -> None:
         self.store = store
         self.max_neighbors_per_layer = max_neighbors_per_layer
@@ -85,6 +88,7 @@ class GraphRetriever:
         self.relation_relevance_threshold = relation_relevance_threshold
         self.relation_embed_sim = relation_embed_sim
         self.health = health
+        self.visibility = visibility or AllVisible()
         self.infer_relations = True
         self._beam = BeamExpander(
             store,
@@ -97,6 +101,7 @@ class GraphRetriever:
                 relation_embed_sim=relation_embed_sim,
             ),
             health=health,
+            visibility=self.visibility,
         )
 
     @classmethod
@@ -106,6 +111,7 @@ class GraphRetriever:
         cfg: GraphRetrievalConfig | AppConfig | None = None,
         *,
         health: ChannelHealth | None = None,
+        visibility: ChunkVisibility | None = None,
     ) -> GraphRetriever:
         """Build from application / graph retrieval config (P2-RT-01 caps)."""
         from agentic_graphrag.config import AppConfig, get_config
@@ -126,6 +132,7 @@ class GraphRetriever:
             high_degree_threshold=g.high_degree_threshold,
             relation_relevance_threshold=g.relation_relevance_threshold,
             health=health,
+            visibility=visibility,
         )
 
     def neighbors(
@@ -202,6 +209,7 @@ class GraphRetriever:
             path_rows = self.store.paths(
                 source_name, target_name, max_hops=hops, limit=lim * 3, tenant_id=tenant_id
             )
+            path_rows = visible_paths(path_rows, self.visibility, tenant_id or "default")
             if not path_rows:
                 path_rows = self._beam.beam_paths(
                     source_name,
