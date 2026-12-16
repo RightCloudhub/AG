@@ -157,6 +157,9 @@ agr-build-graph --triples data/processed/seed_triples.jsonl --no-llm            
 
 ### 3.5 worker 写入的文档 API 检索不到（全文）
 
+- `run_webapp.sh` 默认启用 `AGR_PERSIST_LOCAL_STORES=1`，图谱写入业务目录的
+  `graph.json`，重启从文档 SQLite 恢复向量与全文索引；保持同一个 `AGR_RUNTIME_DIR`。
+  此模式仍使用单个 API 进程和 inline worker，不提供跨进程索引实时同步。
 - `offline` Profile 下全文索引是进程内的，独立 worker 的写入对 API 不可见（worker 启动时会打印 `Fulltext store ... is process-local` 警告）。
 - `live` / `hybrid` 使用共享快照 `data/indexes/bm25.json`：确认 API 和 worker 挂的是同一个卷、同一个 `paths.indexes_dir`。快照损坏时日志会出现 `fulltext snapshot reload failed`，进程继续使用上一次的正常状态。
 - 注意：`hybrid` 的向量库是内存实现，worker 写入的向量对 API 同样不可见；需要共享向量时请用 `live`（Qdrant）。

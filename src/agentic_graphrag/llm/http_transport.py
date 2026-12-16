@@ -14,6 +14,20 @@ CONNECT_TIMEOUT_SECONDS = 3.0
 WRITE_TIMEOUT_SECONDS = 30.0
 
 
+class ResponseDecodeError(ValueError):
+    """A successful HTTP response could not be decoded into a JSON object."""
+
+
+def decode_response(response: httpx.Response, *, rerank: bool = False) -> dict[str, Any]:
+    try:
+        data = response.json()
+        if rerank and isinstance(data, list):
+            data = {"results": data}
+        return JSON_OBJECT.validate_python(data)
+    except ValueError as exc:
+        raise ResponseDecodeError("Successful response body is not a JSON object") from exc
+
+
 def http_timeout(seconds: float) -> httpx.Timeout:
     connect = min(CONNECT_TIMEOUT_SECONDS, seconds)
     return httpx.Timeout(
@@ -48,10 +62,7 @@ class ProviderHttpPool:
             path, json=payload, headers=headers, timeout=http_timeout(timeout)
         )
         response.raise_for_status()
-        data = response.json()
-        if path == "/rerank" and isinstance(data, list):
-            data = {"results": data}
-        return JSON_OBJECT.validate_python(data)
+        return decode_response(response, rerank=path == "/rerank")
 
     def close(self) -> None:
         with self._lock:

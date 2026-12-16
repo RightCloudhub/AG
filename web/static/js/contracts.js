@@ -39,6 +39,12 @@ export const StreamEvent = Object.freeze({
   // O-9: a channel failed during the run; the frame carries {channels, low_confidence}.
   DEGRADED: 'degraded',
 });
+/** Branch outcomes from researcher.py / multi_verifier.py, plus the legacy error outcome. */
+export const HopOutcome = Object.freeze({
+  PENDING: 'pending', ACTIVE: 'active', RESOLVED: 'resolved', RETIRED: 'retired',
+  ACCEPTED: 'accepted', REJECTED: 'rejected', ERROR: 'error',
+  TOKEN_BUDGET: 'token_budget', TOOL_BUDGET: 'tool_budget', CALL_BUDGET: 'call_budget',
+});
 /** `thinking` payload stages emitted by agent/loop_stream_events.py. */
 export const ThinkingStage = Object.freeze({ PLAN: 'plan', RETRIEVE: 'retrieve', PROGRESS: 'progress' });
 export const SseField = Object.freeze({ EVENT: 'event:', DATA: 'data:' });

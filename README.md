@@ -58,6 +58,20 @@ AGR_PROFILE=offline AGR_ALLOW_LLM=0 AGR_INGEST_INLINE=1 agr-webapp
 批量导入仓库原始语料可运行 `python scripts/import_webapp_corpus.py --email you@example.com`，
 密码通过隐藏提示输入；参数与报告说明见 [脚本导入](docs/product/WEBAPP_GUIDE.md#使用脚本批量导入)。
 
+已在 `.env` 配置真实模型时，可一键启动完整 Web 应用和上传处理器：
+
+```bash
+./scripts/run_webapp.sh                         # http://localhost:8000；Ctrl+C 停止
+./scripts/run_webapp.sh --check                 # 只检查本地配置和端口
+AGR_API_PORT=8001 ./scripts/run_webapp.sh        # 改端口，自动生成对应浏览器来源
+```
+
+脚本自动使用 `.venv`，缺少依赖时调用 `setup.sh --locked --extras dev,webapp --inexact`。
+环境变量优先于 `.env`，默认启用真实模型和上传处理；`AGR_ALLOW_LLM=0` 可显式离线运行。
+脚本默认开启 `AGR_PERSIST_LOCAL_STORES=1`：图谱写入磁盘，重启自动恢复文档的向量和全文
+索引，无需 Docker。业务数据默认位于 `data/processed/`，可用 `AGR_RUNTIME_DIR` 指定固定目录。
+本地模式使用单进程和内置上传处理器；多进程共享存储请选择 `AGR_PROFILE=live`。
+
 只测试在线 LLM（内存图谱，无需 Docker）：
 
 ```bash

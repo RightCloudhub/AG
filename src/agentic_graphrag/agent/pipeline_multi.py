@@ -10,13 +10,15 @@ from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 from uuid import uuid4
 
+from langgraph.types import StreamMode
+
 from agentic_graphrag.agent.blackboard import BudgetEntry, usage_totals
 from agentic_graphrag.agent.guardrails import GuardrailConfig
 from agentic_graphrag.agent.loop import finalize_agentic_chain, invoke_config
 from agentic_graphrag.agent.loop_stream_events import EVENT_FINAL_CHAIN
 from agentic_graphrag.agent.multi_graph import build_multi_graph
 from agentic_graphrag.agent.options import AgentDeps
-from agentic_graphrag.agent.pipeline_graph import _stream_graph_updates
+from agentic_graphrag.agent.pipeline_graph import _SINGLE_STREAM_MODES, _stream_graph_updates
 from agentic_graphrag.agent.state import AgentState, initial_state
 from agentic_graphrag.agent.triage_multi import budget_tier, tier_guards
 from agentic_graphrag.config_agent import AgentConfig
@@ -26,6 +28,8 @@ from agentic_graphrag.governance.budget import BudgetTracker
 
 if TYPE_CHECKING:
     from agentic_graphrag.agent.pipeline import _StreamCtx
+
+_MULTI_STREAM_MODES: list[StreamMode] = [*_SINGLE_STREAM_MODES, "custom"]
 
 
 def checkpoint_thread(tenant_id: str, thread_id: str) -> str:
@@ -61,7 +65,9 @@ def iter_multi(
         budget.restore_usage(usage_totals(saved["budget_ledger"]))
         initial = None
     started = time.perf_counter()
-    final = yield from _stream_graph_updates(graph, initial, config)
+    final = yield from _stream_graph_updates(
+        graph, initial, config, stream_modes=_MULTI_STREAM_MODES
+    )
     if final is None:
         raise RuntimeError("multi-agent graph produced no state")
     yield EVENT_FINAL_CHAIN, finalize_agentic_chain(final, budget=budget, tid=thread_id, t0=started)

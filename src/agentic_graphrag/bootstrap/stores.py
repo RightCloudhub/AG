@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from agentic_graphrag.bootstrap.profile import ProfileError, RuntimeProfile, missing_credentials
+from agentic_graphrag.bootstrap.profile import (
+    Profile,
+    ProfileError,
+    RuntimeProfile,
+    missing_credentials,
+)
 from agentic_graphrag.config import AppConfig, Settings, get_config, get_settings
 from agentic_graphrag.stores.factory import StoreBundle, create_bundle
 
@@ -28,6 +33,7 @@ def build_stores(
             fulltext_backend=rp.caps.fulltext,
             load_bm25=rp.caps.load_local_indexes,
             load_embeddings=rp.caps.load_local_indexes,
+            persist_local=settings.persist_local_stores and rp.profile is not Profile.EVAL,
         )
     except Exception as exc:  # noqa: BLE001 — re-raised with profile context
         raise ProfileError(

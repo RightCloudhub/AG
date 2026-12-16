@@ -100,6 +100,7 @@ _BUSINESS_CONNECTION_RELS = frozenset(
 )
 
 _EMBED_RERANK_WEIGHT = 0.35
+_RELATION_CACHE_SIZE = 8192  # Covers the ~5,740 distinct relation/question pairs in G2.
 
 
 def blend_relation_score(
@@ -117,6 +118,7 @@ def blend_relation_score(
     return (1.0 - w) * lex + w * emb
 
 
+@lru_cache(maxsize=_RELATION_CACHE_SIZE)
 def relation_relevance(relation_type: str, sub_question: str | None) -> float:
     """Score in [0, 1] how well a relation type matches the sub-question text."""
     if not sub_question:

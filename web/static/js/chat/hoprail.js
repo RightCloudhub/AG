@@ -8,7 +8,9 @@ import { CriticAction, EvidenceIdPrefix, QueryStatus, StepPhase, StepState, UiPo
 import { text as T, fmt } from '../i18n.js';
 
 /** @typedef {import('./types.js').ProgressModel} ProgressModel */
+/** @typedef {import('./types.js').HopProgress} HopProgress */
 /** @typedef {import('../responses.js').Answer} Answer */
+/** @typedef {import('../responses.js').Step} Step */
 /** @typedef {import('../contracts.js').StepStateName} StepStateName */
 /**
  * @typedef {object} RailItem
@@ -21,6 +23,7 @@ import { text as T, fmt } from '../i18n.js';
  * @property {number} elapsedMs client-measured while streaming; 0 when unknown
  * @property {StepStateName} state
  * @property {string} criticAction
+ * @property {string} [outcome]
  * @property {string} [branchId]
  * @property {number} [branchCount]
  * @property {string} [parallelLabel]
@@ -67,21 +70,35 @@ export function hopTitle(step) {
   return shortLabel(step.conclusion || stripQuestionWords(step.sub_question));
 }
 
-/** @param {number} hop @param {string} criticAction @returns {StepStateName} */
-function stateOfStep(hop, criticAction) {
-  return criticAction === CriticAction.GIVE_UP ? StepState.FAILED : StepState.DONE;
+/** @param {string} criticAction @param {HopProgress} [measured] @returns {StepStateName} */
+function stateOfStep(criticAction, measured) {
+  if (criticAction === CriticAction.GIVE_UP) return StepState.FAILED;
+  if (measured?.state === StepState.STOPPED || measured?.state === StepState.FAILED) return measured.state;
+  return StepState.DONE;
+}
+
+/** Prefer branch identity when supplied; older answers only carry the sub-question.
+ * @param {Step} step @param {ProgressModel | null} progress */
+function measuredHop(step, progress) {
+  const hops = progress?.hops.filter(h => h.hop === step.hop) ?? [];
+  if (step.branch_id) {
+    return hops.find(h => h.branchId === step.branch_id)
+      ?? hops.find(h => !h.branchId && h.subQuestion === step.sub_question);
+  }
+  return hops.find(h => h.subQuestion === step.sub_question);
 }
 
 /** Rail items for a finished chain. @param {Answer} answer @param {ProgressModel | null} [progress] measured timings, if any */
 export function railFromAnswer(answer, progress = null) {
   const items = answer.steps.map((step, index) => {
-    const measured = progress?.hops.find(h => h.hop === step.hop && h.subQuestion === step.sub_question);
+    const measured = measuredHop(step, progress);
     const branchId = measured?.branchId || (answer.agentMode === 'multi' ? `step-${index}` : '');
     /** @type {RailItem} */
     const item = {
       key: branchId || `hop-${step.hop}`, branchId, kind: 'hop', hop: step.hop, subQuestion: step.sub_question, conclusion: step.conclusion,
       evidenceCount: new Set(step.evidence_ids).size, elapsedMs: measured?.elapsedMs ?? 0,
-      state: stateOfStep(step.hop, step.critic_action), criticAction: step.critic_action,
+      state: stateOfStep(step.critic_action, measured), criticAction: step.critic_action,
+      ...(measured?.outcome ? { outcome: measured.outcome } : {}),
     };
     return item;
   });
@@ -101,7 +118,7 @@ export function railFromProgress(model) {
     return [first, answerNode(StepState.PENDING, '')];
   }
   const items = model.hops.map(h => /** @type {RailItem} */ ({
-    key: h.branchId || `hop-${h.hop}`, branchId: h.branchId, branchCount: h.branchCount,
+    key: h.branchId || `hop-${h.hop}`, branchId: h.branchId, branchCount: h.branchCount, outcome: h.outcome,
     kind: 'hop', hop: h.hop, subQuestion: h.subQuestion, conclusion: h.conclusion,
     evidenceCount: h.hits > 0 ? h.hits : UNKNOWN_COUNT, elapsedMs: h.elapsedMs, state: h.state, criticAction: h.criticAction,
   }));
@@ -122,7 +139,7 @@ function groupBranches(items) {
     const group = items.filter(other => other.hop === item.hop && other.branchId);
     const count = Math.max(group.length, ...group.map(other => other.branchCount || 1));
     if (count > MAX_VISIBLE_BRANCHES) {
-      result.push({ ...item, key: `wave-${item.hop}`, branchId: '',
+      result.push({ ...item, key: `wave-${item.hop}`, branchId: '', outcome: undefined,
         subQuestion: fmt(T.hoprail.parallel, { n: count }), conclusion: '',
         evidenceCount: UNKNOWN_COUNT, elapsedMs: Math.max(...group.map(other => other.elapsedMs)),
         state: groupState(group, count) });

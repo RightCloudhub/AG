@@ -5,7 +5,7 @@
  * the ref. Hit counts come from the final chain's steps because hop_done frames
  * do not carry them; elapsed time is measured client-side.
  */
-import { StepPhase, StepState, ThinkingStage, isRecord } from '../contracts.js';
+import { HopOutcome, StepPhase, StepState, ThinkingStage, isRecord } from '../contracts.js';
 import { record, text, number, strings, parseCoverage } from '../responses.js';
 
 /** @typedef {import('./types.js').ProgressModel} ProgressModel */
@@ -70,13 +70,26 @@ export function applyHopDone(model, payload, now) {
   /** @param {HopProgress} h */
   const matches = h => h.hop === hop && (h.branchId || '') === branchId;
   const outcome = text(data.outcome);
-  const state = ['error', 'rejected'].includes(outcome) ? StepState.FAILED : StepState.DONE;
-  const done = { conclusion: text(data.conclusion), criticAction: text(data.critic_action), state };
+  const state = outcomeState(outcome);
+  const done = { conclusion: text(data.conclusion), criticAction: text(data.critic_action),
+    state, outcome, ...(typeof data.req_id === 'string' ? { reqId: data.req_id } : {}) };
   const known = model.hops.some(matches);
   const hops = known
     ? model.hops.map(h => (matches(h) ? { ...h, ...done, elapsedMs: Math.max(0, now - h.startedAt) } : h))
     : [...model.hops, { hop, branchId, subQuestion: '', startedAt: now, elapsedMs: 0, tools: [], hits: 0, ...done }];
   return { ...model, phase: StepPhase.EVALUATE, hops };
+}
+
+/** @param {string} [outcome] */
+function outcomeState(outcome) {
+  switch (outcome) {
+    case HopOutcome.TOKEN_BUDGET:
+    case HopOutcome.TOOL_BUDGET:
+    case HopOutcome.CALL_BUDGET: return StepState.STOPPED;
+    case HopOutcome.ERROR:
+    case HopOutcome.REJECTED: return StepState.FAILED;
+    default: return StepState.DONE;
+  }
 }
 
 /** @param {ProgressModel} model */
@@ -106,7 +119,7 @@ export function finishProgress(model, answer) {
   const hops = model.hops.map(hop => {
     const step = answer.steps.find(s => s.hop === hop.hop && (!hop.branchId || s.sub_question === hop.subQuestion));
     const hits = step ? new Set([...step.evidence_ids, ...step.tool_calls.flatMap(c => c.hits)]).size : hop.hits;
-    return { ...hop, hits, state: StepState.DONE, subQuestion: hop.subQuestion || (step?.sub_question ?? '') };
+    return { ...hop, hits, state: outcomeState(hop.outcome), subQuestion: hop.subQuestion || (step?.sub_question ?? '') };
   });
   const missing = answer.steps.filter(s => !hops.some(h => h.hop === s.hop && (!h.branchId || h.subQuestion === s.sub_question))).map(s => ({
     hop: s.hop, subQuestion: s.sub_question, startedAt: model.startedAt, elapsedMs: 0,

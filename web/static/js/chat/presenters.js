@@ -93,7 +93,8 @@ export function railLabel(item) {
 /** The second line: the evidence count once known, and the measured time when there is one. @param {RailItem} item */
 export function railMeta(item) {
   if (item.kind !== 'hop') return '';
-  const parts = [];
+  const reason = budgetReason(item);
+  const parts = reason ? [reason] : [];
   if (item.evidenceCount >= 0) parts.push(fmt(T.hoprail.evidence, { n: item.evidenceCount }));
   if (item.elapsedMs > 0) parts.push(elapsedText(item.elapsedMs));
   return parts.join(' · ');
@@ -101,9 +102,17 @@ export function railMeta(item) {
 /** @param {RailItem} item */
 export function railAria(item) {
   const states = /** @type {Record<string, string>} */ (T.hoprail.states);
-  const state = states[item.state] ?? item.state;
+  const reason = budgetReason(item);
+  const state = (states[item.state] ?? item.state) + (reason ? `，${reason}` : '');
   if (item.kind === 'hop') return fmt(T.hoprail.aria, { hop: item.hop, state, n: Math.max(0, item.evidenceCount) });
   return fmt(T.hoprail.ariaAnswer, { label: railLabel(item), state });
+}
+
+/** @param {RailItem} item */
+function budgetReason(item) {
+  const reasons = /** @type {Record<string, string>} */ (T.hoprail.budgetReasons);
+  const outcome = item.outcome ?? '';
+  return item.state === StepState.STOPPED && Object.hasOwn(reasons, outcome) ? reasons[outcome] : '';
 }
 
 /** The first 120 characters of a cited row, for the citation popover (§5.2). @param {Evidence} ev */

@@ -71,7 +71,13 @@ def build_experiment(args: argparse.Namespace):
     cfg.paths.processed_dir = str(args.out.resolve() / "runtime")
     settings = Settings(llm_api_key="", _env_file=None)
     bundle = create_bundle(
-        "memory", "memory", cfg=cfg, settings=settings, load_bm25=False, load_embeddings=False
+        "memory",
+        "memory",
+        cfg=cfg,
+        settings=settings,
+        load_bm25=False,
+        load_embeddings=False,
+        persist_local=False,
     )
     triples = load_seed_triples(resolve_path(args.triples))
     load_triples_into_graph(bundle.graph, triples, clear_first=True)

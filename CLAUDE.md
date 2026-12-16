@@ -100,6 +100,11 @@ Offline backends are the default. CI uses deterministic fixtures without live se
 
 Fulltext uses process-local BM25 for `offline`/`eval` and shared-file BM25 for `live`/`hybrid`; the doc store is file-backed. `create_bundle()` and `create_live_bundle()` fail when a requested backend is unavailable. The legacy `allow_memory_graph_fallback=True` option is rejected; choose an explicit profile.
 
+`AGR_PERSIST_LOCAL_STORES=1` adds write-through JSON persistence to the memory graph and restores
+memory vector/BM25 indexes from document checkpoints at startup, without model calls. The Web launcher
+`scripts/run_webapp.sh` enables it by default; other entry points leave it opt-in, and `eval` ignores it.
+Files live under `runtime_dir(cfg)`; use one API process with its inline worker (ADR-013).
+
 **Runtime profiles** (`bootstrap/profile.py`): `AGR_PROFILE=offline|live|hybrid|eval` picks one row of `CAPABILITY_MATRIX` (graph/vector backends, caches, seed graph). Legacy `AGR_USE_LIVE_STORES=1` maps to `live`; default is `offline`. `AGR_ALLOW_LLM=1` enables real models independently of the storage profile. Legacy strong/light requires a non-placeholder `LLM_API_KEY` unless `LLM_AUTH_REQUIRED=false` explicitly enables a local unauthenticated service; configured model roles validate each provider's own authentication requirements. `agr-api` builds `QueryService.create_for_profile()` via `build_default_service()`; unavailable requested backends or required credentials fail startup. Neo4j + memory vectors must be declared as `hybrid`. CLI equivalents are `--no-llm` / `--neo4j` / `--memory-graph`; `agr-run-cases` runs through `QueryApp` with the `eval` profile (`--direct` = legacy loop call).
 
 The offline answer path (`generation/offline_answer.py` + `generation/offline_heuristics/rules_*.py`) is a large rule set hardcoded to the demo corpus in `data/raw/` — it exists to make `--no-llm` evals deterministic, is excluded from coverage, and is **not** the production path. Don't "fix" live-LLM behavior by editing it, and vice versa.

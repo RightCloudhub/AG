@@ -6,6 +6,44 @@ Web 应用默认使用相同的离线业务后端；在线服务仍由既有 Pro
 
 ## 开发启动
 
+本地 `.env` 已配置模型后，可直接运行 `./scripts/run_webapp.sh`。该脚本默认启用
+`AGR_ALLOW_LLM=1`、`AGR_INGEST_INLINE=1` 和 `AGR_PERSIST_LOCAL_STORES=1`，
+从任意工作目录执行都使用仓库 `.venv`。
+缺少依赖时自动调用 `scripts/setup.sh --locked --extras dev,webapp --inexact`，保留额外依赖。
+它用 dotenv 读取 `.env`，不把文件作为 Shell 执行；已导出的变量优先，不覆盖已有配置。
+`--check` 只检查本地配置与端口，不创建业务存储、不调用模型；远程模型与存储连通性需另测。
+前台日志输出到终端，按 Ctrl+C 停止。端口被占用时直接退出，不结束已有服务。
+
+默认监听 `127.0.0.1:8000`，终端打印应使用的登录来源；
+`AGR_API_PORT=8001 ./scripts/run_webapp.sh` 会自动生成 `http://localhost:8001`。
+若已设置 `AGR_WEB_ORIGIN`，脚本保留该值，改端口时需一并调整。
+可用 `AGR_API_HOST` 改监听地址；对外部署应显式设置用户访问的 `AGR_WEB_ORIGIN`。
+设置 `AGR_ALLOW_LLM=0` 可通过同一脚本离线启动。存储 profile 保留现有配置，未配置时为
+`offline`；图谱修改立即保存至业务数据目录的 `graph.json`，重启从
+`docs/documents.sqlite3` 恢复已保存的向量与全文索引，不重复调用模型。
+知识库配置仍保存在 `knowledge.sqlite3`，身份库仍位于 `data/identity/`。
+业务数据目录默认为 `data/processed/`，设置 `AGR_RUNTIME_DIR` 可指定其它固定目录；
+启动日志会打印实际目录。重启必须使用同一目录，不要删除这些文件。
+设置 `AGR_PERSIST_LOCAL_STORES=0` 可关闭本地恢复；`eval` 始终禁用该功能。
+PDF/Office 仍需配置解析服务。
+
+本地图谱恢复遵循两条契约：已完成初始化的图谱快照（`initialization_complete` 为真或
+无该字段的旧格式快照）是权威的，启动既不清空也不重新播种；首次初始化中断留下的未完成
+快照会在下次启动重新播种。恢复导出索引时，仅对确有 worker chunk 检查点的阶段替换该
+阶段索引；仅「版本 1 且从未进入 worker 处理」的文档保留导出条目，被替换的新版本不会
+复活旧导出内容。
+
+本地持久化适用于单个 API 进程和 inline worker；多进程部署使用 `live` 共享后端。
+备份时先停止应用，再备份完整业务目录和身份目录。修复前上传的正文与已有 embedding
+可以恢复，但已经退出的旧进程未保存的图谱关系需要从原文重新处理；参见
+[摄取索引恢复](RUNBOOK.md#摄取索引恢复版本替换与容量2026-11-03) 的 `reconcile`。
+恢复旧图谱前先停止 Web 应用，在已激活 `.venv` 的终端运行
+`AGR_PROFILE=offline AGR_PERSIST_LOCAL_STORES=1 python -m agentic_graphrag reconcile --tenant <租户ID>`，
+然后重新启动应用。租户 ID 可从 `/v1/me` 查看；非默认知识库增加 `--kb <知识库ID>`。
+需要真实模型重新抽取时再加 `AGR_ALLOW_LLM=1`，并保留原有模型配置；此操作会调用模型。
+
+也可手动启动离线应用：
+
 ```bash
 ./scripts/setup.sh --extras dev,webapp      # 默认已包含 Web 依赖
 AGR_WEB_ORIGIN=http://localhost:8000 \
@@ -18,7 +56,8 @@ AGR_PROFILE=offline AGR_ALLOW_LLM=0 AGR_INGEST_INLINE=1 agr-webapp
 只测试身份层可调用 `webapp.app.create_app(include_business=False)`，无需推理引擎。
 在仓库根目录运行，并先激活 `.venv`。`AGR_INGEST_INLINE=1` 启动与 API 共用存储的
 上传处理器；没有启用处理器时，上传只入队。`AGR_PROFILE`、`AGR_ALLOW_LLM`、
-`AGR_INGEST_INLINE` 从进程环境读取，按命令前缀设置或 `export`，不能仅写入 `.env`。
+`AGR_INGEST_INLINE` 从进程环境读取；手动运行 `agr-webapp` 时须按命令前缀设置或
+`export`，不能仅写入 `.env`。上面的一键脚本会主动把 `.env` 配置加载到进程环境。
 
 `AGR_WEB_ORIGIN` 必须与浏览器地址的协议、主机、端口一致。所有 Cookie 写请求先
 `GET /v1/auth/csrf`，再以 `X-CSRF-Token` 和同源 `Origin` 提交。
@@ -118,9 +157,10 @@ AGR_PROFILE=offline AGR_ALLOW_LLM=1 AGR_INGEST_INLINE=1 agr-webapp
 该组合不需要 Docker，但仍需模型网络连接。通用语料接入还需核对领域 schema，见
 [真实领域接入手册](REAL_DOMAIN_PLAYBOOK.md)。
 
-身份库默认持久化，离线图谱和向量 / 全文索引在进程内存中；重启后，已完成的上传任务
-不会自动重放到内存存储。长期运行需按 [运维手册](RUNBOOK.md)选择 `live` 等持久化配置，
-并确保 API 与处理器共享相应存储。启用真实模型本身不会启用 Neo4j 或 Qdrant。
+身份库默认持久化；手动启动时增加 `AGR_PERSIST_LOCAL_STORES=1` 可启用上述本地恢复，
+一键脚本已默认开启。未启用时，离线图谱和向量 / 全文索引随进程退出丢失，已完成的任务
+不会自动重放。共享部署需按 [运维手册](RUNBOOK.md)选择 `live`，并确保 API 与处理器
+共享相应存储。启用真实模型本身不会启用 Neo4j 或 Qdrant。
 
 ## 数据库与部署配置
 

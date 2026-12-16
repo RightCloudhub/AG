@@ -2,6 +2,7 @@
 
 from abc import abstractmethod
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from typing import Protocol, runtime_checkable
 
 from agentic_graphrag.core.constants import DEFAULT_PAGE_SIZE
@@ -34,6 +35,18 @@ class Pingable(Protocol):
 class SnapshotLoader(Protocol):
     @abstractmethod
     def load(self, path: str) -> int: ...
+
+
+@runtime_checkable
+class SnapshotRestoration(Protocol):
+    """Restore completed initialization, including an intentionally empty snapshot."""
+
+    @property
+    def restored_from_snapshot(self) -> bool: ...
+
+    def initialize_snapshot(self) -> AbstractContextManager[None]:
+        """Keep initialization retryable until all its writes have completed."""
+        ...
 
 
 @runtime_checkable

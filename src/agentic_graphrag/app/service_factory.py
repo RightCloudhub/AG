@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -12,10 +13,13 @@ from agentic_graphrag.app.wiring import (
     _load_triples,
 )
 from agentic_graphrag.config import AppConfig, Settings, resolve_path, runtime_dir
+from agentic_graphrag.core.ports.capabilities import SnapshotRestoration
+from agentic_graphrag.core.ports.stores import GraphStore
 from agentic_graphrag.governance.audit_store import AuditStore
 from agentic_graphrag.governance.budget_policy import MultiLevelBudget
 from agentic_graphrag.knowledge.ingest_tasks import IngestTaskStore
 from agentic_graphrag.knowledge.review.queue import ReviewQueue
+from agentic_graphrag.knowledge.schema_check import Triple
 from agentic_graphrag.retrieval.cache import RetrievalCache
 from agentic_graphrag.stores.factory import StoreBundle
 
@@ -35,11 +39,7 @@ def service_from_bundle(
 ) -> QueryService:
     from agentic_graphrag.governance.budget_policy import BudgetLimits
 
-    triples = _load_triples(resolve_path(seed_triples)) if load_seed else []
-    if triples:
-        # Gated by default now (BL-07): seed triples go through the same
-        # schema + confidence gate as every other ingestion path.
-        _load_seed_graph(bundle.graph, triples)
+    triples = _initialize_graph(bundle.graph, seed_triples, load_seed=load_seed)
     # Build per-tenant budget overrides from config (ENT-05).
     tenant_overrides: dict[str, BudgetLimits] = {}
     for tid, tcfg in cfg.tenants.items():
@@ -73,3 +73,20 @@ def service_from_bundle(
 
     attach_write_path(svc)
     return svc
+
+
+def _initialize_graph(
+    graph: GraphStore, seed_triples: str | Path, *, load_seed: bool
+) -> list[Triple]:
+    if isinstance(graph, SnapshotRestoration) and graph.restored_from_snapshot:
+        return []
+    triples = _load_triples(resolve_path(seed_triples)) if load_seed else []
+    if triples:
+        # Gated by default now (BL-07): seed triples go through the same
+        # schema + confidence gate as every other ingestion path.
+        initialization = (
+            graph.initialize_snapshot() if isinstance(graph, SnapshotRestoration) else nullcontext()
+        )
+        with initialization:
+            _load_seed_graph(graph, triples)
+    return triples

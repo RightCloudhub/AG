@@ -23,6 +23,11 @@ data/identity/
 *.db-wal
 *.db-shm
 data/processed/docs/
+data/processed/graph.json
+data/processed/graph.lock
+data/processed/*.sqlite3
+data/processed/*.sqlite3-shm
+data/processed/*.sqlite3-wal
 data/processed/chunks.jsonl
 data/processed/triples.jsonl
 data/processed/rejected_triples.jsonl
@@ -79,6 +84,7 @@ data/processed/audit_chains.jsonl
 data/processed/audit_chains.jsonl.*
 data/processed/audit_events.jsonl
 data/processed/ingest_tasks.jsonl
+data/processed/ingest_tasks.lock
 data/processed/review_queue.jsonl
 data/processed/review_queue.lock
 

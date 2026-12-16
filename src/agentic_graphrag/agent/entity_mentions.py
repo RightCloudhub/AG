@@ -27,6 +27,7 @@ class _MatchBuf:
 _QUOTED = re.compile(r"[\"“](.+?)[\"”]")
 _CJK_SPAN = re.compile(r"[\u4e00-\u9fff]{2,20}")
 _TITLE_SPAN = re.compile(r"\b(?:[A-Z][A-Za-z0-9&.-]*(?:\s+[A-Z][A-Za-z0-9&.-]*){0,4})\b")
+_ENTITY_MENTIONS_CACHE_SIZE = 2048  # Covers ~1,400 distinct G2 calls while bounding retention.
 
 
 @lru_cache(maxsize=1)
@@ -88,14 +89,28 @@ def extract_entity_mentions(
     """Extract entity mentions, preferring longest known-lexicon matches."""
     if not text or not text.strip():
         return []
-    lexicon = lexicon_from_names(known_entities)
-    text = repair_entity_mentions(normalize_text(text), tuple(lexicon))
+    lexicon = (
+        default_lexicon_from_seed()
+        if known_entities is None
+        else _sorted_lexicon(tuple(known_entities))
+    )
+    return list(_extract_entity_mentions(text, lexicon, max_entities))
+
+
+# Matching config is process-constant, as also assumed by _match_spelling.
+# Bounded process retention is safe: lexicons are explicit input, not tenant/store lookups.
+@lru_cache(maxsize=_ENTITY_MENTIONS_CACHE_SIZE)
+def _extract_entity_mentions(
+    text: str, known_entities: tuple[str, ...], max_entities: int
+) -> tuple[str, ...]:
+    lexicon = list(known_entities)
+    text = repair_entity_mentions(normalize_text(text), known_entities)
     buf = _MatchBuf()
     _add_quoted(text, buf)
     _add_lexicon_hits(text, lexicon, buf)
     _add_title_spans(text, buf)
     _add_cjk_spans(text, buf)
-    return _canonicalize(buf.found, lexicon, max_entities)
+    return tuple(_canonicalize(buf.found, lexicon, max_entities))
 
 
 def _add_quoted(text: str, buf: _MatchBuf) -> None:

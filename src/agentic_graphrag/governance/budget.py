@@ -48,6 +48,7 @@ class RoleUsage:
     llm_ms: int = 0
     failures: int = 0
     parse_failures: int = 0
+    unknown_usage_calls: int = 0
 
 
 @dataclass
@@ -119,12 +120,15 @@ class BudgetTracker:
                 self.parent.release_call()
             self.llm_calls = max(0, self.llm_calls - 1)
 
-    def settle_call(self, prompt_tokens: int = 0, completion_tokens: int = 0) -> None:
+    def settle_call(
+        self, prompt_tokens: int = 0, completion_tokens: int = 0, *, usage_known: bool = True
+    ) -> None:
         """Book a reserved call. It is already paid for, so this never raises."""
         with self._lock:
             if self.parent is not None:
-                self.parent.settle_call(prompt_tokens, completion_tokens)
+                self.parent.settle_call(prompt_tokens, completion_tokens, usage_known=usage_known)
             self._book_tokens(prompt_tokens, completion_tokens)
+            self._usage().unknown_usage_calls += int(not usage_known)
 
     def record_call(self, prompt_tokens: int = 0, completion_tokens: int = 0) -> None:
         """Reserve and settle one call that has no remote step (replay, stub)."""
@@ -146,15 +150,16 @@ class BudgetTracker:
             f"call#{self.llm_calls} prompt={prompt_tokens} completion={completion_tokens}"
         )
 
-    def record_embedding(self, tokens: int = 0) -> None:
+    def record_embedding(self, tokens: int = 0, *, usage_known: bool = True) -> None:
         """Meter one finished embedding call: its tokens count, it is not a chat call."""
         with self._lock:
             if self.parent is not None:
-                self.parent.record_embedding(tokens)
+                self.parent.record_embedding(tokens, usage_known=usage_known)
             self.embed_calls += 1
             self.prompt_tokens += max(0, tokens)
             usage = self._usage(LLMRole.EMBEDDING)
             usage.calls += 1
+            usage.unknown_usage_calls += int(not usage_known)
             usage.prompt_tokens += max(0, tokens)
             self.events.append(f"embed#{self.embed_calls} tokens={tokens}")
 
@@ -167,11 +172,11 @@ class BudgetTracker:
             usage.llm_ms += max(0, elapsed_ms)
             usage.failures += int(failed)
 
-    def note_parse_failure(self) -> None:
+    def note_parse_failure(self, *, role: LLMRole | None = None) -> None:
         with self._lock:
             if self.parent is not None:
-                self.parent.note_parse_failure()
-            self._usage().parse_failures += 1
+                self.parent.note_parse_failure(role=role)
+            self._usage(role).parse_failures += 1
 
     def note_tier_fallback(self) -> None:
         with self._lock:

@@ -7,8 +7,7 @@ from typing import Any
 import httpx
 
 from agentic_graphrag.governance.execution import check_execution, execution_timeout
-from agentic_graphrag.llm.http_transport import ProviderHttpPool, http_timeout
-from agentic_graphrag.llm.responses import JSON_OBJECT
+from agentic_graphrag.llm.http_transport import ProviderHttpPool, decode_response, http_timeout
 
 
 def post_json(
@@ -30,7 +29,7 @@ def post_json(
         with httpx.Client(base_url=base_url, timeout=http_timeout(limit)) as client:
             resp = client.post(path, headers=headers, json=payload)
             resp.raise_for_status()
-            return JSON_OBJECT.validate_python(resp.json())
+            return decode_response(resp)
     except httpx.TimeoutException:
         # A query deadline must bypass domain retry and answer-fallback handlers.
         check_execution()

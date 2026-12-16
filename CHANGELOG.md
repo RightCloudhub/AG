@@ -8,6 +8,45 @@
 
 更新约定：文档和状态表只维护最新结论；变更过程、旧指标与关闭记录写在这里。
 
+## 2026-11-10
+
+<a id="first-batch-optimization"></a>
+
+### 第一批优化：本地持久化、HTTP 200 计量、前端预算状态与离线性能
+
+目标、现状核对与后续批次见 [OPTIMIZATION_PLAN.md](docs/design/OPTIMIZATION_PLAN.md)。
+本轮由五个独立补丁及审查后的修正补丁组成，并补上 `scripts/rerank_eval.py` 的持久化隔离；
+以下均为离线替身或本地运行结果，未调用真实模型或服务，也未完成 live 配对。
+
+- **本地持久化重启（P-01/P-02）**：修复离线启动重新播种清空已上传图谱（首启 37 个实体、
+  写入 1 个租户实体后 38，重启回到 37）；已完成初始化的图谱快照（含旧格式快照）成为权威，
+  启动既不清空也不重新播种；首次初始化中断留下的未完成快照会在下次启动重新播种。
+  导出索引恢复仅在某阶段确有 worker chunk 检查点时替换该阶段索引；仅「版本 1 且从未进入
+  worker 处理」的文档保留导出条目，被替换的新版本不会复活旧导出内容。
+  `scripts/rerank_eval.py:73` 现显式传 `persist_local=False`，避免同时设置
+  `AGR_PERSIST_LOCAL_STORES=1` 与共享 `AGR_RUNTIME_DIR` 时清空租户图谱；回归见
+  `tests/unit/test_rerank_eval_persistence.py`。
+- **A-01 HTTP 200 解码失败计量**：`ResponseDecodeError` 区分 2xx 响应解码失败与网络失败；
+  收到成功状态但非 JSON/非对象时结算一次调用、记一次解析失败并保留未知 token 状态，
+  网络失败、超时与取消释放预留。离线替身回归覆盖两种 transport、chat/embedding 与
+  错误 choices/usage，未做 live 配对。
+- **B-07 前端预算停止状态（基础部分）**：token/tool/call 预算停止映射为 `stopped` 并保留
+  原因与 `reqId`，最终答案到达后终态不再被覆盖；仍缺后端最终链/审计的 `branch_id`/`req_id`、
+  历史回放还原及浏览器视觉验收，AC-12 保持 `[~]`。
+- **AC-15 离线性能**：单 Agent 路径不再请求 LangGraph `custom` 流模式，multi（含恢复）
+  保留 custom；为 `relation_relevance` 与 `extract_entity_mentions` 增加有界纯函数缓存。
+  G2 200 题 5 轮交替中位数：P95 54.05 ms 对基线 54.00 ms（回到基线），均值 39.38 ms 对
+  36.75 ms（仍高约 +1.75 ms/题，160 题变慢）；线上 P95 改善仍未确证，AC-15 保守记为 `[~]`。
+
+**离线验证**：第一批合并工作区（补 `tests/unit/test_rerank_eval_persistence.py` 前）在干净副本上的完整门禁通过：
+`ruff check src tests scripts`、`ruff format --check src tests scripts`、`mypy`、
+`python scripts/check_code_metrics.py`、TypeScript 5.9.3 `tsc` 与 Vue 模板检查均通过；
+`pytest tests/unit --cov=agentic_graphrag --cov-fail-under=80 -q` 为 **1833 passed、2 skipped、
+4 xfailed，覆盖率 92.57%**。五组离线评测 336 行与改动前逐题一致（预测、状态、路由、步骤、
+hop、证据 ID、工具序列与 Critic 动作 0 行差异）。当前工作区对本批相关 10 个测试文件定向复跑
+**390 passed**（含 `test_rerank_eval_persistence.py`）。上述改动仍在当前工作区未提交；
+最终待合入的固定提交须重跑完整门禁。
+
 ## 2026-11-04
 
 <a id="arch-v3-batch-1"></a>

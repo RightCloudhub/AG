@@ -23,6 +23,7 @@
 | | [REFACTOR_PLAN.md](./design/REFACTOR_PLAN.md) | 架构重构计划与逐项进度（core / app / bootstrap / 事件 / 账本） |
 | | [ARCH_OPTIMIZATION_V2.md](./design/ARCH_OPTIMIZATION_V2.md) | 架构优化当前实现、后续设计与验收标准 |
 | | [ARCH_OPTIMIZATION_V3.md](./design/ARCH_OPTIMIZATION_V3.md) | 多智能体编排优化：目标、已交付批次、后续批次与验收 |
+| | [OPTIMIZATION_PLAN.md](./design/OPTIMIZATION_PLAN.md) | 2026-11 现状核对、第一批修复（待接受）与后续批次的设计和验收 |
 | `ops/` | [RUNBOOK.md](./ops/RUNBOOK.md) | 部署、环境变量、告警、排障 |
 | | [GRAPH_PLATFORM.md](./ops/GRAPH_PLATFORM.md) | 知识库双模、摘要任务、迁移恢复、回滚、取证与客户端 |
 | | [MODEL_PROFILES.md](./ops/MODEL_PROFILES.md) | 七角色模型目录、能力测试与配置发布 |

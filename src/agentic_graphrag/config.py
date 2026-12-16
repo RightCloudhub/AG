@@ -144,6 +144,8 @@ class Settings(BaseSettings):
     qdrant_url: str = Field(default="http://localhost:6333", alias="QDRANT_URL")
     qdrant_collection: str = Field(default="agentic_chunks", alias="QDRANT_COLLECTION")
 
+    persist_local_stores: bool = Field(default=False, alias="AGR_PERSIST_LOCAL_STORES")
+
     max_hops: int | None = Field(default=None, alias="MAX_HOPS")
     max_llm_calls: int | None = Field(default=None, alias="MAX_LLM_CALLS")
     max_tokens_per_query: int | None = Field(default=None, alias="MAX_TOKENS_PER_QUERY")

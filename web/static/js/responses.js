@@ -152,6 +152,7 @@ export function parseStep(value) {
     hop: number(step.hop), sub_question: text(step.sub_question), conclusion: text(step.conclusion),
     depends_on: strings(step.depends_on), evidence_ids: strings(step.evidence_ids),
     critic_action: text(step.critic_action),
+    ...(typeof step.branch_id === 'string' ? { branch_id: step.branch_id } : {}),
     tool_calls: step.tool_calls === undefined ? [] : rows(step.tool_calls, parseToolCall),
   };
 }

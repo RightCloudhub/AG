@@ -18,7 +18,7 @@ from agentic_graphrag.core.ports.llm import Message, Tier
 from agentic_graphrag.governance.budget import BudgetTracker
 from agentic_graphrag.governance.execution import check_execution
 from agentic_graphrag.llm import response_cache
-from agentic_graphrag.llm.accounting import settle_completion
+from agentic_graphrag.llm.accounting import account_response, settle_completion
 from agentic_graphrag.llm.circuit import (
     ROUTE_EMBED,
     ROUTE_LIGHT,
@@ -160,9 +160,7 @@ class LLMProvider:
 
     def _metered_chat(self, payload: dict[str, Any], tier: Tier) -> tuple[str, dict[str, Any]]:
         """Hold a budget slot across the HTTP call, so the cap binds before paying."""
-        if self.budget:
-            self.budget.reserve_call()
-        try:
+        with account_response(self):
             data = self._post(
                 "/chat/completions",
                 payload,
@@ -170,10 +168,6 @@ class LLMProvider:
                 api_key=self.api_key,
                 route=ROUTE_STRONG if tier == Tier.STRONG else ROUTE_LIGHT,
             )
-        except BaseException:
-            if self.budget:
-                self.budget.release_call()
-            raise
         try:
             return settle_completion(data, self.budget)
         finally:
@@ -220,13 +214,14 @@ class LLMProvider:
     def _post_embeddings(self, payload: dict[str, Any]) -> dict[str, Any]:
         if self.budget:
             self.budget.check_tokens()
-        data = self._post(
-            "/embeddings",
-            payload,
-            base_url=self.embedding_base_url,
-            api_key=self.embedding_api_key,
-            route=ROUTE_EMBED,
-        )
+        with account_response(self, embedding=True):
+            data = self._post(
+                "/embeddings",
+                payload,
+                base_url=self.embedding_base_url,
+                api_key=self.embedding_api_key,
+                route=ROUTE_EMBED,
+            )
         record_embedding_usage(self, data, kind="embedding")
         return data
 

@@ -3,6 +3,8 @@
  * UI copy (§9): simplified Chinese, full-width punctuation, a space between a figure and its unit,
  * verbs first, and every string in this file — components hold none.
  */
+import { HopOutcome } from './contracts.js';
+
 export const Locale = Object.freeze({ ZH_CN: 'zh-CN' });
 
 export const zh = Object.freeze({
@@ -33,6 +35,11 @@ export const zh = Object.freeze({
     aria: '第 {hop} 跳，{state}，{n} 条证据', ariaAnswer: '{label}，{state}', summary: '{n} 跳', live: '推理进行中', path: '路径',
     cache: '命中答案缓存',
     states: { pending: '等待', active: '进行中', done: '已完成', failed: '失败', stopped: '已停止' },
+    budgetReasons: {
+      [HopOutcome.TOKEN_BUDGET]: '令牌预算已用尽',
+      [HopOutcome.TOOL_BUDGET]: '工具调用预算已用尽',
+      [HopOutcome.CALL_BUDGET]: '模型调用预算已用尽',
+    },
   },
   answer: {
     globalProgress: '正在概括：已处理 {processed}/{total} 份文档',

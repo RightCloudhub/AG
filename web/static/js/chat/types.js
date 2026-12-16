@@ -13,6 +13,8 @@
  * @typedef {object} HopProgress
  * @property {number} hop
  * @property {string} [branchId]
+ * @property {string} [reqId]
+ * @property {string} [outcome]
  * @property {number} [branchCount]
  * @property {string} subQuestion
  * @property {number} startedAt

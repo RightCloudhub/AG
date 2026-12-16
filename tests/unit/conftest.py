@@ -23,6 +23,7 @@ def _isolate_profile_env(tmp_path_factory: pytest.TempPathFactory) -> Iterator[N
     with pytest.MonkeyPatch.context() as mp:
         for name in _PROFILE_ENV:
             mp.delenv(name, raising=False)
+        mp.setenv("AGR_PERSIST_LOCAL_STORES", "0")
         # Runtime sinks (audit log, review queue, ingest tasks, uploaded docs)
         # go to a temp dir instead of data/processed in the working tree.
         mp.setenv("AGR_RUNTIME_DIR", str(tmp_path_factory.mktemp("agr_runtime")))

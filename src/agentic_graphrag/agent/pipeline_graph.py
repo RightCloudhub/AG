@@ -19,10 +19,9 @@ from agentic_graphrag.core.enums import GraphStreamMode, QueryRoute
 from agentic_graphrag.core.evidence import Candidate
 from agentic_graphrag.core.reasoning import ReasoningChain
 
-_STREAM_MODES: list[StreamMode] = [
+_SINGLE_STREAM_MODES: list[StreamMode] = [
     GraphStreamMode.UPDATES.value,
     GraphStreamMode.VALUES.value,
-    "custom",
 ]
 
 
@@ -48,6 +47,8 @@ def _stream_graph_updates(
     graph: AgentGraph,
     initial: AgentState | None,
     config: RunnableConfig,
+    *,
+    stream_modes: list[StreamMode],
 ) -> Generator[tuple[str, object], None, AgentState | None]:
     """Yield hop events; return full accumulated state from ``values`` mode."""
     final_state: AgentState | None = None
@@ -68,7 +69,7 @@ def _stream_graph_updates(
             },
         )
     )
-    for item in graph.stream(graph_input, config=config, stream_mode=_STREAM_MODES):
+    for item in graph.stream(graph_input, config=config, stream_mode=stream_modes):
         mode, chunk = _unpack_stream_item(item)
         if mode == "custom":
             yield from _custom_event(chunk)
@@ -150,7 +151,9 @@ def _iter_single_agentic(
     )
     config = invoke_config(tid, recursion_limit=rec_limit)
     try:
-        final_state = yield from _stream_graph_updates(graph, initial, config)
+        final_state = yield from _stream_graph_updates(
+            graph, initial, config, stream_modes=_SINGLE_STREAM_MODES
+        )
     except GraphRecursionError:
         from agentic_graphrag.agent.loop_recover import recover_chain_after_recursion
 

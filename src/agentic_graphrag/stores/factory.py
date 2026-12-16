@@ -146,6 +146,7 @@ def create_bundle(
     load_bm25: bool = True,
     load_embeddings: bool = True,
     fulltext_backend: FulltextBackend = FulltextBackend.PROCESS,
+    persist_local: bool | None = None,
 ) -> StoreBundle:
     """Build exactly the requested backends. Never falls back silently.
 
@@ -155,6 +156,7 @@ def create_bundle(
     """
     cfg = cfg or get_config()
     settings = settings or get_settings()
+    persist_local = settings.persist_local_stores if persist_local is None else persist_local
     graph, g_backend = create_graph_store(graph_backend, settings=settings, ping=True)
     try:
         vector, v_backend = create_vector_store(vector_backend, settings=settings, ping=True)
@@ -167,7 +169,7 @@ def create_bundle(
     # Embeddings snapshot only seeds a process-local vector store; Qdrant is durable.
     if load_embeddings and v_backend is VectorBackend.MEMORY:
         _try_load_embeddings(vector, cfg)
-    return StoreBundle(
+    bundle = StoreBundle(
         graph=graph,
         vector=vector,
         fulltext=fulltext,
@@ -175,6 +177,23 @@ def create_bundle(
         graph_backend=g_backend,
         vector_backend=v_backend,
     )
+    if persist_local:
+        _open_local_stores(bundle, cfg)
+    return bundle
+
+
+def _open_local_stores(bundle: StoreBundle, cfg: AppConfig) -> None:
+    from agentic_graphrag.config import runtime_dir
+    from agentic_graphrag.stores.local_graph import LocalGraphStore
+    from agentic_graphrag.stores.local_indexes import restore_local_indexes
+
+    try:
+        if bundle.graph_backend is GraphBackend.MEMORY:
+            bundle.graph = LocalGraphStore(runtime_dir(cfg) / "graph.json")
+        restore_local_indexes(bundle)
+    except Exception:
+        bundle.close()
+        raise
 
 
 def create_offline_bundle(

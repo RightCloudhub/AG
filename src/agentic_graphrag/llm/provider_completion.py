@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from agentic_graphrag.core.ports.llm import Message, Tier
 from agentic_graphrag.governance.execution import check_execution
 from agentic_graphrag.llm import response_cache
+from agentic_graphrag.llm.accounting import settle_embedding
 from agentic_graphrag.llm.responses import CompletionUsage
 from agentic_graphrag.llm.scoped import completion_payload
 
@@ -103,12 +104,9 @@ def record_embedding_usage(provider: LLMProvider, data: dict[str, Any], *, kind:
     tokens = 0
     provider.usage[f"{kind}_calls"] += 1
     try:
-        usage = data.get("usage") or {}
-        tokens = int(usage.get("prompt_tokens", 0) or usage.get("total_tokens", 0))
+        tokens = settle_embedding(data, provider.budget)
     finally:
         provider.usage["prompt_tokens"] += max(0, tokens)
-        if provider.budget:
-            provider.budget.record_embedding(tokens)
     check_execution()
 
 

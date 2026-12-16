@@ -14,7 +14,7 @@ from agentic_graphrag.agent.multi_graph import build_multi_graph
 from agentic_graphrag.agent.options import QueryOptions
 from agentic_graphrag.agent.pipeline import iter_query_progress
 from agentic_graphrag.agent.pipeline_graph import _stream_graph_updates
-from agentic_graphrag.agent.pipeline_multi import checkpoint_thread
+from agentic_graphrag.agent.pipeline_multi import _MULTI_STREAM_MODES, checkpoint_thread
 from agentic_graphrag.agent.research_cache import QueryDedup, scoped_key
 from agentic_graphrag.config_agent import AgentConfig
 from agentic_graphrag.governance.execution import ExecutionStopped
@@ -75,7 +75,12 @@ def test_three_researchers_reason_concurrently_with_local_state(monkeypatch):
     monkeypatch.setattr("agentic_graphrag.agent.multi_graph.branch_span", capture)
     graph = build_multi_graph(deps, config)
     events = list(
-        _stream_graph_updates(graph, state, invoke_config("parallel", recursion_limit=40))
+        _stream_graph_updates(
+            graph,
+            state,
+            invoke_config("parallel", recursion_limit=40),
+            stream_modes=_MULTI_STREAM_MODES,
+        )
     )
     assert sorted(llm.research_calls) == ["a", "b", "c"]
     assert llm.identities == ["tenant"] * 3 and calls == ["tenant"] * 3
