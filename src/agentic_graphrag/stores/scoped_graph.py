@@ -14,7 +14,15 @@ from agentic_graphrag.core.ports.capabilities import (
     ProcessLocalIndex,
     RelationDeletion,
 )
-from agentic_graphrag.core.ports.stores import EntityRecord, GraphStore, PathRecord, RelationRecord
+from agentic_graphrag.core.ports.stores import (
+    ChunkIdentity,
+    ChunkKey,
+    ChunkScopedGraph,
+    EntityRecord,
+    GraphStore,
+    PathRecord,
+    RelationRecord,
+)
 from agentic_graphrag.stores.scope_codec import ScopeBinding
 from agentic_graphrag.stores.scoped_graph_scan import entities_in_scope, relations_in_scope
 
@@ -47,6 +55,13 @@ class ScopedGraphStore:
 
     def delete_by_doc(self, doc_id: str, tenant_id: str) -> int:
         return self.store.delete_by_doc(doc_id, self.binding.check(tenant_id, write=True))
+
+    def delete_chunk_support(self, key: ChunkKey, *, below: ChunkIdentity | None = None) -> int:
+        owner = self.binding.check(key.tenant_id, write=True)
+        if not isinstance(self.store, ChunkScopedGraph):
+            return 0
+        scoped = ChunkKey(owner, key.doc_id, key.chunk_id)
+        return self.store.delete_chunk_support(scoped, below=below)
 
     def list_entities(
         self, *, limit: int = 50, offset: int = 0, tenant_id: str | None = None

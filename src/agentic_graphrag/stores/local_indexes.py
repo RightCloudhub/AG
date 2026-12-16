@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from agentic_graphrag.core.ports.capabilities import ProcessLocalIndex
-from agentic_graphrag.core.ports.stores import DocumentRecord
+from agentic_graphrag.core.ports.stores import ChunkRecord, DocumentRecord
 
 if TYPE_CHECKING:
     from agentic_graphrag.stores.factory import StoreBundle
@@ -43,29 +43,39 @@ def _restore_document(
 
 
 def _restore_vectors(bundle: StoreBundle, doc: DocumentRecord) -> bool:
+    owner = doc.tenant_id or "default"
     if not any(c.embedded for c in doc.chunks):
         if _exports_superseded(doc):
-            bundle.vector.delete_by_doc(doc.doc_id, doc.tenant_id or "default")
+            bundle.vector.delete_by_doc(doc.doc_id, owner)
         return False
-    chunks = [c for c in doc.chunks if c.embedded and c.embedding]
-    bundle.vector.delete_by_doc(doc.doc_id, doc.tenant_id or "default")
-    if bundle.vector.upsert(chunks) != len(chunks):
-        raise RuntimeError("Incomplete local vector recovery")
+    chunks = [c for c in doc.chunks if c.enabled and c.embedded and c.embedding]
+    bundle.vector.delete_by_doc(doc.doc_id, owner)
+    _upsert_all(bundle, chunks)
     _checkpoint(doc, "embedded", bundle.vector)
     return True
 
 
 def _restore_fulltext(bundle: StoreBundle, doc: DocumentRecord) -> bool:
-    chunks = [c for c in doc.chunks if c.fulltext_indexed]
-    if not chunks:
+    owner = doc.tenant_id or "default"
+    if not any(c.fulltext_indexed for c in doc.chunks):
         if _exports_superseded(doc):
-            bundle.fulltext.delete_by_doc(doc.doc_id, doc.tenant_id or "default")
+            bundle.fulltext.delete_by_doc(doc.doc_id, owner)
         return False
-    bundle.fulltext.delete_by_doc(doc.doc_id, doc.tenant_id or "default")
-    if bundle.fulltext.index(chunks) != len(chunks):
-        raise RuntimeError("Incomplete local fulltext recovery")
+    chunks = [c for c in doc.chunks if c.enabled and c.fulltext_indexed]
+    bundle.fulltext.delete_by_doc(doc.doc_id, owner)
+    _index_all(bundle, chunks)
     _checkpoint(doc, "fulltext_indexed", bundle.fulltext)
     return True
+
+
+def _upsert_all(bundle: StoreBundle, chunks: list[ChunkRecord]) -> None:
+    if chunks and bundle.vector.upsert(chunks) != len(chunks):
+        raise RuntimeError("Incomplete local vector recovery")
+
+
+def _index_all(bundle: StoreBundle, chunks: list[ChunkRecord]) -> None:
+    if chunks and bundle.fulltext.index(chunks) != len(chunks):
+        raise RuntimeError("Incomplete local fulltext recovery")
 
 
 def _exports_superseded(doc: DocumentRecord) -> bool:

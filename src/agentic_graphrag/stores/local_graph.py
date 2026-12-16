@@ -11,7 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from agentic_graphrag.core.ports.stores import EntityRecord, RelationRecord
+from agentic_graphrag.core.ports.stores import ChunkIdentity, ChunkKey, EntityRecord, RelationRecord
 from agentic_graphrag.stores.file_lock import FileMutex
 from agentic_graphrag.stores.memory_graph import InMemoryGraphStore, _key
 
@@ -125,3 +125,7 @@ class LocalGraphStore(InMemoryGraphStore):
     def delete_by_doc(self, doc_id: str, tenant_id: str) -> int:
         with self._mutation():
             return super().delete_by_doc(doc_id, tenant_id)
+
+    def delete_chunk_support(self, key: ChunkKey, *, below: ChunkIdentity | None = None) -> int:
+        with self._mutation():
+            return super().delete_chunk_support(key, below=below)

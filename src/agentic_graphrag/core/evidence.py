@@ -120,6 +120,10 @@ class Citation(BaseModel):
     span: str | None = None
     doc_version: int | None = None
     content_sha256: str | None = None
+    chunk_revision: int | None = None
+    stage_generation: int | None = None
+    index_stage: str | None = None
+    canonical_passage_id: str | None = None
 
 
 class Candidate(BaseModel):

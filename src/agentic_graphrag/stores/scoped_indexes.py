@@ -7,7 +7,14 @@ from agentic_graphrag.core.ports.capabilities import (
     ProcessLocalIndex,
     VectorModelRebuild,
 )
-from agentic_graphrag.core.ports.stores import ChunkRecord, FulltextStore, VectorStore
+from agentic_graphrag.core.ports.stores import (
+    ChunkIdentity,
+    ChunkKey,
+    ChunkRecord,
+    ChunkScopedIndex,
+    FulltextStore,
+    VectorStore,
+)
 from agentic_graphrag.stores.scope_codec import ScopeBinding
 
 
@@ -35,6 +42,12 @@ class ScopedFulltextStore:
 
     def delete_by_doc(self, doc_id: str, tenant_id: str) -> int:
         return self.store.delete_by_doc(doc_id, self.binding.check(tenant_id, write=True))
+
+    def delete_chunk(self, key: ChunkKey, *, below: ChunkIdentity | None = None) -> int:
+        owner = self.binding.check(key.tenant_id, write=True)
+        if not isinstance(self.store, ChunkScopedIndex):
+            return 0
+        return self.store.delete_chunk(ChunkKey(owner, key.doc_id, key.chunk_id), below=below)
 
     def clear(self) -> None:
         raise ValueError("Unscoped clear is unavailable on a bound knowledge store")
@@ -68,6 +81,12 @@ class ScopedVectorStore:
 
     def delete_by_doc(self, doc_id: str, tenant_id: str) -> int:
         return self.store.delete_by_doc(doc_id, self.binding.check(tenant_id, write=True))
+
+    def delete_chunk(self, key: ChunkKey, *, below: ChunkIdentity | None = None) -> int:
+        owner = self.binding.check(key.tenant_id, write=True)
+        if not isinstance(self.store, ChunkScopedIndex):
+            return 0
+        return self.store.delete_chunk(ChunkKey(owner, key.doc_id, key.chunk_id), below=below)
 
     def clear(self) -> None:
         raise ValueError("Unscoped clear is unavailable on a bound knowledge store")

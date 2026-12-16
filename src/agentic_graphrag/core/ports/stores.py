@@ -89,6 +89,58 @@ class ChunkRecord:
     embedding_model: str = ""
     kb_id: str = "default"
     generation: str = "1"
+    # K-04: legacy payloads decode as enabled revision 1. ``stages`` keeps per-stage
+    # {state, revision, generation, error, model} so physical index identities are
+    # revision- and generation-scoped (see :class:`ChunkIdentity`).
+    enabled: bool = True
+    revision: int = 1
+    stages: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+    def identity(self, stage: str) -> ChunkIdentity:
+        """Physical identity of this chunk's record in one index stage."""
+        generation = int((self.stages.get(stage) or {}).get("generation") or 0)
+        version = int(self.metadata.get("document_version") or 0)
+        return ChunkIdentity(version, int(self.revision), generation)
+
+
+STAGE_VECTOR = "vector"
+STAGE_FULLTEXT = "fulltext"
+STAGE_GRAPH = "graph"
+INDEX_STAGES = (STAGE_VECTOR, STAGE_FULLTEXT, STAGE_GRAPH)
+
+
+@dataclass(frozen=True, order=True)
+class ChunkIdentity:
+    """Ordered physical identity: document version, chunk revision, stage generation.
+
+    Index adapters never let a lower identity overwrite or delete a higher one, so a
+    late write or cleanup from an obsolete worker cannot clobber newer content.
+    """
+
+    doc_version: int = 0
+    revision: int = 0
+    generation: int = 0
+
+    def physical_key(self, chunk_id: str) -> str:
+        return f"{chunk_id}@{self.doc_version}.{self.revision}.{self.generation}"
+
+    @classmethod
+    def of_source(cls, source: dict[str, Any]) -> ChunkIdentity:
+        """Identity recorded on a graph provenance entry (legacy entries are lowest)."""
+        return cls(
+            int(source.get("doc_version") or 0),
+            int(source.get("revision") or 0),
+            int(source.get("generation") or 0),
+        )
+
+
+@dataclass(frozen=True)
+class ChunkKey:
+    """Logical chunk address within a tenant."""
+
+    tenant_id: str
+    doc_id: str
+    chunk_id: str
 
 
 @runtime_checkable
@@ -172,6 +224,24 @@ class FulltextStore(Protocol):
     def delete_by_doc(self, doc_id: str, tenant_id: str) -> int: ...
 
     def clear(self) -> None: ...
+
+
+@runtime_checkable
+class ChunkScopedIndex(Protocol):
+    """Vector/fulltext capability: remove one logical chunk's obsolete records.
+
+    ``below=None`` removes every physical record of the chunk; otherwise only
+    records whose identity is strictly lower than ``below`` are removed.
+    """
+
+    def delete_chunk(self, key: ChunkKey, *, below: ChunkIdentity | None = None) -> int: ...
+
+
+@runtime_checkable
+class ChunkScopedGraph(Protocol):
+    """Graph capability: drop one chunk's provenance; facts supported elsewhere survive."""
+
+    def delete_chunk_support(self, key: ChunkKey, *, below: ChunkIdentity | None = None) -> int: ...
 
 
 @runtime_checkable
