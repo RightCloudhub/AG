@@ -44,6 +44,7 @@ from agentic_graphrag.observability.degradation import REASON_TIER_FALLBACK, rec
 
 _CHAT_KEY_ENV = "LLM_API_KEY"
 _EMBED_KEY_ENV = "LLM_EMBEDDING_API_KEY (or LLM_API_KEY)"
+_CALL_KINDS = {ROUTE_EMBED: "embedding", "rerank": "rerank"}
 
 
 class LLMProvider:
@@ -260,6 +261,8 @@ class LLMProvider:
                 api_key=api_key,
                 timeout_seconds=self.timeout_seconds,
                 pool=self.http_pool,
+                budget=self.budget,
+                call_kind=_CALL_KINDS.get(route, "chat"),
             )
         except BaseException as exc:
             if isinstance(exc, Exception):

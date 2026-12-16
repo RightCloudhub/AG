@@ -38,7 +38,8 @@ class MockLLMProvider(LLMProvider):
     ) -> str:
         del temperature, response_format
         if self.budget:
-            self.budget.record_call(prompt_tokens=10, completion_tokens=5)
+            self.budget.check()
+            self.budget.record_call(prompt_tokens=10, completion_tokens=5, inflight=True)
         self.calls.append(messages)
         blob = " ".join(m.content for m in messages)
         for key, value in self.responses.items():

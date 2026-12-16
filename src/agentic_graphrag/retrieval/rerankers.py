@@ -9,6 +9,7 @@ from agentic_graphrag.config_rerank import RerankConfig
 from agentic_graphrag.core.constants import SCORE_PRECISION
 from agentic_graphrag.core.enums import RerankKind
 from agentic_graphrag.core.evidence import Candidate
+from agentic_graphrag.governance.budget import BudgetTracker
 from agentic_graphrag.llm.circuit import CircuitBreaker
 from agentic_graphrag.observability.degradation import ChannelHealth
 from agentic_graphrag.retrieval.fusion import Reranker
@@ -54,7 +55,9 @@ def _shared_circuit(identity: str, threshold: int, cooldown: float) -> CircuitBr
     return CircuitBreaker(failure_threshold=threshold, cooldown_seconds=cooldown)
 
 
-def build_reranker(cfg: RerankConfig, *, health: ChannelHealth | None = None) -> Reranker | None:
+def build_reranker(
+    cfg: RerankConfig, *, health: ChannelHealth | None = None, budget: BudgetTracker | None = None
+) -> Reranker | None:
     """Cross-encoder fallbacks are marked on the run's ``health`` (O-9)."""
     kind = RerankKind(cfg.kind)
     if kind is RerankKind.NONE:
@@ -65,7 +68,9 @@ def build_reranker(cfg: RerankConfig, *, health: ChannelHealth | None = None) ->
         f"{kind}:{cfg.endpoint}:{cfg.model}", cfg.failure_threshold, cfg.cooldown_seconds
     )
     if kind is RerankKind.HTTP:
-        return HttpCrossEncoderReranker(cfg.endpoint, cfg=cfg, circuit=circuit, health=health)
+        return HttpCrossEncoderReranker(
+            cfg.endpoint, cfg=cfg, circuit=circuit, health=health, budget=budget
+        )
     from agentic_graphrag.retrieval.rerank_local import LocalCrossEncoderReranker
 
-    return LocalCrossEncoderReranker(cfg, circuit=circuit, health=health)
+    return LocalCrossEncoderReranker(cfg, circuit=circuit, health=health, budget=budget)

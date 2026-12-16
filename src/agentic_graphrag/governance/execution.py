@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
+from agentic_graphrag.core.deadline import phase_remaining
+
 if TYPE_CHECKING:
     from agentic_graphrag.core.ports.llm import LLMClient
     from agentic_graphrag.governance.budget import BudgetTracker
@@ -56,13 +58,17 @@ def check_execution() -> None:
 
 def execution_timeout(seconds: float) -> float:
     """Limit an I/O phase to the query's remaining time, including queued time."""
+    limit = float(seconds)
+    phase = phase_remaining()
+    if phase is not None:
+        limit = min(limit, phase)
     control = current_execution.get()
     if control is None:
-        return seconds
+        return limit
     control.check()
     if control.deadline is None:
-        return seconds
-    return min(seconds, max(0.0, control.deadline - time.monotonic()))
+        return limit
+    return min(limit, max(0.0, control.deadline - time.monotonic()))
 
 
 @contextmanager

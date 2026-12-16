@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass, field
 
+from agentic_graphrag.core.deadline import QueryDeadline, phase_remaining
 from agentic_graphrag.core.enums import LLMRole
 from agentic_graphrag.core.reasoning import ReasoningChain
 from agentic_graphrag.governance.execution import check_execution
@@ -38,6 +39,19 @@ class BudgetExceeded(Exception):
         self.tracker = tracker
 
 
+class DeadlineExceeded(BudgetExceeded):
+    """The query deadline passed or the query was cancelled (plan L-06).
+
+    Subclasses :class:`BudgetExceeded` so guardrail handlers that already stop
+    the loop on budget trips also stop on the deadline; API drivers map it to a
+    timeout instead of a 429.
+    """
+
+
+class PhaseDeadlineExceeded(BudgetExceeded):
+    """Only the current phase expired; the original query can still escalate."""
+
+
 @dataclass
 class RoleUsage:
     """What one LLM role spent in this query. ``llm_ms`` is remote time only."""
@@ -63,9 +77,13 @@ class BudgetTracker:
     # Embedding / rerank calls: metered (cost, observability) but not counted
     # against the chat-call cap that bounds reasoning hops (refactor §5.3).
     embed_calls: int = 0
+    embed_tokens: int = 0
     tier_fallbacks: int = 0
     events: list[str] = field(default_factory=list)
     by_role: dict[LLMRole, RoleUsage] = field(default_factory=dict)
+    # Shared query deadline: once it passes or the query is cancelled, no new
+    # LLM call may start. Recording usage of calls already in flight still works.
+    deadline: QueryDeadline | None = None
     parent: BudgetTracker | None = field(default=None, repr=False, compare=False, kw_only=True)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
@@ -79,8 +97,31 @@ class BudgetTracker:
             if self.parent is not None:
                 self.parent.check()
 
-    def _check_limits(self) -> None:
+    def check_deadline(self) -> None:
+        """Stop new work once the shared query or scoped phase deadline passes."""
         check_execution()
+        reason = self.deadline.stop_reason() if self.deadline is not None else ""
+        if reason:
+            raise DeadlineExceeded(reason, self)
+        remaining = phase_remaining()
+        if remaining is not None and remaining <= 0:
+            raise PhaseDeadlineExceeded("phase work budget exhausted", self)
+        if self.parent is not None:
+            self.parent.check_deadline()
+
+    def request_timeout(self, seconds: float) -> float:
+        """Clamp a provider call to its execution, query and scoped phase deadlines."""
+        self.check_deadline()
+        limits = [seconds]
+        for limit in (phase_remaining(), self.deadline.remaining() if self.deadline else None):
+            if limit is not None:
+                limits.append(limit)
+        if self.parent is not None:
+            limits.append(self.parent.request_timeout(seconds))
+        return min(limits)
+
+    def _check_limits(self) -> None:
+        self.check_deadline()
         if self.llm_calls >= self.max_llm_calls:
             raise BudgetExceeded(
                 f"max_llm_calls reached ({self.llm_calls}/{self.max_llm_calls})",
@@ -91,6 +132,7 @@ class BudgetTracker:
     def check_tokens(self) -> None:
         """Check an embedding's token budget without requiring a chat-call slot."""
         with self._lock:
+            self.check_deadline()
             self._check_tokens()
             if self.parent is not None:
                 self.parent.check_tokens()
@@ -130,12 +172,15 @@ class BudgetTracker:
             self._book_tokens(prompt_tokens, completion_tokens)
             self._usage().unknown_usage_calls += int(not usage_known)
 
-    def record_call(self, prompt_tokens: int = 0, completion_tokens: int = 0) -> None:
+    def record_call(
+        self, prompt_tokens: int = 0, completion_tokens: int = 0, *, inflight: bool = False
+    ) -> None:
         """Reserve and settle one call that has no remote step (replay, stub)."""
         with self._lock:
-            self._check_limits()
+            if not inflight:
+                self._check_limits()
             if self.parent is not None:
-                self.parent.record_call(prompt_tokens, completion_tokens)
+                self.parent.record_call(prompt_tokens, completion_tokens, inflight=inflight)
             self.llm_calls += 1
             self._book_tokens(prompt_tokens, completion_tokens)
 
@@ -156,6 +201,7 @@ class BudgetTracker:
             if self.parent is not None:
                 self.parent.record_embedding(tokens, usage_known=usage_known)
             self.embed_calls += 1
+            self.embed_tokens += max(0, tokens)
             self.prompt_tokens += max(0, tokens)
             usage = self._usage(LLMRole.EMBEDDING)
             usage.calls += 1
@@ -199,6 +245,7 @@ class BudgetTracker:
         with self._lock:
             return {
                 "embed_calls": self.embed_calls,
+                "embed_tokens": self.embed_tokens,
                 "llm_calls": self.llm_calls,
                 "prompt_tokens": self.prompt_tokens,
                 "completion_tokens": self.completion_tokens,

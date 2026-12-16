@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from agentic_graphrag.core.ports.llm import Message, Tier
 from agentic_graphrag.governance.execution import check_execution
+from agentic_graphrag.governance.provider_usage import with_provider_seed
 from agentic_graphrag.llm import response_cache
 from agentic_graphrag.llm.accounting import settle_embedding
 from agentic_graphrag.llm.responses import CompletionUsage
@@ -86,7 +87,7 @@ def _payload(
     )
     if not provider.options.send_temperature:
         payload.pop("temperature", None)
-    return payload
+    return with_provider_seed(payload)
 
 
 def record_chat_usage(provider: LLMProvider, data: dict[str, Any]) -> None:
