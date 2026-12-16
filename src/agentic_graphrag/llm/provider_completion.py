@@ -43,10 +43,9 @@ def complete(
     )
     cached = response_cache.read_cache(provider.cache_dir, key)
     if cached is not None:
-        usage = CompletionUsage.model_validate(cached.get("usage") or {})
         provider.usage["cache_hits"] += 1
         if provider.budget:
-            provider.budget.record_call(usage.prompt_tokens, usage.completion_tokens)
+            provider.budget.events.append("chat_cache_hit")
         check_execution()
         return str(cached["content"])
     content, raw_usage = provider._metered_chat(payload, tier)

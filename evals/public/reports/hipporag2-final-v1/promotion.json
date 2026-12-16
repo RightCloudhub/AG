@@ -1,0 +1,21 @@
+{
+  "bounds": {
+    "min_accuracy_gain_pp": null,
+    "max_coverage_drop_pp": null,
+    "max_selective_risk_increase_pp": null,
+    "max_token_ratio": null,
+    "max_deep_p95_ms": null,
+    "max_money_ratio": null,
+    "min_context_recall_gain_pp": null,
+    "max_first_progress_ms": null,
+    "max_false_resolution_rate": null,
+    "alpha": 0.05,
+    "declared_on": null,
+    "declared_from": null
+  },
+  "datasets": [],
+  "decision": "Not Executed",
+  "reason": "promotion bounds not predeclared",
+  "status": "Not Executed",
+  "register_default": "opt-in"
+}

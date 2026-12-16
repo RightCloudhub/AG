@@ -1,0 +1,60 @@
+{
+  "manifest": {
+    "run_id": "b00-spike-v1",
+    "run_kind": "spike",
+    "manifest_sha256": "739ed623752fd3ce880f3f7591406d8a22dd9c13580cbdd7da5b6cec8a179d5e",
+    "protocol_revision": "d5c8329422e0a0b834a15874545cb6a74b4f9b26",
+    "step_down_level": 0,
+    "arms": [
+      "pure_vector",
+      "ag_single_tier"
+    ],
+    "datasets": [
+      "hotpotqa",
+      "musique"
+    ],
+    "run_seeds": [
+      101
+    ]
+  },
+  "status": "Not Executed",
+  "rules": {
+    "max_schema_rejection_rate": 0.3,
+    "min_graph_coverage": 0.6,
+    "min_f1_delta_vs_vector": -0.05
+  },
+  "datasets": [
+    {
+      "dataset": "hotpotqa",
+      "arms": {
+        "ag_single_tier": {
+          "status": "Not Executed"
+        },
+        "pure_vector": {
+          "status": "Not Executed"
+        }
+      },
+      "indexing": {
+        "status": "Not Executed"
+      },
+      "suggested": "Not Executed"
+    },
+    {
+      "dataset": "musique",
+      "arms": {
+        "ag_single_tier": {
+          "status": "Not Executed"
+        },
+        "pure_vector": {
+          "status": "Not Executed"
+        }
+      },
+      "indexing": {
+        "status": "Not Executed"
+      },
+      "suggested": "Not Executed"
+    }
+  ],
+  "suggested_decision": "Not Executed",
+  "decision": "Not Executed"
+}

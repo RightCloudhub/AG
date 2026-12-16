@@ -1,0 +1,115 @@
+{
+  "upstream_revision": "d5c8329422e0a0b834a15874545cb6a74b4f9b26",
+  "source_sha256": {
+    "src/hipporag/evaluation/qa_eval.py": "b2a56adfa35294ecbc5c2eb2a4ffff0259f0d3020a6d6b47af31d00373868500",
+    "src/hipporag/utils/eval_utils.py": "104e15af8515b6432594e7e876d57a6a5c11ed0f02a4e5a74f0e8e8d1b64a90f",
+    "src/hipporag/HippoRAG.py": "3935854368bb11e960323c31fb3cc67bee9e393079ce522711586d5e643bdb46"
+  },
+  "cases": [
+    {
+      "prediction": "Answer: Lisbon",
+      "gold": [
+        "Lisbon"
+      ],
+      "em": 1.0,
+      "f1": 1.0
+    },
+    {
+      "prediction": "Answer: red\nriver",
+      "gold": [
+        "red river"
+      ],
+      "em": 1.0,
+      "f1": 1.0
+    },
+    {
+      "prediction": "Answer: first\nAnswer: second",
+      "gold": [
+        "second"
+      ],
+      "em": 0.0,
+      "f1": 0.0
+    },
+    {
+      "prediction": "answer: paris",
+      "gold": [
+        "Paris"
+      ],
+      "em": 0.0,
+      "f1": 0.6666666666666666
+    },
+    {
+      "prediction": "the Amber-River!",
+      "gold": [
+        "AmberRiver"
+      ],
+      "em": 1.0,
+      "f1": 1.0
+    },
+    {
+      "prediction": "red red river",
+      "gold": [
+        "red river"
+      ],
+      "em": 0.0,
+      "f1": 0.8
+    },
+    {
+      "prediction": "",
+      "gold": [
+        ""
+      ],
+      "em": 1.0,
+      "f1": 0.0
+    },
+    {
+      "prediction": "The",
+      "gold": [
+        "a"
+      ],
+      "em": 1.0,
+      "f1": 0.0
+    },
+    {
+      "prediction": "Czechia",
+      "gold": [
+        "Czech Republic",
+        "Czechia"
+      ],
+      "em": 1.0,
+      "f1": 1.0
+    },
+    {
+      "prediction": "red blue",
+      "gold": [
+        "red"
+      ],
+      "em": 0.0,
+      "f1": 0.6666666666666666
+    },
+    {
+      "prediction": "Answer: Tomas Berg\nextra",
+      "gold": [
+        "Tomas Berg"
+      ],
+      "em": 0.0,
+      "f1": 0.8
+    },
+    {
+      "prediction": "Paris",
+      "gold": [
+        "Lyon"
+      ],
+      "em": 0.0,
+      "f1": 0.0
+    },
+    {
+      "prediction": "punctuation?!",
+      "gold": [
+        "punctuation"
+      ],
+      "em": 1.0,
+      "f1": 1.0
+    }
+  ]
+}

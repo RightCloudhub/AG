@@ -1,0 +1,259 @@
+# Public/live comparison: Not Executed. Upstream source and environment locks verified.
+# Independent dev data, model revisions, dated prices, ceilings and acceptance bounds are Pending.
+# See evals/public/README.md. Any change creates a new manifest identity.
+manifest_version: 1
+run_id: hipporag2-final-v1
+run_kind: final
+split: final
+created: 2026-11-04
+protocol:
+  name: hipporag2
+  upstream_repo: https://github.com/OSU-NLP-Group/HippoRAG
+  upstream_revision: d5c8329422e0a0b834a15874545cb6a74b4f9b26
+  scorer: hipporag2_qa_em_f1
+  verified: true
+  notes: Source, scorer parity and published final IDs verified at this revision; see evals/public/protocol/upstream.json.
+    Public QA, independent development data and dataset-license review remain Pending.
+datasets:
+- name: hotpotqa
+  raw_format: hipporag
+  final_questions_path: evals/public/data/hotpotqa/hotpotqa.json
+  corpus_path: evals/public/data/hotpotqa/hotpotqa_corpus.json
+  dev_questions_path: evals/public/data/hotpotqa/hotpot_dev_distractor_v1.json
+  dev_raw_format: hotpotqa
+  upstream_final_ids_path: evals/public/protocol/final_ids/hotpotqa.json
+  source_allowlist:
+    evals/public/data/hotpotqa/hotpotqa.json: 3ad9c0bcbf93f41d7004ca6007049c904d2605046b314a2f7ecfb379c64cba6d
+    evals/public/data/hotpotqa/hotpotqa_corpus.json: 9333647b922382776cd2cb02893b390d77984df85a91bfa8be411284978aca7d
+    evals/public/protocol/final_ids/hotpotqa.json: 4254e09a7a9e55d4f273dc431a27a2c98583189597bca8ba8ec896f649044b41
+    evals/public/data/hotpotqa/hotpot_dev_distractor_v1.json: null
+    evals/public/data/hotpotqa/independent_dev_corpus.json: null
+  license: Pending dataset-specific source-license review; repository code is MIT
+  final_size: 1000
+  split_sizes:
+    spike: 50
+    smoke: 3
+    pilot: 50
+  sampling_seed: 20261104
+  expected_passages: 9811
+  corpus_sha256: f8c3df06d7eec804a956600213a02a775ba6c83179a5b2c6c4a73be3105e42cc
+  dev_corpus_path: evals/public/data/hotpotqa/independent_dev_corpus.json
+  dev_expected_passages: null
+  dev_corpus_sha256: null
+- name: 2wikimultihopqa
+  raw_format: hipporag
+  final_questions_path: evals/public/data/2wikimultihopqa/2wikimultihopqa.json
+  corpus_path: evals/public/data/2wikimultihopqa/2wikimultihopqa_corpus.json
+  dev_questions_path: evals/public/data/2wikimultihopqa/dev.json
+  dev_raw_format: 2wikimultihopqa
+  upstream_final_ids_path: evals/public/protocol/final_ids/2wikimultihopqa.json
+  source_allowlist:
+    evals/public/data/2wikimultihopqa/2wikimultihopqa.json: 895cba294064df0c3302c76847b1fc08d99b5619f7663dfaa3b65cd780f1cac4
+    evals/public/data/2wikimultihopqa/2wikimultihopqa_corpus.json: 9d6e352952aafb18dab22bf8195039461321a44a949df902ae83bce134ad238a
+    evals/public/protocol/final_ids/2wikimultihopqa.json: 515e2bfe291e3eacab64921c703fc95ded43cb7b783b082f2546e06c9bf6b857
+    evals/public/data/2wikimultihopqa/dev.json: null
+    evals/public/data/2wikimultihopqa/independent_dev_corpus.json: null
+  license: Pending dataset-specific source-license review; repository code is MIT
+  final_size: 1000
+  split_sizes:
+    spike: 50
+    smoke: 3
+    pilot: 50
+  sampling_seed: 20261105
+  expected_passages: 6119
+  corpus_sha256: 3d17d0237a82fd0f22c873e49033d83d2fb989166afd9085e1f85c57eb195f59
+  dev_corpus_path: evals/public/data/2wikimultihopqa/independent_dev_corpus.json
+  dev_expected_passages: null
+  dev_corpus_sha256: null
+- name: musique
+  raw_format: hipporag
+  final_questions_path: evals/public/data/musique/musique.json
+  corpus_path: evals/public/data/musique/musique_corpus.json
+  dev_questions_path: evals/public/data/musique/musique_ans_v1.0_dev.jsonl
+  dev_raw_format: musique
+  upstream_final_ids_path: evals/public/protocol/final_ids/musique.json
+  source_allowlist:
+    evals/public/data/musique/musique.json: 98ed4e21d3076532f6388d42320fb809599c63a0d8dffca8ece5e41922be6b46
+    evals/public/data/musique/musique_corpus.json: 73157a03ce3f0b1a5673dd5dc12bb970c24976dbffc688af9eecdd758c97ffcb
+    evals/public/protocol/final_ids/musique.json: 9f1fc76510318d84901abe744808a2aeee398a20f930ec1ec89163d778df51e4
+    evals/public/data/musique/musique_ans_v1.0_dev.jsonl: null
+    evals/public/data/musique/independent_dev_corpus.json: null
+  license: Pending dataset-specific source-license review; repository code is MIT
+  final_size: 1000
+  split_sizes:
+    spike: 50
+    smoke: 3
+    pilot: 50
+  sampling_seed: 20261106
+  expected_passages: 11656
+  corpus_sha256: 253819ffd016e70582a5210d8b1bea2374ed2b73c03cd3d2f0b738ee7e951bdc
+  dev_corpus_path: evals/public/data/musique/independent_dev_corpus.json
+  dev_expected_passages: null
+  dev_corpus_sha256: null
+arms:
+- name: pure_vector
+  kind: internal_vector
+  stochastic: true
+- name: vector_rerank
+  kind: internal_vector
+  stochastic: true
+  rerank: true
+- name: lightrag
+  kind: external
+  stochastic: true
+  external:
+    env_dir: evals/public/envs/lightrag
+    python: evals/public/envs/lightrag/.venv/bin/python
+    backend: lightrag
+    lock_file: evals/public/envs/lightrag/uv.lock
+    package: lightrag-hku
+    package_revision: aaebfe1bb8d55deb6a4304d357a3bf4c92fcd40a
+    native_mode: hybrid
+    native_config: {}
+    lock_sha256: a6f6fce2fc171796cab4dabede3e995ccc53790b09bd36d5ce5868adabe70f87
+- name: hipporag2
+  kind: external
+  stochastic: true
+  external:
+    env_dir: evals/public/envs/hipporag2
+    python: evals/public/envs/hipporag2/.venv/bin/python
+    backend: hipporag2
+    lock_file: evals/public/envs/hipporag2/uv.lock
+    package: hipporag
+    package_revision: d5c8329422e0a0b834a15874545cb6a74b4f9b26
+    native_mode: rag_qa
+    native_config: {}
+    lock_sha256: d14bf12545559b2f2e3185a5d11df16406a7b56bf9c82cf370a6b07c03772589
+- name: ag_single_tier
+  kind: internal_ag
+  stochastic: true
+  register_enabled: false
+- name: ag_registry
+  kind: internal_ag
+  stochastic: true
+  register_enabled: true
+run_seeds:
+- 101
+- 202
+- 303
+questions_per_dataset: 1000
+models:
+  generator:
+    id: gpt-4.1
+    revision: null
+    provider: openai-compatible
+    supports_seed: false
+  embedding:
+    id: text-embedding-3-small
+    revision: null
+    provider: openai-compatible
+  reranker:
+    id: BAAI/bge-reranker-v2-m3
+    revision: null
+    provider: http
+  extraction:
+    id: gpt-4.1
+    revision: null
+    provider: openai-compatible
+  verifier:
+    id: gpt-4.1-mini
+    revision: null
+    provider: openai-compatible
+context:
+  top_k: 5
+  recall_cutoffs:
+  - 2
+  - 5
+  max_context_tokens: 8000
+  max_hops: 4
+  max_llm_calls_per_query: 20
+  max_tokens_per_query: 50000
+  query_timeout_seconds: 120
+retry:
+  max_attempts: 3
+  backoff_initial_seconds: 2.0
+  backoff_multiplier: 2.0
+  backoff_max_seconds: 60.0
+  retry_on:
+  - rate_limit
+  - transport
+  terminal_selection: last_attempt
+cache:
+  answer_cache: false
+  retrieval_cache: false
+  completion_replay_cache: false
+  external_native_query_cache: false
+  within_query_dedup: true
+  warm_prepared_index: true
+  warmup_queries: 0
+execution:
+  workers: 1
+  block_size: 25
+  order: randomized_blocks
+  order_seed: 7
+  hardware: UNVERIFIED
+prices: []
+ceiling:
+  money: null
+  currency: USD
+  provider_tokens: null
+  abort:
+    window: 50
+    max_error_rate: 0.2
+    error_kinds:
+    - rate_limit
+    - forbidden
+  step_down_level: 0
+  deterministic_repeat_questions: 100
+  reduced_questions: 500
+promotion:
+  min_accuracy_gain_pp: null
+  max_coverage_drop_pp: null
+  max_selective_risk_increase_pp: null
+  max_token_ratio: null
+  max_deep_p95_ms: null
+  alpha: 0.05
+  declared_on: null
+  declared_from: null
+  max_money_ratio: null
+  min_context_recall_gain_pp: null
+  max_first_progress_ms: null
+  max_false_resolution_rate: null
+workspace_dir: evals/public/work/workspace/hipporag2-final-v1
+results_dir: evals/public/work/results/hipporag2-final-v1
+store_namespace: bench_hipporag2_final_v1
+extraction_schema_path: configs/schema/open_domain_bench_v0.yaml
+reader_prompt_path: configs/benchmarks/prompts/reader.md
+abstention_detector: abstain-v1
+bootstrap_resamples: 2000
+bootstrap_seed: 11
+base_config_path: configs/default.yaml
+implementation_sha256: 29a2e5bba38ed3f1c7f0b05df84f1b6472707dc6ea4b04b40a9dd51d16158541
+artifact_hashes:
+  configs/benchmarks/prompts/reader.md: 73d025cce95a972ebd107c7d70a5d94ca0caae272ccc32067378c99f80b2f33f
+  configs/default.yaml: 74622952df22979dd4e9562218fa0456146081761b126563b88d5af60b102c27
+  configs/prompts/answer.md: 43bdbb0ebcecc2a5df03a8524c1f342ee41c84170243e2a51eb8348012e097b9
+  configs/prompts/critic.md: 7c3c9d18aa0a355d298fc4b458aea29b1a822933434571ce11c4642a1482685f
+  configs/prompts/entailment.md: 4081ad05b0b3d56349627ffb677b6cbedd8bbda637474844c550657387540f3d
+  configs/prompts/executor.md: adc21ae18b464c7bff402bef4b1a58208ed56c57007fb4481808f570981596d9
+  configs/prompts/extract.md: fee94ab62e3c2cccb5b71f69dfa5fda23e57db1a9aaba7ca14c0d947742f8744
+  configs/prompts/online_llm_test.md: 6c744d616e5aaccd9e883d3b028fc18868c75de2b4a719ae159cf6d83a194bf8
+  configs/prompts/planner.md: 0584e0faed3b04c77644d23d24a95d34f28f46f20703d50a91dc028877b4d56e
+  configs/prompts/register_budget.md: a637aba74d8bafe145ecf19da9da473ac8764763a5b13c2eb094bd755aadc8ac
+  configs/prompts/register_force_answer.md: 90785df2fc0908a855ae75cd276b908e33c896f47257698eb3642825285f3d69
+  configs/prompts/register_init.md: 4aec8879f1d3dd289eddda8e9d9b94f11d76ca249e929b413a70b87ad27db943
+  configs/prompts/register_state.md: 5635368e0e872ce067200c59c6894bdb0930dbfd98f3fce35df1b536875ef04c
+  configs/prompts/register_system.md: e9fddde233edffdc0493d46d369fd21d5782e1561c35e56bc9905bd291ca8362
+  configs/prompts/register_update.md: 1afef7520abe4d32554393471ccee8b178e7cb2eca1845fc0cad953fd973d4a3
+  configs/prompts/register_verify.md: 323c29d2562f77e50fa8a5b144d316ecb758d41d679aa467e5b1a30151f9c3e6
+  configs/schema/open_domain_bench_v0.yaml: 874668ec6438f6a50974e0ab3427a1aba3f52476873bf9915b5a951d007e220b
+  evals/public/envs/hipporag2/pyproject.toml: 06a6519aaaf4c2deede0ebef6ae5c08a7dc7327186a04a9273f98bee456c78f3
+  evals/public/envs/hipporag2/uv.lock: d14bf12545559b2f2e3185a5d11df16406a7b56bf9c82cf370a6b07c03772589
+  evals/public/envs/lightrag/pyproject.toml: 93652ed7fdb8daac2581c93856dd5889e964d9cfe68795bca9e3ecda86409835
+  evals/public/envs/lightrag/uv.lock: a6f6fce2fc171796cab4dabede3e995ccc53790b09bd36d5ce5868adabe70f87
+  evals/public/protocol/final_ids/2wikimultihopqa.json: 515e2bfe291e3eacab64921c703fc95ded43cb7b783b082f2546e06c9bf6b857
+  evals/public/protocol/final_ids/hotpotqa.json: 4254e09a7a9e55d4f273dc431a27a2c98583189597bca8ba8ec896f649044b41
+  evals/public/protocol/final_ids/musique.json: 9f1fc76510318d84901abe744808a2aeee398a20f930ec1ec89163d778df51e4
+  evals/public/protocol/upstream.json: 73ed80c73b2f80b0c2f00eb8fd7a16c20b99197d2e9ea0a1cd144b7865fcb50e
+  uv.lock: c9db3e5fb9ac24eefcb530bd09a21e60d27ad158489204a7e8331465a614c5ea
+rerank_endpoint: null
