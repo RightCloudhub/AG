@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from agentic_graphrag.core.ports.llm import Message, Tier
 from agentic_graphrag.governance.execution import check_execution
-from agentic_graphrag.governance.provider_usage import with_provider_seed
+from agentic_graphrag.governance.provider_usage import active_usage_capture, with_provider_seed
 from agentic_graphrag.llm import response_cache
 from agentic_graphrag.llm.accounting import settle_embedding
 from agentic_graphrag.llm.responses import CompletionUsage
@@ -45,7 +45,11 @@ def complete(
     if cached is not None:
         provider.usage["cache_hits"] += 1
         if provider.budget:
-            provider.budget.events.append("chat_cache_hit")
+            if active_usage_capture() is not None:
+                provider.budget.events.append("chat_cache_hit")
+            else:
+                usage = CompletionUsage.model_validate(cached.get("usage") or {})
+                provider.budget.record_call(usage.prompt_tokens, usage.completion_tokens)
         check_execution()
         return str(cached["content"])
     content, raw_usage = provider._metered_chat(payload, tier)

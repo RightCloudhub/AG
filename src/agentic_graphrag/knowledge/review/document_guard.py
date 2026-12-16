@@ -32,7 +32,7 @@ def _stale_triple_source(
 def _stale_chunk(raw: dict[str, Any], doc: DocumentRecord) -> bool:
     """K-04: an edited or disabled supporting chunk invalidates the pending decision."""
     revision = raw.get("source_chunk_revision")
-    if revision is None or not raw.get("source_chunk_id"):
+    if revision is None or not raw.get("source_chunk_id") or not doc.chunks:
         return False
     chunk = next((c for c in doc.chunks if c.chunk_id == raw["source_chunk_id"]), None)
     return chunk is None or not chunk.enabled or chunk.revision != int(revision)

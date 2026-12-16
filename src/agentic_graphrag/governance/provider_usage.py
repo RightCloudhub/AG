@@ -135,6 +135,10 @@ def provider_call(
             release()
 
 
+def active_usage_capture() -> UsageCapture | None:
+    return _CAPTURE.get()
+
+
 def with_provider_seed(payload: dict[str, Any]) -> dict[str, Any]:
     capture = _CAPTURE.get()
     if capture is not None and capture.payload_policy is not None:
