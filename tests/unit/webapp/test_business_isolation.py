@@ -66,6 +66,24 @@ def test_private_operational_metrics_and_public_health(browser, business, regist
     assert "agr_queries_total 1\n" in response.text
 
 
+def test_product_identity_exposes_shared_query_and_document_capabilities(
+    browser, business, register_user, monkeypatch
+):
+    from agentic_graphrag.api.capabilities import query_capabilities
+
+    me = register_user(browser)
+    expected = query_capabilities(business, role="admin")
+    assert all(expected.values())
+    assert {key: me["capabilities"][key] for key in expected} == expected
+    current = browser.get("/v1/me").json()["data"]
+    assert {key: current["capabilities"][key] for key in expected} == expected
+    monkeypatch.setenv("AGR_API_KEYS", f"{me['tenant_id']}:reader-service:reader")
+    reader = browser.get("/v1/me", headers={"X-API-Key": "reader-service"}).json()["data"]
+    assert reader["capabilities"]["query_modes"]
+    assert not reader["capabilities"]["documents"]
+    assert not reader["capabilities"]["retrieval_test"]
+
+
 def test_legacy_task_audit_feedback_and_graph_visibility(
     browser, business, register_user, csrf_headers
 ):

@@ -36,6 +36,25 @@ class ScopedTaskStore(IngestTaskStore):
         ]
         return self._public(self.store.create(owner, rows, task_id=task_id))
 
+    def ensure(
+        self, tenant_id: str, docs: builtins.list[dict[str, str]], *, task_id: str
+    ) -> IngestTask:
+        owner = self._tenant(tenant_id)
+        rows = [
+            {**row, "kb_id": self.binding.scope.kb_id, "generation": self.binding.generation}
+            for row in docs
+        ]
+        return self._public(self.store.ensure(owner, rows, task_id=task_id))
+
+    def update_docs(self, task_id: str, docs: builtins.list[dict[str, str]]) -> None:
+        if self.get(task_id) is None:
+            raise KeyError(task_id)
+        rows = [
+            {**row, "kb_id": self.binding.scope.kb_id, "generation": self.binding.generation}
+            for row in docs
+        ]
+        self.store.update_docs(task_id, rows)
+
     def get(self, task_id: str, *, tenant_id: str | None = None) -> IngestTask | None:
         task = self.store.get(task_id, tenant_id=self._tenant(tenant_id))
         return self._public(task) if task else None

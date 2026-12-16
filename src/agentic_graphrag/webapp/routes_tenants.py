@@ -46,7 +46,9 @@ def rename(request: Request, tenant_id: str, body: TenantInput) -> dict[str, Any
 def switch(request: Request, response: Response, tenant_id: str) -> dict[str, Any]:
     ctx = runtime(request)
     grant = tenants.switch_tenant(ctx.database, user_principal(request), tenant_id)
-    return grant_response(ctx, response, grant)
+    return grant_response(
+        ctx, response, grant, query_service=getattr(request.app.state, "query_service", None)
+    )
 
 
 @router.get("/{tenant_id}/members")

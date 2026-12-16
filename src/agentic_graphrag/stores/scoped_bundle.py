@@ -4,6 +4,7 @@ from collections.abc import Sequence
 
 from agentic_graphrag.core.knowledge import KnowledgeScope
 from agentic_graphrag.core.ports.capabilities import ModelVectorSearch, VectorModelRebuild
+from agentic_graphrag.core.ports.document_ops_store import DocumentOpsStore
 from agentic_graphrag.core.ports.visibility import (
     ChunkRef,
     ChunkVisibility,
@@ -12,6 +13,7 @@ from agentic_graphrag.core.ports.visibility import (
 )
 from agentic_graphrag.stores.factory import StoreBundle
 from agentic_graphrag.stores.scope_codec import ScopeBinding
+from agentic_graphrag.stores.scoped_doc_ops import ScopedDocOpsStore
 from agentic_graphrag.stores.scoped_documents import ScopedDocStore
 from agentic_graphrag.stores.scoped_graph import ScopedGraphStore
 from agentic_graphrag.stores.scoped_indexes import (
@@ -58,11 +60,16 @@ def scope_bundle(
         if isinstance(bundle.vector, (VectorModelRebuild, ModelVectorSearch))
         else ScopedVectorStore
     )
+    docs = (
+        ScopedDocOpsStore(bundle.docs, binding)
+        if isinstance(bundle.docs, DocumentOpsStore)
+        else ScopedDocStore(bundle.docs, binding)
+    )
     return StoreBundle(
         graph=ScopedGraphStore(bundle.graph, binding),
         vector=vector_type(bundle.vector, binding),
         fulltext=ScopedFulltextStore(bundle.fulltext, binding),
-        docs=ScopedDocStore(bundle.docs, binding),
+        docs=docs,
         graph_backend=bundle.graph_backend,
         vector_backend=bundle.vector_backend,
         visibility=ScopedChunkVisibility(bundle.visibility, binding),
