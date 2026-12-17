@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -13,6 +14,8 @@ from agentic_graphrag.core.evidence import Candidate
 if TYPE_CHECKING:
     from agentic_graphrag.agent.executor import Executor
     from agentic_graphrag.agent.guardrails import GuardrailConfig
+    from agentic_graphrag.config_query import QueryTierConfig
+    from agentic_graphrag.core.deadline import QueryDeadline
     from agentic_graphrag.core.ports.llm import LLMClient
     from agentic_graphrag.governance.budget import BudgetTracker
 
@@ -50,6 +53,15 @@ class QueryOptions(AgentRunOptions):
     enable_triage: bool = True
     known_entities: list[str] | None = None
     query_id: str | None = None
+    # Tier policy (plan C-01/C-02). ``fast_preference`` = explicit Fast Answer.
+    fast_preference: bool = False
+    requested_mode: str = ""
+    tiers: QueryTierConfig | None = None
+    deadline: QueryDeadline | None = None
+    # Drops evidence whose chunk is disabled/obsolete (plan C-04); None = all visible.
+    visibility: Callable[[list[Candidate]], list[Candidate]] | None = None
+    # Convert-to-Deep: still-visible evidence carried from the fast source query.
+    seed_evidence: list[Candidate] | None = None
 
 
 @dataclass

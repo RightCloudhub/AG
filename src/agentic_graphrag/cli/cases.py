@@ -79,12 +79,8 @@ def _write_accuracy(report_path: Path, report_dir: Path, args: argparse.Namespac
 
     acc_path = report_dir / "poc_accuracy.json"
     acc = write_accuracy_summary(report_path, acc_path, known_entities=_known_entities(args))
-    extra = {report_dir / f"{report_path.stem}_accuracy.json"}
-    if args.out and Path(args.out).name != acc_path.name:
-        extra.add(Path(args.out))
-    for path in extra:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(acc_path.read_text(encoding="utf-8"), encoding="utf-8")
+    run_accuracy = report_dir / f"{report_path.stem}_accuracy.json"
+    run_accuracy.write_text(acc_path.read_text(encoding="utf-8"), encoding="utf-8")
     print(f"Accuracy: {acc.correct}/{acc.total} = {acc.accuracy * 100:.1f}% → {acc_path}")
 
 
@@ -122,6 +118,12 @@ def _parse_run_cases(argv: list[str] | None) -> argparse.Namespace:
         help="Force agentic path even when triage is enabled.",
     )
     parser.add_argument(
+        "--mode",
+        choices=["auto", "fast", "deep"],
+        default=None,
+        help="Tier preference, same table as the API (omitted keeps configured triage).",
+    )
+    parser.add_argument(
         "--direct",
         action="store_true",
         help="Legacy: call the agent loop directly instead of the production QueryApp path.",
@@ -153,7 +155,9 @@ def _run_cases_via_app(args: argparse.Namespace, cases_path: Path, report_dir: P
     report_path = report_dir / f"{args.run_name}.jsonl"
     with report_path.open("w", encoding="utf-8") as out:
         for case in cases:
-            row = run_case_row_via_app(case, app=app, force_agentic=args.force_agentic)
+            row = run_case_row_via_app(
+                case, app=app, force_agentic=args.force_agentic, mode=args.mode
+            )
             out.write(json.dumps(row, ensure_ascii=False) + "\n")
             print(
                 f"[{case.get('id')}] {row.get('status') or 'error'} "

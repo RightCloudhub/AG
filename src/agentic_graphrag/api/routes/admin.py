@@ -23,6 +23,7 @@ from agentic_graphrag.app.errors import INVALID_INPUT, ApiError
 from agentic_graphrag.core.json_types import JsonObject
 from agentic_graphrag.core.tenancy import tenant_matches
 from agentic_graphrag.llm.circuit import CircuitState, shared_breaker_states
+from agentic_graphrag.observability.tier_metrics import Histogram, Labels, TierCounters
 
 router = APIRouter(prefix="/v1", tags=["admin"])
 
@@ -153,7 +154,9 @@ def prometheus_metrics_text(*, tenant_id: str | None = None) -> str:
     for name, help_text, key, label in _LABELLED_FAMILIES:
         _labelled(lines, name, help_text, counts=s.get(key), label=label)
     _degradation_family(lines, s.get("degradations"))
-    _latency_histogram_family(lines, s.get("latency_histogram"))
+    tiers = get_metrics().tier_counters(tenant_id)
+    _latency_histogram_family(lines, s.get("latency_histogram"), tiers.latency)
+    _tier_families(lines, tiers)
     _llm_circuit_family(lines)
     _single(
         lines,
@@ -172,21 +175,67 @@ def _single(lines: list[str], name: str, help_text: str, *, kind: str, value: An
     lines.append("")
 
 
-def _latency_histogram_family(lines: list[str], rows: Mapping[str, Any] | None) -> None:
-    """``agr_query_latency_ms``: aggregatable per-route latency (AC-4 has per-route targets)."""
-    if not rows:
+def _latency_histogram_family(
+    lines: list[str],
+    rows: Mapping[str, Any] | None,
+    tier_series: Mapping[Labels, Histogram] | None = None,
+) -> None:
+    """``agr_query_latency_ms``: route- and tier-labelled latency buckets (AC-4, L-07)."""
+    if not rows and not tier_series:
         return
-    lines.append("# HELP agr_query_latency_ms Query latency in milliseconds by route")
+    lines.append("# HELP agr_query_latency_ms Query latency in milliseconds by route and tier")
     lines.append("# TYPE agr_query_latency_ms histogram")
-    for route, row in sorted(rows.items()):
+    for route, row in sorted((rows or {}).items()):
         for edge, count in row["buckets"].items():
-            labels = {"route": route, "le": edge}
-            lines.append(_prom_line("agr_query_latency_ms_bucket", count, labels))
-        labels = {"route": route, "le": "+Inf"}
-        lines.append(_prom_line("agr_query_latency_ms_bucket", row["count"], labels))
+            lbl = {"route": route, "le": edge}
+            lines.append(_prom_line("agr_query_latency_ms_bucket", count, lbl))
+        inf_lbl = {"route": route, "le": "+Inf"}
+        lines.append(_prom_line("agr_query_latency_ms_bucket", row["count"], inf_lbl))
         lines.append(_prom_line("agr_query_latency_ms_sum", row["sum_ms"], {"route": route}))
         lines.append(_prom_line("agr_query_latency_ms_count", row["count"], {"route": route}))
+    for labels, hist in sorted((tier_series or {}).items()):
+        _append_histogram_series(lines, "agr_query_latency_ms", labels=labels, hist=hist)
     lines.append("")
+
+
+def _tier_families(lines: list[str], tiers: TierCounters) -> None:
+    """Tier first-progress histogram and escalation counter (plan L-07)."""
+    _histogram_family(
+        lines,
+        "agr_first_progress_ms",
+        "Time to the first SSE progress frame",
+        series=tiers.first_progress,
+    )
+    _labelled(
+        lines,
+        "agr_tier_escalations_total",
+        "Fast attempts handed to Deep by reason",
+        counts=tiers.escalations,
+        label="reason",
+    )
+
+
+def _histogram_family(
+    lines: list[str], name: str, help_text: str, *, series: Mapping[Labels, Histogram]
+) -> None:
+    if not series:
+        return
+    lines.append(f"# HELP {name} {help_text}")
+    lines.append(f"# TYPE {name} histogram")
+    for labels, hist in sorted(series.items()):
+        _append_histogram_series(lines, name, labels=labels, hist=hist)
+    lines.append("")
+
+
+def _append_histogram_series(
+    lines: list[str], name: str, *, labels: Labels, hist: Histogram
+) -> None:
+    base = dict(labels)
+    for bound, count in zip(hist.bounds, hist.counts, strict=True):
+        lines.append(_prom_line(f"{name}_bucket", count, {**base, "le": str(bound)}))
+    lines.append(_prom_line(f"{name}_bucket", hist.total, {**base, "le": "+Inf"}))
+    lines.append(_prom_line(f"{name}_sum", hist.sum_ms, base))
+    lines.append(_prom_line(f"{name}_count", hist.total, base))
 
 
 def _llm_circuit_family(lines: list[str]) -> None:

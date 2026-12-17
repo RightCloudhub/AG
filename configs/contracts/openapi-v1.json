@@ -547,6 +547,16 @@
         "title": "EvidenceResult",
         "type": "object"
       },
+      "FastRerankMode": {
+        "description": "Fast-tier reranker: the configured one, or lexical when none is configured.",
+        "enum": [
+          "configured",
+          "lexical",
+          "none"
+        ],
+        "title": "FastRerankMode",
+        "type": "string"
+      },
       "FeedbackBody": {
         "properties": {
           "accurate": {
@@ -1137,6 +1147,16 @@
         "title": "PromotionRequest",
         "type": "object"
       },
+      "QueryMode": {
+        "description": "Tier preference (plan C-01). Omitted keeps the configured legacy behavior.",
+        "enum": [
+          "auto",
+          "fast",
+          "deep"
+        ],
+        "title": "QueryMode",
+        "type": "string"
+      },
       "QueryRequest": {
         "description": "POST /v1/query body (FR-API-01).",
         "properties": {
@@ -1186,11 +1206,34 @@
             ],
             "title": "Max Hops"
           },
+          "mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueryMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "question": {
             "maxLength": 2000,
             "minLength": 1,
             "title": "Question",
             "type": "string"
+          },
+          "source_query_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Query Id"
           },
           "strategy": {
             "default": "auto",
@@ -1435,6 +1478,81 @@
           "expected_version"
         ],
         "title": "ReparseBody",
+        "type": "object"
+      },
+      "RetrievalTestRequest": {
+        "properties": {
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Channels",
+            "type": "array"
+          },
+          "final_k": {
+            "default": 10,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Final K",
+            "type": "integer"
+          },
+          "graph_anchors": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Graph Anchors",
+            "type": "array"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          },
+          "rerank": {
+            "$ref": "#/components/schemas/FastRerankMode",
+            "default": "configured"
+          },
+          "rrf_k": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rrf K"
+          },
+          "timeout_ms": {
+            "anyOf": [
+              {
+                "maximum": 600000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timeout Ms"
+          },
+          "top_k": {
+            "default": 20,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "RetrievalTestRequest",
         "type": "object"
       },
       "RetrievalTool": {
@@ -8990,7 +9108,7 @@
     },
     "/v1/query/stream": {
       "post": {
-        "description": "SSE stream: triage → thinking → sub_question → hop_done → answer.",
+        "description": "SSE stream: thinking → triage → sub_question → hop_done → answer.",
         "operationId": "stream_query",
         "requestBody": {
           "content": {
@@ -9128,6 +9246,143 @@
         "x-terminal-events": [
           "answer",
           "error"
+        ]
+      }
+    },
+    "/v1/retrieval/test": {
+      "post": {
+        "description": "Side-by-side channel, RRF and rerank results; read-only, no generation (R-03).",
+        "operationId": "retrieval_test",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetrievalTestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonObject"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Post Retrieval Test",
+        "tags": [
+          "query"
         ]
       }
     },

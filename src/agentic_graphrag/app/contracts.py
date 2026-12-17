@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Literal
+from enum import StrEnum
+from typing import Any, Literal, Self
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -11,6 +12,15 @@ from agentic_graphrag.core.enums import CriticAction, QueryRoute, StepAction, To
 from agentic_graphrag.core.reasoning import QueryStatus
 
 _REPEATED_SENTENCE = re.compile(r"([^.!?]{3,}[.!?])(?:\s*\1)+", re.IGNORECASE)
+_QUERY_ID_MAX = 128
+
+
+class QueryMode(StrEnum):
+    """Tier preference (plan C-01). Omitted keeps the configured legacy behavior."""
+
+    AUTO = "auto"
+    FAST = "fast"
+    DEEP = "deep"
 
 
 class QueryRequest(BaseModel):
@@ -20,19 +30,24 @@ class QueryRequest(BaseModel):
     max_hops: int | None = Field(default=None, ge=1, le=20)
     timeout_ms: int | None = Field(default=None, ge=100, le=600_000)
     force_agentic: bool = False
+    mode: QueryMode | None = None
+    # Convert-to-Deep: the completed fast query this deep run continues (L-09).
+    source_query_id: str | None = Field(default=None, min_length=1, max_length=_QUERY_ID_MAX)
     kb_id: str = Field(default="default", min_length=1, max_length=128, pattern=r"^[\w.-]+$")
     doc_ids: list[str] | None = Field(default=None, max_length=10000)
     strategy: Literal["auto", "local", "global"] = "auto"
     audit_required: bool = False
 
     @model_validator(mode="after")
-    def validate_selection(self) -> QueryRequest:
+    def validate_selection(self) -> Self:
+        if self.force_agentic and self.mode in (QueryMode.AUTO, QueryMode.FAST):
+            raise ValueError("force_agentic contradicts mode; send mode=deep instead")
+        if self.source_query_id is not None and self.mode is not QueryMode.DEEP:
+            raise ValueError("source_query_id requires mode=deep")
         if self.strategy == "global" and self.force_agentic:
             raise ValueError("strategy=global conflicts with force_agentic")
         if self.doc_ids is not None:
-            if not self.doc_ids or any(not value.strip() for value in self.doc_ids):
-                raise ValueError("doc_ids must contain nonempty document IDs")
-            self.doc_ids = list(dict.fromkeys(self.doc_ids))
+            self.doc_ids = _normalize_doc_ids(self.doc_ids)
         return self
 
     @field_validator("question", mode="before")
@@ -55,6 +70,12 @@ class QueryRequest(BaseModel):
         if not q:
             raise ValueError("question must not be blank")
         return q
+
+
+def _normalize_doc_ids(doc_ids: list[str]) -> list[str]:
+    if not doc_ids or any(not value.strip() for value in doc_ids):
+        raise ValueError("doc_ids must contain nonempty document IDs")
+    return list(dict.fromkeys(doc_ids))
 
 
 class CostOut(BaseModel):

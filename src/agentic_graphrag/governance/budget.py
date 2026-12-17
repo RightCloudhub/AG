@@ -93,6 +93,7 @@ class BudgetTracker:
 
     def check(self) -> None:
         with self._lock:
+            self.check_deadline()
             self._check_limits()
             if self.parent is not None:
                 self.parent.check()
@@ -121,7 +122,6 @@ class BudgetTracker:
         return min(limits)
 
     def _check_limits(self) -> None:
-        self.check_deadline()
         if self.llm_calls >= self.max_llm_calls:
             raise BudgetExceeded(
                 f"max_llm_calls reached ({self.llm_calls}/{self.max_llm_calls})",
@@ -150,6 +150,7 @@ class BudgetTracker:
     def reserve_call(self) -> None:
         """Claim a chat-call slot before paying for it: concurrent callers cannot overshoot."""
         with self._lock:
+            self.check_deadline()
             self._check_limits()
             if self.parent is not None:
                 self.parent.reserve_call()

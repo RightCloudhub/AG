@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 from typing import Any
 from uuid import uuid4
 
-from agentic_graphrag.app.contracts import QueryRequest
+from agentic_graphrag.app.contracts import QueryMode, QueryRequest
 from agentic_graphrag.app.query_service import QueryService
 from agentic_graphrag.core.constants import MILLISECONDS_PER_SECOND
 from agentic_graphrag.core.reasoning import ReasoningChain
@@ -98,7 +98,7 @@ class AGArmAdapter:
                     self.service, cfg=trial_config(self.service.cfg, Path(cache))
                 )
                 request = QueryRequest(
-                    question=question.question, force_agentic=True, timeout_ms=self.timeout_ms
+                    question=question.question, mode=QueryMode.DEEP, timeout_ms=self.timeout_ms
                 )
                 chain = svc.run_query_chain(
                     request, tenant_id=BENCH_TENANT, user_id=f"bench:{self.arm}"

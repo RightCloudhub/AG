@@ -70,9 +70,10 @@ def dispatch(
     registry = executor.tools
     if not registry.has(tool):
         return []
-    return registry.invoke(
+    hits = registry.invoke(
         tool, executor=executor, args=args, sub_question=sub_question, tenant_id=tenant_id
     )
+    return executor.visible(hits, tenant_id)
 
 
 def run_tool_specs(
@@ -94,6 +95,7 @@ def fuse_and_cache(
     *,
     tools_key: str,
     tenant_id: str | None = None,
+    index_token: str | None = None,
 ) -> list[Candidate]:
     fused = fuse_candidates(
         *evidence,
@@ -105,8 +107,15 @@ def fuse_and_cache(
     )
     # Check after reranking, which can also degrade. Health is shared across the
     # run: never cache partial/fallback evidence as healthy for the next query.
+    fused = executor.visible(fused, tenant_id)
     if executor.cache is not None and not executor.health.is_degraded():
-        executor.cache.set_retrieval(sub_question, fused, tools_key, tenant_id=tenant_id)
+        executor.cache.set_retrieval(
+            sub_question,
+            fused,
+            tools_key,
+            tenant_id=tenant_id,
+            index_token=index_token,
+        )
     return fused
 
 

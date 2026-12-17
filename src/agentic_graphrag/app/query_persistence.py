@@ -30,7 +30,18 @@ def persist_chain(svc: QueryService, chain: ReasoningChain) -> None:
         chain.claims = []
         chain.metadata = {
             key: chain.metadata[key]
-            for key in ("tenant_id", "kb_id", "snapshot", "model_revisions", "prompt_versions")
+            for key in (
+                "execution",
+                "conversion",
+                "tenant_id",
+                "user_id",
+                "query_id",
+                "request_id",
+                "kb_id",
+                "snapshot",
+                "model_revisions",
+                "prompt_versions",
+            )
             if key in chain.metadata
         }
         chain.metadata.update(evidence=[], source_retracted=True)

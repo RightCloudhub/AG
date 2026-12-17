@@ -1,0 +1,215 @@
+{"id": "route-0056ed6a1e3a", "question": "Which company is both a competitor of Ingrid Solberg and a supplier to Sofia Alvarez?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-00636c05b708", "question": "Tell me about Anna Weber.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-0067ef8d9688", "question": "How is Amelia Brooks connected to Erik Johansson?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-0081f5cd47d8", "question": "Who owns Amber Logic?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-02ae096f40ac", "question": "Who owns Solstice Solar?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-03ed8bd57f48", "question": "What is the name of Nova Edge Labs's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-05842dd012d0", "question": "What about Marcus Chen?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-07950adb0ae0", "question": "What about Vertex Chips?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-07db5c9e0f28", "question": "Tell me about Jean Dupont.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-081705d64408", "question": "Who is the CEO of Umbra Imaging?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-08a92d2109d6", "question": "Which company is both a competitor of Lina Schneider and a supplier to Sable Insurance AI?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-097636091810", "question": "What is the parent company of Falcon Logistics?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-09af6ad3f7c2", "question": "Pieter de Vries 怎么样？", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-0a0ae1697d32", "question": "How is Lumen Networks connected to Sam Ortiz?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-0aa0aed3ab10", "question": "what can you do", "label": "chitchat", "slice": "chat", "annotation_status": "draft_auto"}
+{"id": "route-0d15a958a91c", "question": "Tell me about Robert Hale.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-0f8c5c5c93c6", "question": "What about NovaTech Industries?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-103bf88e8e4c", "question": "What about Erik Johansson?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-1090d94834c2", "question": "Northwind Analytics 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-11377aa7616c", "question": "Where is the parent company of Erik Johansson headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-114bb70ec3cc", "question": "What is the parent company of Ridge Battery?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-128f6512b9e6", "question": "Where is the parent company of Priya Nair headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-13617b631864", "question": "Who owns Kinetic Sensors?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-138291fb8dca", "question": "Who is the CEO of Cobalt Materials?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-13aadcdcf3ee", "question": "Pulse Health 怎么样？", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-151be24be942", "question": "Cascade Bio 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-16b97f5d3d66", "question": "Riverbank Credit 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-17b1878ed362", "question": "What is the name of Atlas Mobility's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-18bb7a474346", "question": "Who is the CEO of Titan Forge?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-19463961c90a", "question": "Who owns Mosaic Retail?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-19e1d34cfc8c", "question": "What is the name of Quartz Mining Soft's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-1ad70a60298c", "question": "Yellowstone Data 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-1cbbc3f72664", "question": "Who is the CEO of Riverbank Credit?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-1cdf91ae6dde", "question": "Who is the CEO of Ivory Payments?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-1d4cdf704ef6", "question": "What is the parent company of Harbor Wind?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-1ec3217426ac", "question": "Helix Compute 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-2310089bc7cc", "question": "hello", "label": "chitchat", "slice": "chat", "annotation_status": "draft_auto"}
+{"id": "route-23ae39517b70", "question": "Willow Telecom 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-245521252dd4", "question": "Harbor Wind 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-259abf65db90", "question": "Who is the CEO of Mosaic Retail?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-2751eea5bf4a", "question": "Nova Edge Labs 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-29f7e5159892", "question": "What is the parent company of Indigo Pharma IT?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-2a73b39f4216", "question": "Who owns Ridge Battery?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-2cac268b7e02", "question": "How is Ivory Payments connected to Hiro Tanaka?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-2e2d43f77174", "question": "How is Ingrid Solberg connected to Sofia Alvarez?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-2f1d762378bc", "question": "What is the parent company of Riverbank Credit?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-2fea399a9eb2", "question": "Harbor Wind 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-33d5ce5d4162", "question": "Falcon Logistics 怎么样？", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-34292c214a5a", "question": "Umbra Imaging 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-35aeee483ff2", "question": "Ironclad LegalTech 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-398f4d7ef992", "question": "How is Polaris Cloud connected to Wei Zhang?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-3b4ae1ba5432", "question": "Who is the CEO of Nova Edge Labs?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-3bc8b910dc86", "question": "What is the parent company of Pine Grove Soft?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-4010eda083f6", "question": "What about Meridian Capital?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-404ceac33874", "question": "How is Pieter de Vries connected to Umbra Imaging?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-410d425ee782", "question": "How is Violet Optics connected to Klara Bauer?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-41cfddd9782a", "question": "How is Apex Holdings connected to Mark Sullivan?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-41e360a4274e", "question": "Jade Mobility 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-426d04066a9e", "question": "Who is the CEO of the parent company of Ironclad LegalTech?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-432ea4e7d9e6", "question": "What is the parent company of Nexus Harbor?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-43cc1fce7940", "question": "Where is the parent company of Robert Hale headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-44b57825b042", "question": "What is the parent company of BrightLink Logistics?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-456bb5008640", "question": "What about Sofia Alvarez?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-46b38da6b974", "question": "who are you", "label": "chitchat", "slice": "chat", "annotation_status": "draft_auto"}
+{"id": "route-47fb8bb4290e", "question": "Tell me about Titan Forge.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-4ac8674bceec", "question": "Which company is both a competitor of Sofia Alvarez and a supplier to Polaris Cloud?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-4b94dfee5424", "question": "How is Willow Telecom connected to Sam Ortiz?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-4c269cdddcba", "question": "How is Falcon Logistics connected to Wren Audio AI?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-4c6a3766a5f2", "question": "Tell me about Sara Patel.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-4cb9ce1d941e", "question": "What is the name of BrightLink Logistics's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-4cbf094f2f28", "question": "Where is the parent company of Xenon Chemicals headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-4d67b2ff6072", "question": "Who is the CEO of Helix Compute?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-4ede7f98b52e", "question": "你能做什么", "label": "chitchat", "slice": "chat", "annotation_status": "draft_auto"}
+{"id": "route-4f740227e4fc", "question": "Who is the CEO of the parent company of Pine Grove Soft?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-51f42dc9ab40", "question": "How is Kinetic Sensors connected to Jean Dupont?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-54931d74f504", "question": "Tell me about Rachel Green.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-54dc48f4f4e0", "question": "Who owns Wren Audio AI?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-555c41ebd32e", "question": "Meridian Capital 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-57478ca91020", "question": "What is the parent company of Yarrow Materials?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-57a1207239e0", "question": "How is Erik Johansson connected to Diego Santos?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-588dd21ca6f2", "question": "Aisha Rahman 怎么样？", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-5aac8f85079c", "question": "SiliconForge 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-5b7ba98af9ec", "question": "Rachel Green 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-5d068944baee", "question": "Where is the parent company of Meridian Capital headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-5d1432588140", "question": "What is the parent company of Lattice AI?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-5d4491cc320c", "question": "Who is the CEO of the parent company of Nimbus Security?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-5e0354dd43d4", "question": "Which company is both a competitor of Priya Nair and a supplier to Tom Hughes?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-5e3dd75ecd08", "question": "你是谁", "label": "chitchat", "slice": "chat", "annotation_status": "draft_auto"}
+{"id": "route-5e84beafb644", "question": "BrightLink Logistics 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-5ed082464f04", "question": "Pine Grove Soft 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-60028dd73ce4", "question": "Violet Optics 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-626d318c7e7a", "question": "Who is the CEO of Horizon Optics?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-6442cdcb84a4", "question": "Who is the CEO of Pulse Health?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-64495e9ad8f4", "question": "hi", "label": "chitchat", "slice": "chat", "annotation_status": "draft_auto"}
+{"id": "route-649e6b6f3a88", "question": "What is the name of Cascade Bio's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-65039fddf908", "question": "Where is the parent company of Wren Audio AI headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-6682890efb4e", "question": "How is James Okonkwo connected to Mei Lin?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-6980eb4c56b8", "question": "What about Min-jun Park?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-6a650fd1f7be", "question": "Amber Logic 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-6a69eb4d7fb8", "question": "Orion Systems 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-6d880ee918d6", "question": "Who is the CEO of Atlas Mobility?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-6f07cc0713ea", "question": "Who is the CEO of the parent company of James Okonkwo?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-6f91c26d8142", "question": "What is the parent company of Nova Edge Labs?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-72cae2fae7ba", "question": "Lattice AI 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-735245082c44", "question": "How is Ridge Battery connected to Sam Ortiz?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-75fcde5b3ab2", "question": "Who is the CEO of Glacier Analytics?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-772a86c57d3c", "question": "Who owns Orbit Satcom?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-7a3ecff727b4", "question": "Tell me about Marble Vault.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-7a9346236b84", "question": "What about Polaris Cloud?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-7e592e3cc5da", "question": "Who is the CEO of the parent company of Harbor Wind?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-80ced0a1d30c", "question": "How is Sofia Alvarez connected to Polaris Cloud?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-831702d9d010", "question": "Who owns BluePeak Cloud?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-8328752a6850", "question": "Colonel Eve Grant 怎么样？", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-832c9c3e7b34", "question": "What is the name of Glacier Analytics's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-866ee79434ac", "question": "BluePeak Cloud 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-86b6f0342fa4", "question": "Who owns Yarrow Materials?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-875869f2e32c", "question": "Tell me about Sable Insurance AI.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-8a462dc37ed0", "question": "Who is the CEO of SiliconForge?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-8b0909280cee", "question": "Who is the CEO of Drift Commerce?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-8bfef8914c66", "question": "Xenon Chemicals 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-8f7059352f22", "question": "What about Summit Robotics?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-927da904a776", "question": "Pulse Health 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-92999af9430a", "question": "Who owns Keystone Finance?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-9327258460ca", "question": "BluePeak Cloud 怎么样？", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-9396e4ac840a", "question": "Who is the CEO of the parent company of Sofia Alvarez?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-93da2ff8f006", "question": "Who owns Polaris Cloud?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-947858ce39ee", "question": "What is the name of Nexus Harbor's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-94ef6743dc06", "question": "Mosaic Retail 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-953339ce1200", "question": "Which company is both a competitor of Mikko Virtanen and a supplier to Yellowstone Data?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-9651cc3eba8c", "question": "Who is the CEO of Nexus Harbor?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-9746e5db604a", "question": "Klara Bauer 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-98157df9ff80", "question": "What about Yarrow Materials?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-9854d9a1947c", "question": "Summit Robotics 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-98b40888fbe6", "question": "Helena Berger 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-9a57a9d4bfda", "question": "What about Robert Hale?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-9af1c420d958", "question": "What is the name of Polaris Cloud's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-9ec25b91cba8", "question": "Who owns Northwind Analytics?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-a01639c69df8", "question": "What is the name of SiliconForge's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-a13031728c1c", "question": "Who is the CEO of the parent company of Helix Compute?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-a14f2ae459b6", "question": "Lumen Networks 怎么样？", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-a1acf2f4b7a8", "question": "Who owns Nexus Harbor?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-a251fcd7e77c", "question": "Who is the CEO of the parent company of Vertex Chips?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-a25e9eff3398", "question": "NovaTech Industries 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-a2a7cd64bc8c", "question": "Who owns Delta Fabrication?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-a4a3b8cfbbc0", "question": "What about Mia Torres?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-a5f94a29dda6", "question": "Who owns Sable Insurance AI?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-a6beb1a74060", "question": "How is Nimbus Security connected to Mia Torres?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-a6daa9d78d80", "question": "Who is the CEO of the parent company of Yuki Sato?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-ab3b090d8e04", "question": "How is Glacier Analytics connected to Frost Data?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-ab7b910e6f5c", "question": "What is the parent company of Quill Publishing AI?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-ae81df0d44b4", "question": "What about Cedar Semiconductor?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-aef41c051dc0", "question": "Apex Holdings 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-af5b18a70594", "question": "Where is the parent company of Echo Media Labs headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-b0c42ca12896", "question": "Kinetic Sensors 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-b1939b5037fc", "question": "Tell me about Mikko Virtanen.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-b2a70a6bb0dc", "question": "Nimbus Security 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-b3116a8a5d8c", "question": "Tell me about Elena Varga.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-b58c039270d6", "question": "What about Jade Mobility?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-b64ee1da8bb2", "question": "Who is the CEO of the parent company of Echo Media Labs?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-b70b94ac0ef0", "question": "Where is the parent company of Ivory Payments headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-b729c884e588", "question": "What is the parent company of Titan Forge?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-b9682e0767f4", "question": "Riverbank Credit 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-ba2d88ab3fce", "question": "Nimbus Security 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-ba5b060db98c", "question": "Who is the CEO of the parent company of Mark Sullivan?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-bbae1abb2d66", "question": "Who is the CEO of Solstice Solar?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-bc1acfcf2da6", "question": "Which company is both a competitor of NovaTech Industries and a supplier to Ironclad LegalTech?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-bd17341510a4", "question": "Who is the CEO of Jade Mobility?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-bda85017c3de", "question": "Tell me about Kenji Mori.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-be283660453c", "question": "Pine Grove Soft 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-bf6bb76a432c", "question": "What about Fatima Al-Hassan?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-bffaa1b47972", "question": "What about Mei Lin?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-c092fa0f324a", "question": "Sam Ortiz 怎么样？", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-c4212b2380c8", "question": "What is the parent company of Amber Logic?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-c44a6776b668", "question": "Who is the CEO of Granite Storage?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-c9e9175bd0a2", "question": "What about Bjorn Einarsson?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-caadbde2b344", "question": "Who is the CEO of the parent company of Atlas Mobility?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-cb672dec9a4a", "question": "What is the name of Riverbank Credit's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-ce0e382ab0ce", "question": "Tell me about Bjorn Einarsson.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-ce2985175d9e", "question": "Frost Data 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-cfad0e4a3364", "question": "Titan Forge 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-d0328c2da200", "question": "BrightLink Logistics 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-d09753dce7a4", "question": "Who owns Lotus FinOps?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-d23c15730540", "question": "Where is the parent company of Polaris Cloud headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-d44cc3c5b9dc", "question": "What about Patricia Wong?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-d601fc409094", "question": "Who owns Nova Edge Labs?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-d60ecc7f1564", "question": "What is the name of Titan Forge's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-d9c4637db74e", "question": "Jordan Lee 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-dc0363ef9928", "question": "How is BluePeak Cloud connected to Frank Mueller?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-dc51bf89416a", "question": "Lotus FinOps 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-dcc0c15491fe", "question": "Quill Publishing AI 怎么样？", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-e0d549202248", "question": "Mosaic Retail 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-e17ea97e47ae", "question": "How is Onyx Defense connected to Mark Sullivan?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-e1b6b27872f0", "question": "Who is the CEO of the parent company of Orbit Satcom?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-e2a769ba15ce", "question": "Sable Insurance AI 怎么样？", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-e4ee6a852752", "question": "Where is the parent company of Helen Cartwright headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-e551db0f05dc", "question": "Who is the CEO of Yellowstone Data?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-e74f632722ac", "question": "Frank Mueller 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-e797d7fab09e", "question": "Tell me about Cobalt Materials.", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-e7c6ae15fa5a", "question": "Anna Weber 的母公司的 CEO 是谁？", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-e8e2f58ee27a", "question": "What about Ridge Battery?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-e9d307bd8cfe", "question": "Who owns Violet Optics?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-ebdef00f0ca6", "question": "What is the name of Nimbus Security's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-ec445d94750e", "question": "What is the name of Orion Systems's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-f22cdd1415c8", "question": "What is the parent company of Wren Audio AI?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-f254f16ff3b8", "question": "What about Helix Compute?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-f26404cc5784", "question": "Where is the parent company of Coral Reef Bio headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-f42ade4dd1fa", "question": "Who is the CEO of the parent company of Redwood Energy?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-f450d4f51396", "question": "Where is the parent company of Hans Richter headquartered?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-f4751ffd0ca0", "question": "Polaris Cloud 的母公司是哪家？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}
+{"id": "route-f64dfc092510", "question": "What is the name of Echo Media Labs's CEO?", "label": "single_hop", "slice": "en", "annotation_status": "draft_auto"}
+{"id": "route-f6c60a61eac4", "question": "How is Ultraviolet Clean connected to Mei Lin?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-f6f94ac423ea", "question": "Which company is both a competitor of SiliconForge and a supplier to SiliconForge?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-f780645b3302", "question": "How is Helena Berger connected to Harbor Wind?", "label": "multi_hop", "slice": "template", "annotation_status": "draft_auto"}
+{"id": "route-f902b1e9304e", "question": "What about Tom Hughes?", "label": "multi_hop", "slice": "ambiguous", "annotation_status": "draft_auto"}
+{"id": "route-fb42013d9d84", "question": "Vertex Chips 的 CEO 是谁？", "label": "single_hop", "slice": "zh", "annotation_status": "draft_auto"}

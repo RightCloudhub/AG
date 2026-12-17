@@ -160,19 +160,20 @@ def test_interleaved_streams_restore_the_callers_context(service, isolated_metri
 def test_closing_a_stream_releases_budget_in_its_own_context(
     service, isolated_metrics, monkeypatch
 ):
-    from agentic_graphrag.app import query_stream
+    from agentic_graphrag.app.query_settlement import BudgetSettlement
 
     released = []
 
     def release(*args, **kwargs):
         released.append((tenant_id_var.get(), query_id_var.get()))
 
-    monkeypatch.setattr(query_stream, "_release_budget", release)
+    monkeypatch.setattr(BudgetSettlement, "settle", release)
     stream = service.stream_query_events(
         QueryRequest(question="Find information.", force_agentic=True),
         tenant_id="alpha",
         user_id="u",
     )
+    assert next(stream)[0] == StreamEvent.THINKING
     assert next(stream)[0] == StreamEvent.TRIAGE
     assert tenant_id_var.get() == "parent"
     stream.close()

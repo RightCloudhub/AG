@@ -61,7 +61,7 @@ guardrails:
   critic_mode: planned
   max_llm_calls: 16    # P95: tighter budget vs 20
   max_tokens_per_query: 50000
-  query_timeout_seconds: 45  # fail faster than 60s wall (AC-4 target 8s still needs live)
+  query_timeout_seconds: 60  # shared total cap; timeout_ms can only shorten it
   # Backstop only: floored at guardrails.min_recursion_limit (2*max_hops + 10), which
   # covers plan + evidence-gap nodes, so the hop/budget guards always stop a run first.
   recursion_limit: 18
@@ -102,8 +102,30 @@ retrieval:
 question_matching_path: configs/question_matching.yaml
 
 triage:
-  enabled: true        # P3-PERF-01 — keep on for Fast Path P95 ≤3s simple facts
+  enabled: true        # fast P95 <8s remains a live acceptance target
   escalate_fast_path: true
+
+# Fast Answer / Deep Reasoning tiers (plan/workstreams/triage-bench-ops.md §3).
+# Total wall clock = guardrails.query_timeout_seconds; request timeout_ms only shortens it.
+query_tiers:
+  policy_version: tiers-v1
+  finalize_reserve_ms: 1500     # kept back for a partial / no-answer release
+  first_progress_target_ms: 2000
+  fast_p95_target_ms: 8000
+  fast:
+    soft_deadline_ms: 6000      # whole fast attempt; exhausting it escalates to deep
+    channel_top_k: 20           # vector and BM25 recall each
+    context_top_k: 8            # fused + reranked hits given to the single synthesis pass
+    rerank: configured          # configured (lexical when retrieval.rerank.kind=none) | lexical | none
+    min_evidence: 2
+  routing:
+    min_fast_confidence: 0.85   # Fast Answer preference: weaker rule hits route deep
+    classifier_enabled: true    # light LLM classifier for ambiguous questions (live only)
+    classifier_timeout_ms: 800
+    rules_version: triage-rules-v2
+  conversion:
+    idempotency_ttl_hours: 24
+    store_file: query_conversions.sqlite3
 
 # O-9: degraded runs must not look like confident answers. Every swallowed
 # dependency failure is logged, counted (agr_degradation_total) and reported as
@@ -176,6 +198,12 @@ retention:
   audit_events_days: 90
   review_queue_days: 30
   ingest_tasks_days: 30
+  # Document operations (K-06); never removes sources of current versions or pending
+  # operations, the current chunk revision, or keys of pending commands.
+  source_artifacts_days: 30      # unreferenced original uploads and superseded source links
+  staged_operations_days: 30     # finished parse/reparse/edit records, staged text, tombstones
+  historical_revisions_days: 90  # chunk edit history (current revision always kept)
+  idempotency_days: 7            # Idempotency-Key results of finished commands
 
 # Durable ingestion, bounded retries and upload capacity.
 indexing:

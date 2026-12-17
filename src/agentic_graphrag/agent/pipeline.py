@@ -13,34 +13,30 @@ from dataclasses import dataclass, field
 from typing import cast
 
 from agentic_graphrag.agent.blackboard import BudgetEntry
-from agentic_graphrag.agent.chitchat import try_chitchat_answer
 from agentic_graphrag.agent.executor import Executor
-from agentic_graphrag.agent.fast_path import run_fast_path_with_evidence
-from agentic_graphrag.agent.input_policy import refusal_chain, screen_question
-from agentic_graphrag.agent.loop import (
-    resolved_run_opts,
-    should_escalate_chain,
-)
+from agentic_graphrag.agent.loop import resolved_run_opts
 from agentic_graphrag.agent.loop_stream_events import (
     EVENT_FINAL_CHAIN,
     EVENT_HOP_DONE,
     EVENT_SUB_QUESTION,
     EVENT_THINKING,
     EVENT_TRIAGE,
-    fast_path_step_events,
 )
 from agentic_graphrag.agent.options import AgentRunOptions, QueryOptions
+from agentic_graphrag.agent.pipeline_direct import direct_route
 from agentic_graphrag.agent.pipeline_graph import _initial_state as _initial_state
 from agentic_graphrag.agent.pipeline_graph import _iter_agentic
-from agentic_graphrag.agent.pipeline_usage import (
-    entry_client,
-    entry_meter,
-    fast_limit,
-    multi_enabled,
+from agentic_graphrag.agent.pipeline_tiers import (
+    EVENT_ESCALATED,
+    decide_tier,
+    deep_engine,
+    iter_fast_tier,
+    stamp_execution,
+    triage_payload,
 )
-from agentic_graphrag.agent.triage import Route, TriageResult, triage
+from agentic_graphrag.agent.triage import Route, TriageResult
 from agentic_graphrag.agent.triage_multi import forced_route as _entry_triage
-from agentic_graphrag.agent.triage_multi import live_metadata, summary_route
+from agentic_graphrag.agent.triage_multi import live_metadata
 from agentic_graphrag.core.evidence import Candidate
 from agentic_graphrag.core.ports.llm import LLMClient
 from agentic_graphrag.core.reasoning import ReasoningChain
@@ -50,12 +46,14 @@ from agentic_graphrag.retrieval.rerank_base import CrossEncoderReranker
 
 # Re-export SSE event names for callers that import from this module.
 __all__ = [
+    "EVENT_ESCALATED",
     "EVENT_FINAL_CHAIN",
     "EVENT_HOP_DONE",
     "EVENT_SUB_QUESTION",
     "EVENT_THINKING",
     "EVENT_TRIAGE",
     "AgentStreamEmptyError",
+    "direct_events",
     "iter_query_progress",
     "run_pipeline",
 ]
@@ -92,12 +90,23 @@ def iter_query_progress(
     events = _route(question, executor, llm, options=options)
     for etype, payload in _with_rerank_telemetry(events, executor.reranker):
         if etype == EVENT_FINAL_CHAIN and isinstance(payload, ReasoningChain):
-            if options is not None and options.query_id:
-                payload.query_id = options.query_id
-            used = prompt_versions()
-            if used:
-                payload.metadata = {**(payload.metadata or {}), "prompt_versions": used}
+            _finish_identity(payload, options)
         yield etype, payload
+
+
+def _finish_identity(chain: ReasoningChain, options: QueryOptions | None) -> None:
+    opts = options or QueryOptions()
+    if opts.query_id:
+        chain.query_id = opts.query_id
+    used = prompt_versions()
+    if used:
+        chain.metadata = {**(chain.metadata or {}), "prompt_versions": used}
+    stamp_execution(
+        chain,
+        requested_mode=opts.requested_mode or "omitted",
+        fast_preference=opts.fast_preference,
+        policy_version=(opts.tiers.policy_version if opts.tiers is not None else ""),
+    )
 
 
 def _route(
@@ -109,36 +118,10 @@ def _route(
 ) -> Iterator[tuple[str, object]]:
     """Router: chitchat (Direct) → triage → Fast or Deep strategy."""
     opts = options or QueryOptions()
-    chitchat = try_chitchat_answer(question)
-    if chitchat is not None:
-        yield (
-            EVENT_TRIAGE,
-            {
-                "route": "chitchat",
-                "rationale": "greeting_or_capability",
-                "estimated_hops": 0,
-                "confidence": 1.0,
-                "rule_hit": "chitchat",
-                **({"question_kind": "chitchat", "budget_tier": "small"} if opts.allow_llm else {}),
-            },
-        )
-        yield EVENT_FINAL_CHAIN, chitchat
+    direct, question = direct_route(question, allow_llm=opts.allow_llm)
+    if direct is not None:
+        yield from direct
         return
-    screened = screen_question(question)
-    if screened.refused:
-        yield (
-            EVENT_TRIAGE,
-            {
-                "route": "agentic",
-                "rationale": screened.reason,
-                "estimated_hops": 0,
-                "confidence": 1.0,
-                "rule_hit": "input_policy",
-            },
-        )
-        yield EVENT_FINAL_CHAIN, refusal_chain(question, screened.reason)
-        return
-    question = screened.question
     ctx = _StreamCtx(
         question=question,
         executor=executor,
@@ -150,6 +133,23 @@ def _route(
         yield from _stream_force_or_no_triage(ctx)
         return
     yield from _stream_with_triage(ctx)
+
+
+def direct_events(
+    question: str, *, options: QueryOptions | None = None
+) -> list[tuple[str, object]] | None:
+    """Events for a question answered without dependencies, else None (plan L-03).
+
+    Drivers call this before building per-query retrieval dependencies.
+    """
+    opts = options or QueryOptions()
+    events, _ = direct_route(question, allow_llm=opts.allow_llm)
+    if events is None:
+        return None
+    for etype, payload in events:
+        if etype == EVENT_FINAL_CHAIN and isinstance(payload, ReasoningChain):
+            _finish_identity(payload, options)
+    return events
 
 
 def run_pipeline(
@@ -212,35 +212,34 @@ def _stream_force_or_no_triage(ctx: _StreamCtx) -> Iterator[tuple[str, object]]:
     # when triage is disabled, which previously emitted no frame at all (BL-11).
     decision = _entry_triage(force_agentic=ctx.opts.force_agentic)
     yield EVENT_TRIAGE, _triage_metadata(ctx, decision)
-    for etype, payload in _iter_agentic(ctx):
-        if etype == EVENT_FINAL_CHAIN and ctx.opts.force_agentic:
-            chain = cast(ReasoningChain, payload)
-            chain.metadata = {**(chain.metadata or {}), "force_agentic": True}
-            yield EVENT_FINAL_CHAIN, chain
-        else:
+    for etype, payload in _iter_agentic(ctx, seed_evidence=ctx.opts.seed_evidence):
+        if etype != EVENT_FINAL_CHAIN:
             yield etype, payload
+            continue
+        chain = _stamp_deep(ctx, cast(ReasoningChain, payload))
+        if ctx.opts.force_agentic:
+            chain.metadata = {**(chain.metadata or {}), "force_agentic": True}
+        yield EVENT_FINAL_CHAIN, chain
+
+
+def _stamp_deep(ctx: _StreamCtx, chain: ReasoningChain) -> ReasoningChain:
+    meta = (chain.metadata or {}).get("execution") or {}
+    initial = meta.get("initial_route") if isinstance(meta, dict) else None
+    return stamp_execution(
+        chain,
+        initial_route=initial or Route.AGENTIC.value,
+        final_route=Route.AGENTIC.value,
+        engine=deep_engine(ctx),
+        escalation_reason="",
+    )
 
 
 def _stream_with_triage(ctx: _StreamCtx) -> Iterator[tuple[str, object]]:
-    known = (
-        ctx.opts.known_entities
-        if ctx.opts.known_entities is not None
-        else list(ctx.executor.known_entities or [])
-    )
-    client = entry_client(ctx, "triage")
-    with entry_meter(ctx, "triage", client):
-        decision = (summary_route(ctx.question) if multi_enabled(ctx) else None) or triage(
-            ctx.question,
-            client,
-            allow_llm=ctx.opts.allow_llm and ctx.llm is not None,
-            force_agentic=False,
-            known_entities=known,
-            health=ctx.executor.health,
-        )
-    triage_meta = _triage_metadata(ctx, decision)
+    decision = decide_tier(ctx)
+    triage_meta = triage_payload(ctx, decision)
     yield EVENT_TRIAGE, triage_meta
     if decision.route == Route.FAST_PATH:
-        yield from _iter_fast_or_escalate(ctx, triage_meta)
+        yield from iter_fast_tier(ctx, triage_meta)
         return
     yield from _agentic_with_meta(ctx, triage_meta)
 
@@ -268,30 +267,4 @@ def _agentic_with_meta(
             meta["escalated_from_fast_path"] = True
             meta["inherited_evidence"] = len(seed_evidence or [])
         chain.metadata = meta
-        yield EVENT_FINAL_CHAIN, chain
-
-
-def _iter_fast_or_escalate(
-    ctx: _StreamCtx, triage_meta: dict[str, object]
-) -> Iterator[tuple[str, object]]:
-    client = entry_client(ctx, "writer")
-    with entry_meter(ctx, "writer", client), fast_limit(ctx):
-        chain, candidates = run_fast_path_with_evidence(
-            ctx.question,
-            ctx.executor,
-            client,
-            allow_llm=ctx.run_opts.allow_llm,
-            budget=ctx.run_opts.budget,
-            triage_meta=triage_meta,
-            tenant_id=ctx.run_opts.tenant_id or None,
-            query_id=ctx.opts.query_id,
-        )
-    if not should_escalate_chain(chain):
-        yield from _emit_steps_then_chain(chain)
-        return
-    yield from _agentic_with_meta(ctx, triage_meta, escalated=True, seed_evidence=candidates)
-
-
-def _emit_steps_then_chain(chain: ReasoningChain) -> Iterator[tuple[str, object]]:
-    yield from fast_path_step_events(list(chain.steps))
-    yield EVENT_FINAL_CHAIN, chain
+        yield EVENT_FINAL_CHAIN, _stamp_deep(ctx, chain)

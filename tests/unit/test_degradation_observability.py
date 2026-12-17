@@ -312,6 +312,7 @@ def test_record_degradation_marks_health_and_counts() -> None:
 def test_cached_answer_still_reports_its_degraded_channels() -> None:
     """A replayed degraded answer must not come back looking clean (cache read)."""
     from agentic_graphrag.app.answer_cache import _is_cacheable_answer, _try_answer_cache
+    from agentic_graphrag.app.query_exec import start_execution
     from agentic_graphrag.core.reasoning import QueryStatus
 
     svc = _offline_service()
@@ -327,6 +328,9 @@ def test_cached_answer_still_reports_its_degraded_channels() -> None:
 
         persist_chain(svc, chain)
         payload = chain.model_dump(mode="json")
+        execution = start_execution(
+            svc, QueryRequest(question=QUESTION), tenant_id="default", user_id="anonymous"
+        )
         svc.retrieval_cache.set_answer(
             QUESTION,
             payload,
@@ -335,10 +339,9 @@ def test_cached_answer_still_reports_its_degraded_channels() -> None:
             max_hops=None,
             force_agentic=False,
             timeout_ms=None,
+            policy=execution.policy.cache_key(),
         )
-        replayed = _try_answer_cache(
-            svc, QueryRequest(question=QUESTION), tenant_id="default", user_id="anonymous"
-        )
+        replayed = _try_answer_cache(svc, execution)
     finally:
         svc.close()
 

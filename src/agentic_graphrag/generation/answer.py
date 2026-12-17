@@ -15,10 +15,13 @@ from agentic_graphrag.core.constants import PROMPT_SYSTEM_HEADER, PROMPT_USER_HE
 from agentic_graphrag.core.enums import LLMRole, MessageRole, PromptName, RetrievalChannel
 from agentic_graphrag.core.evidence import Candidate
 from agentic_graphrag.core.evidence_prompt import EvidencePrompt
+from agentic_graphrag.core.evidence_scope import current_evidence
 from agentic_graphrag.core.models import ModelRole
 from agentic_graphrag.core.ports.llm import CircuitControlledClient, LLMClient, Message, Tier
 from agentic_graphrag.core.reasoning import Claim, QueryStatus, ReasoningChain
 from agentic_graphrag.generation.answer_fallback import _offline_or_abstain
+from agentic_graphrag.generation.answer_repair import REPAIR_HINTS as _REPAIR_HINTS  # noqa: F401
+from agentic_graphrag.generation.answer_repair import repair_instruction as _repair_instruction
 from agentic_graphrag.generation.citation_context import bind_source_context
 
 # Re-export for older imports / tests
@@ -27,7 +30,6 @@ from agentic_graphrag.generation.citations import (
     filter_claim_evidence_ids,
     validate_answered_claims,
 )
-from agentic_graphrag.generation.entailment import REPAIR_HINTS as ENTAILMENT_REPAIR_HINTS
 from agentic_graphrag.generation.entailment import judge_claims
 from agentic_graphrag.generation.evidence_catalog import (  # noqa: F401 — re-exported
     EVIDENCE_CATALOG_LIMIT,
@@ -48,39 +50,7 @@ class AnswerPayload(BaseModel):
     missing_info: list[str] = Field(default_factory=list)
 
 
-# Keyed by the exact reasons ``validate_answered_claims`` returns. The regenerate
-# pass costs a second STRONG call, so it must be told what actually failed: the
-# previous generic "add evidence_ids" text could never repair a lexical-support
-# failure, which made the retry deterministic waste (docs/design/BUSINESS_LOGIC.md BL-02).
-_REPAIR_HINTS: dict[str, str] = {
-    "no claims": (
-        "Your previous answer carried no claims at all. Split the answer into short "
-        "factual claims and bind each one to the evidence it rests on."
-    ),
-    "claim missing evidence_ids": (
-        "One or more claims had an empty evidence_ids list. Every claim MUST cite at "
-        "least one bracketed id from the evidence list above."
-    ),
-    "claim evidence_ids not in retrieved set": (
-        "One or more claims cited an id that does not appear in the evidence list. Use "
-        "ONLY the bracketed ids shown above, verbatim; never invent an id."
-    ),
-    "claim text not supported by cited evidence content": (
-        "One or more claims cited evidence whose text does not state what the claim "
-        "asserts — the ids were valid but the content did not match. Restate each claim "
-        "in the wording of the evidence you cite, naming the exact entity that evidence "
-        "points to, and do not lean on an edge that asserts a different relation. If no "
-        "evidence states it, drop the claim and lower status to partial or no_answer."
-    ),
-}
-_REPAIR_HINTS.update(ENTAILMENT_REPAIR_HINTS)
-_DEFAULT_REPAIR_HINT = "Re-ground every claim in the evidence above, citing ids exactly as shown."
 _ANSWER_EVIDENCE_CHARS = 500
-
-
-def _repair_instruction(reason: str) -> str:
-    hint = _REPAIR_HINTS.get(reason, _DEFAULT_REPAIR_HINT)
-    return f"\n\nIMPORTANT — your previous answer was rejected ({reason}). {hint}"
 
 
 def _split(text: str) -> tuple[str, str]:
@@ -133,6 +103,7 @@ def _llm_answer(
     guardrail_status: str,
     repair_reason: str = "",
     tier: Tier = Tier.STRONG,
+    max_retries: int = 1,
 ) -> AnswerPayload:
     prompt = load_prompt(PromptName.ANSWER)
     catalog = EvidencePrompt.from_candidates(evidence)
@@ -154,7 +125,7 @@ def _llm_answer(
         ],
         AnswerPayload,
         tier=tier,
-        max_retries=1,  # P95: one repair pass max (was 2 → up to 3 LLM calls)
+        max_retries=max_retries,  # P95: one repair pass max (was 2 → up to 3 LLM calls)
         role=LLMRole.COMPOSER,
     )
     for claim in payload.claims:
@@ -173,13 +144,17 @@ def generate_answer(
     allow_llm: bool = True,
     tier: Tier = Tier.STRONG,
     report_evidence_gaps: bool = False,
+    single_pass: bool = False,
 ) -> ReasoningChain:
     """Generate the answer with citation intercept.
 
     ``report_evidence_gaps``: report missing-evidence rejections as
     ``metadata.evidence_gap`` (see :mod:`.verdict`) instead of regenerating.
+    ``single_pass``: Fast Answer (plan L-02) — one synthesis call, no JSON repair
+    or citation regenerate; a failed validation is reported in
+    ``metadata.synthesis_validation_failed`` so the caller escalates to Deep.
     """
-    _attach_evidence_catalog(chain, evidence)
+    evidence, conclusions = _visible_context(chain, evidence, conclusions)
     if not evidence:
         chain.honest_fallback("no evidence retrieved")
         return chain
@@ -207,9 +182,18 @@ def generate_answer(
             guardrail_status=guardrail_status,
             tier=tier,
             report_evidence_gaps=report_evidence_gaps,
+            single_pass=single_pass,
         )
     except Exception as exc:  # noqa: BLE001 — degrade, do not 500 the API
         return _degrade(exc, chain, evidence, conclusions=conclusions)
+
+
+def _visible_context(
+    chain: ReasoningChain, evidence: list[Candidate], conclusions: str
+) -> tuple[list[Candidate], str]:
+    visible = current_evidence(evidence)
+    _attach_evidence_catalog(chain, visible)
+    return visible, conclusions if visible == evidence else ""
 
 
 def _degrade(
@@ -240,6 +224,7 @@ def _generate_with_llm(
     guardrail_status: str,
     tier: Tier,
     report_evidence_gaps: bool = False,
+    single_pass: bool = False,
 ) -> ReasoningChain:
     payload = _llm_answer(
         chain,
@@ -248,10 +233,15 @@ def _generate_with_llm(
         conclusions=conclusions,
         guardrail_status=guardrail_status,
         tier=tier,
+        max_retries=0 if single_pass else 1,
     )
     applied, reason = _apply_payload(chain, payload, evidence, llm=llm)
     if applied is not None:
         return applied
+    if single_pass:
+        chain.metadata["synthesis_validation_failed"] = reason or "citation gate failed"
+        chain.honest_fallback("fast synthesis failed validation")
+        return chain
     if report_evidence_gaps and report_gap(chain, reason, payload.missing_info):
         return chain  # rewording cannot fix missing evidence: back to retrieval
     return _regenerate_after_intercept(

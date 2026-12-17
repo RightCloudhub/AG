@@ -51,6 +51,14 @@ class GlobalProgressPayload(ProgressPayload):
     total_documents: int = Field(ge=0)
 
 
+class EscalatedPayload(ProgressPayload):
+    from_route: str = Field(default="", alias="from")
+    to_route: str = Field(default="", alias="to")
+    reason: str = ""
+    engine: str = ""
+    inherited_evidence: int = 0
+
+
 class ErrorPayload(ErrorBody):
     query_id: str
 
@@ -62,6 +70,7 @@ EVENT_PAYLOADS: dict[str, type[BaseModel]] = {
     "sub_question": SubQuestionPayload,
     "hop_done": HopDonePayload,
     "degraded": DegradedPayload,
+    "escalated": EscalatedPayload,
     "global_progress": GlobalProgressPayload,
     "answer": ReasoningChain,
     "error": ErrorPayload,

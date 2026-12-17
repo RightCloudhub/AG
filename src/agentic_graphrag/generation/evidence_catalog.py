@@ -33,6 +33,10 @@ def _catalog_entry(candidate: Candidate) -> dict[str, object]:
         "truncated": len(content) > EVIDENCE_CONTENT_CHARS,
         "source": source.value,
         "score": candidate.score,
-        "citations": [citation.model_dump(mode="json") for citation in candidate.citations],
+        "citations": [
+            citation.model_dump(mode="json", exclude_none=True) for citation in candidate.citations
+        ],
+        "metadata": dict(candidate.metadata),
+        "structured": dict(candidate.structured),
         "provenance": candidate.metadata.get("source_refs", []),
     }

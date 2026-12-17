@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from agentic_graphrag.agent.executor import Executor, ExecutorConfig, ExecutorDeps
+from agentic_graphrag.app.cache_identity import configuration_identity
 from agentic_graphrag.app.contracts import QueryRequest, QueryResultData
 from agentic_graphrag.app.degradation_policy import promote_degradation_fields
 from agentic_graphrag.app.model_rerank import build_model_reranker
@@ -86,9 +87,7 @@ def build_executor_for_service(
     budget: BudgetTracker | None = None,
     model_llm: LLMClient | None = None,
 ) -> Executor:
-    ret = cfg.retrieval
-    # One health object records all degraded channels in this query.
-    health = ChannelHealth()
+    ret, health = cfg.retrieval, ChannelHealth()
     llm_for_embed = model_llm or _embed_llm(
         allow_llm=allow_llm,
         settings=settings,
@@ -97,31 +96,48 @@ def build_executor_for_service(
         kb_id=kb_id,
         budget=budget,
     )
-    reranker = build_model_reranker(ret.rerank, llm_for_embed, health=health) if allow_llm else None
+    reranker = (
+        build_model_reranker(ret.rerank, llm_for_embed, health=health, budget=budget)
+        if allow_llm
+        else None
+    )
     vec_k, ft_k = _recall_sizes(ret, reranked=reranker is not None)
-    graph_cfg = _graph_recall_config(ret, reranked=reranker is not None)
-    graph_ret = GraphRetriever.from_config(bundle.graph, graph_cfg, health=health)
-    fulltext_ret = FulltextRetriever(bundle.fulltext, top_k=ft_k, health=health)
-    vector_ret = VectorRetriever(bundle.vector, llm_for_embed, top_k=vec_k, health=health)
+    graph_ret = GraphRetriever.from_config(
+        bundle.graph,
+        _graph_recall_config(ret, reranked=reranker is not None),
+        health=health,
+        visibility=bundle.visibility,
+    )
     deps = ExecutorDeps(
-        vector=vector_ret,
-        fulltext=fulltext_ret,
+        vector=VectorRetriever(bundle.vector, llm_for_embed, top_k=vec_k, health=health),
+        fulltext=FulltextRetriever(bundle.fulltext, top_k=ft_k, health=health),
         llm=llm_for_embed if allow_llm else None,
         known_entities=known_entities,
         tenant_id=tenant_id,
         health=health,
+        visibility=bundle.visibility,
     )
-    config = ExecutorConfig(
+    cfg_args = (retrieval_cache, enable_cache, reranker, bundle.visibility)
+    return Executor(graph=graph_ret, deps=deps, config=_executor_config(cfg, allow_llm, cfg_args))
+
+
+def _executor_config(
+    cfg: AppConfig, allow_llm: bool, runtime: tuple[RetrievalCache | None, bool, Any, Any]
+) -> ExecutorConfig:
+    retrieval_cache, enable_cache, reranker, visibility = runtime
+    ret = cfg.retrieval
+    if retrieval_cache is not None:
+        retrieval_cache.tenant_generation = visibility.generation
+    return ExecutorConfig(
         parallel=bool(ret.parallel),
         fusion_method=(ret.fusion_method or DEFAULT_FUSION_METHOD),
         fusion_k=int(ret.fusion_k),
+        fusion_limit=(ret.rerank.top_n or ret.top_k) if reranker is not None else None,
         cache=retrieval_cache if enable_cache and reranker is None else None,
         reranker=reranker,
         candidate_pool=ret.rerank.candidate_pool if reranker is not None else None,
+        cache_policy=configuration_identity(cfg, allow_llm=allow_llm),
     )
-    if reranker is not None:
-        config.fusion_limit = ret.rerank.top_n or ret.top_k
-    return Executor(graph=graph_ret, deps=deps, config=config)
 
 
 def _recall_sizes(ret: RetrievalConfig, *, reranked: bool) -> tuple[int, int]:
@@ -176,7 +192,7 @@ def _embed_llm(
         return build_llm_provider(
             settings=settings, cfg=cfg, budget=budget, tenant_id=tenant_id, kb_id=kb_id
         )
-    return MockLLMProvider()
+    return MockLLMProvider(budget=budget)
 
 
 def cost_units_for_chain(llm_calls: int) -> float:
@@ -191,10 +207,12 @@ def stream_cache_hit_events(
     user_id: str = "anonymous",
 ) -> list[tuple[str, dict[str, Any]]] | None:
     """Return SSE events for a cached answer, or None on miss."""
-    from agentic_graphrag.app.answer_cache import cached_chain
+    from agentic_graphrag.app.answer_cache import replay_cached_chain
+    from agentic_graphrag.app.query_exec import start_execution
     from agentic_graphrag.app.stream_events import EVENT_ANSWER, EVENT_CACHE_HIT
 
-    chain = cached_chain(svc, req, tenant_id=tenant_id, user_id=user_id)
+    execution = start_execution(svc, req, tenant_id=tenant_id, user_id=user_id)
+    chain = replay_cached_chain(svc, execution)
     if chain is None:
         return None
     return [

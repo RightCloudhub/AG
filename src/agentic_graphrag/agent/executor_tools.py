@@ -117,8 +117,9 @@ def handle_fulltext_search(
 ) -> list[Candidate]:
     if executor.fulltext is None:
         return []
+    top_k = int(args[ToolArgument.TOP_K]) if ToolArgument.TOP_K in args else None
     return executor.fulltext.search(
-        str(args.get(ToolArgument.QUERY) or sub_question), tenant_id=tenant_id
+        str(args.get(ToolArgument.QUERY) or sub_question), top_k, tenant_id=tenant_id
     )
 
 

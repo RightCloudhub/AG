@@ -153,6 +153,45 @@
       "title": "ErrorPayload",
       "type": "object"
     },
+    "EscalatedPayload": {
+      "additionalProperties": true,
+      "properties": {
+        "engine": {
+          "default": "",
+          "title": "Engine",
+          "type": "string"
+        },
+        "from": {
+          "default": "",
+          "title": "From",
+          "type": "string"
+        },
+        "inherited_evidence": {
+          "default": 0,
+          "title": "Inherited Evidence",
+          "type": "integer"
+        },
+        "query_id": {
+          "title": "Query Id",
+          "type": "string"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "to": {
+          "default": "",
+          "title": "To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query_id"
+      ],
+      "title": "EscalatedPayload",
+      "type": "object"
+    },
     "GlobalProgressPayload": {
       "additionalProperties": true,
       "properties": {
@@ -647,6 +686,26 @@
         },
         "event": {
           "const": "degraded"
+        },
+        "id": {
+          "pattern": "^.+:[1-9][0-9]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event",
+        "id",
+        "data"
+      ],
+      "type": "object"
+    },
+    {
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/EscalatedPayload"
+        },
+        "event": {
+          "const": "escalated"
         },
         "id": {
           "pattern": "^.+:[1-9][0-9]*$",

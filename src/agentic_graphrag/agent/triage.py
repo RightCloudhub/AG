@@ -279,3 +279,17 @@ def should_escalate_fast_path(
     if not has_graph and evidence_count < _ESCALATE_MIN_EVIDENCE:
         return True
     return False
+
+
+def classify_with_llm(
+    question: str,
+    llm: LLMClient,
+    *,
+    known_entities: list[str] | None = None,
+    health: ChannelHealth | None = None,
+) -> TriageResult | None:
+    """Light LLM classification for questions the rules left ambiguous (plan L-03)."""
+    q = normalize_question(question or "", known_entities)
+    if not q:
+        return None
+    return _llm_triage(q, llm, health=health)

@@ -205,7 +205,10 @@ def _document_hash(doc: DocumentRecord) -> str:
 
 
 def catalog_visible(svc: QueryService, catalog: list[dict[str, Any]], *, current: bool) -> bool:
-    if current and any(row.get("citations") and not row.get("source_refs") for row in catalog):
+    if current and any(
+        row.get("citations") and not row.get("source_refs") and _doc_present(svc, row)
+        for row in catalog
+    ):
         return False
     if not _citations_visible(svc, catalog):
         return False
@@ -214,6 +217,15 @@ def catalog_visible(svc: QueryService, catalog: list[dict[str, Any]], *, current
         for item in catalog
         for raw in item.get("source_refs", [])
     )
+
+
+def _doc_present(svc: QueryService, row: dict[str, Any]) -> bool:
+    scope = query_scope(svc)
+    for raw in row.get("citations", []):
+        doc_id = raw.get("doc_id") if isinstance(raw, dict) else None
+        if doc_id and svc.bundle.docs.get(str(doc_id), tenant_id=scope.tenant_id) is not None:
+            return True
+    return False
 
 
 def _citations_visible(svc: QueryService, catalog: list[dict[str, Any]]) -> bool:

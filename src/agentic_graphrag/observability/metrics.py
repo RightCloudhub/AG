@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import threading
 import time
 from bisect import bisect_left
@@ -11,6 +12,7 @@ from typing import Any, Final, TypedDict
 
 from agentic_graphrag.core.enums import QueryRoute
 from agentic_graphrag.core.tenancy import tenant_matches
+from agentic_graphrag.observability.tier_metrics import TierCounters, tier_summary
 
 # Edges around the AC-4 targets (3 s fast path, 8 s agentic) and the 45 s query timeout.
 LATENCY_BUCKETS_MS: Final = (
@@ -44,6 +46,7 @@ class MetricsSummary(TypedDict):
     latency_histogram: dict[str, HistogramRow]
     llm_role_calls: dict[str, int]
     llm_role_remote_ms: dict[str, int]
+    tiers: dict[str, Any]
 
 
 class HistogramRow(TypedDict):
@@ -79,6 +82,14 @@ class QueryMetrics:
     started_at: float = field(default_factory=time.time)
     tool_breakdown: dict[str, int] = field(default_factory=dict)
     llm_by_role: dict[str, dict[str, int]] = field(default_factory=dict)
+    tier: str = ""
+    initial_tier: str = ""
+    requested_mode: str = ""
+    engine: str = ""
+    escalation_reason: str = ""
+    outcome: str = ""
+    cache_state: str = ""
+    first_progress_ms: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -96,6 +107,14 @@ class QueryMetrics:
             "error_code": self.error_code,
             "tool_breakdown": dict(self.tool_breakdown),
             "llm_by_role": dict(self.llm_by_role),
+            "tier": self.tier,
+            "initial_tier": self.initial_tier,
+            "requested_mode": self.requested_mode,
+            "engine": self.engine,
+            "escalation_reason": self.escalation_reason,
+            "outcome": self.outcome,
+            "cache_state": self.cache_state,
+            "first_progress_ms": self.first_progress_ms,
         }
 
 
@@ -134,8 +153,9 @@ class _Totals:
     latency: dict[str, _Histogram] = field(default_factory=lambda: defaultdict(_Histogram))
     role_calls: dict[str, int] = field(default_factory=lambda: defaultdict(int))
     role_remote_ms: dict[str, int] = field(default_factory=lambda: defaultdict(int))
+    tiers: TierCounters = field(default_factory=TierCounters)
 
-    def record(self, value: QueryMetrics) -> None:
+    def record(self, value: QueryMetrics, event: dict[str, Any]) -> None:
         self.count += 1
         self.routes[value.route] += 1
         if value.error_code:
@@ -146,6 +166,7 @@ class _Totals:
         for role, usage in value.llm_by_role.items():
             self.role_calls[role] += usage.get("calls", 0)
             self.role_remote_ms[role] += usage.get("llm_ms", 0)
+        self.tiers.observe(event)
 
 
 class MetricsRegistry:
@@ -162,11 +183,18 @@ class MetricsRegistry:
         self._totals = _Totals()
         self._tenants: dict[str, _Totals] = {}
 
+    def tier_counters(self, tenant_id: str | None = None) -> TierCounters:
+        """Monotonic tier series for Prometheus (global or one tenant)."""
+        with self._lock:
+            tiers = self._totals.tiers if tenant_id is None else self._tenant(tenant_id).tiers
+            return copy.deepcopy(tiers)
+
     def record(self, m: QueryMetrics) -> None:
         with self._lock:
-            self._events.append(m.to_dict())
-            self._totals.record(m)
-            self._tenant(m.tenant_id).record(m)
+            event = m.to_dict()
+            self._events.append(event)
+            self._totals.record(m, event)
+            self._tenant(m.tenant_id).record(m, event)
 
     def _tenant(self, tenant_id: str) -> _Totals:
         return self._tenants.setdefault(tenant_id or "default", _Totals())
@@ -231,6 +259,7 @@ class MetricsRegistry:
             "latency_histogram": {route: h.row() for route, h in totals.latency.items()},
             "llm_role_calls": dict(totals.role_calls),
             "llm_role_remote_ms": dict(totals.role_remote_ms),
+            "tiers": tier_summary(events),
         }
 
     def recent(self, n: int = 50, *, tenant_id: str | None = None) -> list[dict[str, Any]]:
