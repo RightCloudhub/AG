@@ -1,7 +1,9 @@
 // @ts-check
+import { parseRetrievalRun } from './knowledge/retrieval_responses.js';
+export { parseRetrievalRun };
 /** Validate external JSON before exposing typed data to views. */
 import {
-  ErrorMessage, IngestStatus, QueryRoute, ReviewStatus, ReviewType, Role, View, isRecord,
+  ErrorMessage, IngestStatus, QueryRoute, ReviewStatus, ReviewType, Role, View, isRecord, Capability,
 } from './contracts.js';
 
 /** @param {unknown} value @returns {Record<string, unknown>} */
@@ -52,10 +54,12 @@ export function parseMeta(value) {
 export function parseIdentity(value) {
   const data = record(value);
   const caps = record(data.capabilities);
+  /** @type {Record<string, boolean>} */
   const capabilities = {
     [View.CHAT]: caps[View.CHAT] === true, [View.GRAPH]: caps[View.GRAPH] === true,
     [View.KNOWLEDGE]: caps[View.KNOWLEDGE] === true, [View.REVIEW]: caps[View.REVIEW] === true,
     [View.OPS]: caps[View.OPS] === true,
+    ...Object.fromEntries(Object.values(Capability).map(name => [name, caps[name] === true])),
   };
   const role = choice(data.role, Role);
   return {
@@ -190,6 +194,15 @@ export function parseTriage(value) {
   };
 }
 
+/** Actual tier and engine (plan C-02); absent on answers saved before the tier policy. @param {unknown} value */
+export function parseExecution(value) {
+  const data = isRecord(value) ? value : {};
+  return {
+    initial_route: text(data.initial_route), final_route: text(data.final_route), engine: text(data.engine),
+    escalation_reason: text(data.escalation_reason), cache: text(data.cache),
+  };
+}
+
 /** @param {unknown} value */
 export function parseCoverage(value) {
   const data = record(value);
@@ -215,6 +228,7 @@ export function parseAnswer(value) {
     missing_info: strings(data.missing_info), explored_paths: strings(data.explored_paths),
     cost: { latency_ms: number(cost.latency_ms), tokens: number(cost.tokens), llm_calls: number(cost.llm_calls) },
     confidence: parseConfidence(metadata.confidence), triage: parseTriage(metadata.triage),
+    execution: parseExecution(metadata.execution),
     agentMode: text(metadata.agent_mode),
     // Streamed answers carry these in metadata; /v1/query and cached answers
     // promote them to the top level (app/wiring.py).
@@ -226,6 +240,7 @@ export function parseAnswer(value) {
   };
 }
 
+/** @typedef {ReturnType<typeof parseRetrievalRun>} RetrievalRun */
 /** @typedef {ReturnType<typeof parseIdentity>} Identity */
 /** @typedef {ReturnType<typeof parseHealth>} Health */
 /** @typedef {ReturnType<typeof parseEntity>} Entity */

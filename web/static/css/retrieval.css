@@ -1,0 +1,29 @@
+/* Retrieval tester: three channel lists side by side, stacked when narrow */
+.retrieval { display: flex; flex-direction: column; gap: 12px; }
+.retrieval__form { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.retrieval__input { width: auto; flex: 1 1 260px; min-width: 240px; }
+.retrieval__option { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap; font-size: var(--fs-ui); color: var(--text-dim); }
+.retrieval__option .select { width: auto; }
+.retrieval__num { width: 72px; font-variant-numeric: tabular-nums; }
+.retrieval__channels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.retrieval__channel { min-width: 0; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.retrieval__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.retrieval__head h3 { font-size: var(--fs-ui); font-weight: 600; }
+.retrieval__hits { list-style: none; margin: 0; padding: 0; }
+.retrieval__hit { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; width: 100%; padding: 6px 4px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--text); text-align: left; font-size: var(--fs-ui); }
+.retrieval__hit:hover, .retrieval__hit--on { background: var(--surface-2); }
+.retrieval__preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.retrieval .num { font-variant-numeric: tabular-nums; }
+.data-table tr.row--on td { background: var(--surface-2); }
+.retrieval__options { flex-basis: 100%; font-size: var(--fs-ui); }
+.retrieval__options summary { cursor: pointer; color: var(--text-dim); }
+.retrieval__options .doc-toolbar { padding: 12px 0 0; }
+.retrieval__options label { display: flex; align-items: center; gap: 6px; }
+.retrieval .num { text-align: right; }
+.retrieval .data-table .doc-name { max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.retrieval .section-title { margin: 8px 0 0; }
+.retrieval .data-table td { padding: 8px 16px; }
+.retrieval .data-table-wrap { max-height: 154px; overflow: auto; }
+.retrieval__hits { max-height: 144px; overflow-y: auto; }
+.retrieval__source { padding: 12px; background: var(--surface-2); }
+@media (max-width: 900px) { .retrieval__channels { grid-template-columns: minmax(0, 1fr); } }

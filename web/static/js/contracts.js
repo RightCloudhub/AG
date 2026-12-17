@@ -2,7 +2,7 @@
 /** Shared wire values and UI policy. Business modules reference these members. */
 export const HttpMethod = Object.freeze({ POST: 'POST' });
 export const HttpHeader = Object.freeze({
-  CONTENT_TYPE: 'Content-Type', AUTHORIZATION: 'Authorization',
+  CONTENT_TYPE: 'Content-Type', AUTHORIZATION: 'Authorization', IDEMPOTENCY_KEY: 'Idempotency-Key',
 });
 export const MediaType = Object.freeze({ JSON: 'application/json', SSE: 'text/event-stream' });
 export const StorageKey = Object.freeze({
@@ -14,6 +14,8 @@ export const ErrorCode = Object.freeze({
   STREAM: 'STREAM_ERROR', HTTP: 'HTTP_ERROR', INVALID_RESPONSE: 'INVALID_RESPONSE',
 });
 export const ErrorName = Object.freeze({ ABORT: 'AbortError' });
+/** Machine-readable server codes the UI branches on. */
+export const ErrorCodeFromApi = Object.freeze({ NOT_FOUND: 'NOT_FOUND', CONFLICT: 'CONFLICT' });
 export const KeyboardKey = Object.freeze({
   ENTER: 'Enter', ESCAPE: 'Escape', ARROW_UP: 'ArrowUp', ARROW_DOWN: 'ArrowDown', ARROW_LEFT: 'ArrowLeft',
   ARROW_RIGHT: 'ArrowRight', TAB: 'Tab', BRACKET_LEFT: '[', BRACKET_RIGHT: ']',
@@ -38,6 +40,8 @@ export const StreamEvent = Object.freeze({
   SUB_QUESTION: 'sub_question', HOP_DONE: 'hop_done', GLOBAL_PROGRESS: 'global_progress', ANSWER: 'answer', ERROR: 'error',
   // O-9: a channel failed during the run; the frame carries {channels, low_confidence}.
   DEGRADED: 'degraded',
+  // Fast Answer handed over to Deep Reasoning; the frame carries {from, to, reason, engine}.
+  ESCALATED: 'escalated',
 });
 /** Branch outcomes from researcher.py / multi_verifier.py, plus the legacy error outcome. */
 export const HopOutcome = Object.freeze({
@@ -46,7 +50,7 @@ export const HopOutcome = Object.freeze({
   TOKEN_BUDGET: 'token_budget', TOOL_BUDGET: 'tool_budget', CALL_BUDGET: 'call_budget',
 });
 /** `thinking` payload stages emitted by agent/loop_stream_events.py. */
-export const ThinkingStage = Object.freeze({ PLAN: 'plan', RETRIEVE: 'retrieve', PROGRESS: 'progress' });
+export const ThinkingStage = Object.freeze({ ACCEPTED: 'accepted', PLAN: 'plan', RETRIEVE: 'retrieve', PROGRESS: 'progress' });
 export const SseField = Object.freeze({ EVENT: 'event:', DATA: 'data:' });
 export const PaginationKey = Object.freeze({ LIMIT: 'limit', OFFSET: 'offset' });
 export const QueryKey = Object.freeze({
@@ -68,8 +72,10 @@ export const QueryStatus = Object.freeze({ ANSWERED: 'answered', PARTIAL: 'parti
 export const CriticAction = Object.freeze({
   SUFFICIENT: 'sufficient', NEXT_HOP: 'next_hop', REWRITE: 'rewrite', GIVE_UP: 'give_up',
 });
-/** Composer mode. PLAN_CONFIRM degrades to AGENTIC while FeatureFlag.PLAN_PREVIEW is off. */
-export const QueryMode = Object.freeze({ AUTO: 'auto', AGENTIC: 'agentic', PLAN_CONFIRM: 'plan_confirm' });
+/** Tier preference sent as `mode`. Plan preview is a separate preference (`planConfirm`). */
+export const QueryMode = Object.freeze({ FAST: 'fast', DEEP: 'deep' });
+/** Saved preferences from before the tier toggle (plan L-08). */
+export const LegacyQueryMode = Object.freeze({ AUTO: 'auto', AGENTIC: 'agentic', PLAN_CONFIRM: 'plan_confirm' });
 export const InspectorTab = Object.freeze({ EVIDENCE: 'evidence', SUBGRAPH: 'subgraph', LOG: 'log' });
 export const EvidenceSort = Object.freeze({ SCORE: 'score', HOP: 'hop' });
 /** Command-palette entry kinds (§4.2): a past question, a view, a mode, the theme. */
@@ -103,6 +109,7 @@ export const IngestStatus = Object.freeze({
 });
 export const OpsTab = Object.freeze({ METRICS: 'metrics', BUDGET: 'budget', AUDIT: 'audit', MODELS: 'models' });
 export const UiPolicy = Object.freeze({
+  RETRIEVAL_TOP_K: 10, RETRIEVAL_MAX_TOP_K: 100,
   DEFAULT_PAGE_SIZE: 50, TABLE_PAGE_SIZE: 20, GRAPH_PAGE_SIZE: 24,
   AUDIT_PAGE_SIZE: 100, SEARCH_DEBOUNCE_MS: 300, ID_PREVIEW: 12,
   SHORT_ID_PREVIEW: 8, PAYLOAD_PREVIEW: 80, MILLISECONDS_PER_SECOND: 1000,
@@ -130,7 +137,18 @@ export const FeatureFlag = Object.freeze({
   PLAN_PREVIEW: false, RERUN_FROM_HOP: false, EXTRACTION_PREVIEW: false,
   GRAPH_NEIGHBORS: false, RELATION_CATALOG: false,
 });
+/** Backend abilities beyond the per-view flags; the UI only offers what /v1/me reports. */
+export const Capability = Object.freeze({
+  RETRIEVAL_TEST: 'retrieval_test', DOCUMENTS: 'documents', CHUNK_MUTATIONS: 'chunk_mutations',
+  DOCUMENT_REPARSE: 'document_reparse', PARSE_ASYNC: 'parse_async',
+});
+export const KnowledgeTab = Object.freeze({ IMPORT: 'import', DOCUMENTS: 'documents', RETRIEVAL: 'retrieval' });
+/** Rerank choice for one retrieval test; values match `RetrievalTestRequest.rerank`. */
+export const RetrievalRerank = Object.freeze({ CONFIGURED: 'configured', LEXICAL: 'lexical', NONE: 'none' });
+/** Channel states in a retrieval snapshot (retrieval/snapshot.py). */
+export const ChannelStatus = Object.freeze({ OK: 'ok', FAILED: 'failed', UNAVAILABLE: 'unavailable', SKIPPED: 'skipped' });
 export const ApiEndpoint = Object.freeze({
+  RETRIEVAL_TEST: '/v1/retrieval/test',
   ME: '/v1/me', QUERY: '/v1/query', STREAM: '/v1/query/stream', HEALTH: '/healthz',
   ENTITIES: '/v1/graph/entities', INGEST_TASKS: '/v1/ingest-tasks', DOCS: '/v1/docs',
   REVIEW_QUEUE: '/v1/review-queue', FEEDBACK: '/v1/feedback', METRICS: '/v1/metrics',
@@ -154,7 +172,7 @@ export const ProposedEndpoint = Object.freeze({
 /** @typedef {(typeof StreamEvent)[keyof typeof StreamEvent]} StreamEventName */
 /** @typedef {(payload: unknown, event: StreamEventName) => void} StreamHandler */
 /** @typedef {Partial<Record<StreamEventName, StreamHandler>> & {done?: () => void}} StreamHandlers */
-/** @typedef {{question: string, kb_id?: string, doc_ids?: string[], force_agentic?: boolean, max_hops?: number, timeout_ms?: number}} QueryRequest */
+/** @typedef {{question: string, kb_id?: string, doc_ids?: string[], mode?: string, source_query_id?: string, force_agentic?: boolean, max_hops?: number, timeout_ms?: number}} QueryRequest */
 /** @typedef {(typeof ReviewDecision)[keyof typeof ReviewDecision]} ReviewDecisionName */
 /** @typedef {(typeof ReviewStatus)[keyof typeof ReviewStatus]} ReviewStatusName */
 /** @typedef {(typeof ReviewType)[keyof typeof ReviewType]} ReviewTypeName */

@@ -1,4 +1,5 @@
 // @ts-check
+import { documentCopy } from './knowledge/document_copy.js';
 /**
  * UI copy (§9): simplified Chinese, full-width punctuation, a space between a figure and its unit,
  * verbs first, and every string in this file — components hold none.
@@ -65,6 +66,14 @@ export const zh = Object.freeze({
     routes: { agentic: '多跳', fast_path: '快速', baseline: '基线', chitchat: '闲聊' },
     critics: { sufficient: '充分', next_hop: '继续下一跳', rewrite: '改写子问题', give_up: '放弃' },
     cites: '引用', openEvidence: '查看证据 {n}', snippet: '原文摘录',
+    toDeep: '转为深度推理', toDeepHint: '保留此回答，另起一次深度推理',
+    tiers: { fast_path: '快速回答', agentic: '深度推理', direct: '直接回答' },
+    escalated: '已转深度推理：{reason}',
+    escalations: {
+      weak_evidence: '证据不足', invalid_claims: '回答未通过引用校验',
+      incomplete_answer: '快速回答不完整', fast_budget_exhausted: '快速时间预算已用完',
+    },
+    deepOf: '由快速回答转换', deepUnverified: '原快速回答已不可用，本次为独立深度推理',
   },
   composer: {
     placeholder: '问一个需要多步推理的问题，@ 引用实体，/ 打开命令',
@@ -72,11 +81,11 @@ export const zh = Object.freeze({
     hint: 'Enter 发送 · Shift+Enter 换行',
     mention: '选择实体', mentionEmpty: '没有匹配的实体', mentionHint: '↑↓ 选择 · Enter 确认',
     slashHint: '命令', slashEmpty: '没有匹配的命令',
-    planUnavailable: '后端尚未提供计划预览接口（/v1/query/plan），本次按「多跳」模式直接执行。',
+    planUnavailable: '后端尚未提供计划预览接口（/v1/query/plan），本次直接执行。输入 /plan 可关闭先确认计划。',
     rerunUnavailable: '后端尚未提供「从某一跳重跑」接口，已把该跳子问题填回输入框。',
   },
-  modes: { auto: '快速', agentic: '多跳', plan_confirm: '先确认计划' },
-  commands: { wizard: '引导提问', plan: '先确认计划', import: '知识导入' },
+  modes: { fast: '快速回答', deep: '深度推理' },
+  commands: { wizard: '引导提问', plan: '开关先确认计划', import: '知识导入' },
   plan: { run: '执行', cancelled: '已取消执行。' },
   welcome: {
     title: '问一个需要多步推理的问题',
@@ -154,7 +163,25 @@ export const zh = Object.freeze({
     title: '知识图谱', entities: '{n} 个实体', search: '搜索实体', filterType: '筛选类型', empty: '没有匹配的实体',
     unknownType: '未知类型', page: '第 {page} 页，共 {pages} 页', prev: '上一页', next: '下一页',
   },
+  retrieval: {
+    title: '检索测试', question: '测试问题', placeholder: '输入一个问题，查看各通道与融合后的命中',
+    topK: '每通道', rerank: '重排', run: '运行检索', running: '检索中…',
+    empty: '输入问题后运行检索。只做检索，不生成回答，也不影响线上结果。',
+    stale: '正在刷新，当前显示的是上一次结果。', failed: '检索失败：{msg}', hidden: '已按可见性隐藏命中：',
+    noHits: '没有命中', unknownScore: '—', rankSame: '—',
+    channels: { vector: '向量', fulltext: '全文', graph: '图谱' },
+    channelStates: { failed: '通道失败', unavailable: '通道不可用', skipped: '未运行：问题中没有可用实体' },
+    rerankModes: { configured: '按配置', lexical: '词法', none: '不重排' },
+    rerankOff: '本次未重排，分数留空。', rerankFallback: '重排回退，保持融合顺序',
+    rrfTitle: 'RRF 融合', rerankTitle: '重排结果', rank: '名次', evidence: '证据', contributions: '来源名次',
+    rrfScore: 'RRF 分数', rerankScore: '重排分数', change: '名次变化',
+    options: '检索参数', rrfK: 'RRF 系数', anchors: '图谱起点（逗号分隔，最多 4 个）',
+    source: '来源片段', sourceUnavailable: '这条证据没有可打开的文档分块。',
+    indexChanged: '检索期间知识库有更新，旧命中已隐藏。请重新运行。',
+    generation: '索引版本', model: '重排模型', cache: '缓存',
+  },
   knowledge: {
+    tabs: { import: '导入', documents: '文档', retrieval: '检索测试' },
     title: '知识库构建', wizardTitle: '知识导入向导', steps: ['选择文档', '预览', '确认入库', '查看进度'],
     dropHint: '拖拽 Markdown 或文本文档到此处，或点击浏览文件',
     dropRule: 'UTF-8 · .md / .txt · 每文件最大 5 MiB · 单次最多 20 个文件',
@@ -168,6 +195,7 @@ export const zh = Object.freeze({
     noTasks: '还没有接入任务。导入第一批文档后，任务会出现在这里。', total: '共 {n} 个任务',
     uploadFailed: '上传失败：{msg}', page: '第 {page} 页，共 {pages} 页', prev: '上一页', next: '下一页',
   },
+  documents: documentCopy,
   review: {
     title: '人工审核', pending: '待审核', approved: '已批准', rejected: '已拒绝',
     empty: '没有{status}的项目', id: 'ID', type: '类型', status_: '状态', confidence: '置信度', detail: '详情',

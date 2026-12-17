@@ -55,6 +55,16 @@ export function metaLine(answer) {
     calls: answer.cost.llm_calls, tokens: compactCount(answer.cost.tokens),
   });
 }
+/** Actual tier, with the reason when a fast attempt escalated (plan L-08). @param {Answer} answer */
+export function tierTag(answer) {
+  const { final_route: finalRoute, escalation_reason: reason } = answer.execution;
+  if (reason) {
+    const reasons = /** @type {Record<string, string>} */ (T.answer.escalations);
+    return fmt(T.answer.escalated, { reason: reasons[reason] ?? reason });
+  }
+  const tiers = /** @type {Record<string, string>} */ (T.answer.tiers);
+  return tiers[finalRoute] ?? '';
+}
 /** "置信度 高 95%" from metadata.confidence; empty when the backend sent none or an unknown level (§10). @param {Answer} answer */
 export function confidenceTag(answer) {
   const c = answer.confidence;

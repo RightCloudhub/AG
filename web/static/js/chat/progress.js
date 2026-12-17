@@ -17,7 +17,7 @@ import { record, text, number, strings, parseCoverage } from '../responses.js';
 export function emptyProgress(now) {
   return {
     startedAt: now, phase: StepPhase.PLAN, state: StepState.ACTIVE, planText: '', planDetail: '',
-    note: '', route: '', cacheHit: false, degraded: [], lowConfidence: false, hops: [],
+    note: '', route: '', escalation: '', cacheHit: false, degraded: [], lowConfidence: false, hops: [],
   };
 }
 
@@ -90,6 +90,11 @@ function outcomeState(outcome) {
     case HopOutcome.REJECTED: return StepState.FAILED;
     default: return StepState.DONE;
   }
+}
+
+/** Fast Answer handed over to Deep Reasoning: keep the reason on the page (plan L-08). @param {ProgressModel} model @param {unknown} payload */
+export function applyEscalated(model, payload) {
+  return { ...model, route: text(record(payload).to) || model.route, escalation: text(record(payload).reason) };
 }
 
 /** @param {ProgressModel} model */

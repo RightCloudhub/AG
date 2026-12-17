@@ -8,7 +8,7 @@ import {
 import { consumeStream } from './stream.js';
 import {
   parseIdentity, parseHealth, parseEntity, parseTask, parseReview,
-  parseAuditEvent, parseMetrics, rows, record,
+  parseAuditEvent, parseMetrics, parseRetrievalRun, rows, record,
 } from './responses.js';
 import { ApiError, parseResponse } from './http.js';
 import { request, sendRequest } from './transport.js';
@@ -54,8 +54,8 @@ async function validateStream(response) {
   return response.body;
 }
 
-/** @param {QueryRequest} body @param {StreamHandlers} [handlers] */
-export function streamQuery(body, handlers = {}) {
+/** @param {QueryRequest} body @param {StreamHandlers} [handlers] @param {Record<string, string>} [headers] */
+export function streamQuery(body, handlers = {}, headers = {}) {
   const controller = new AbortController();
   const generation = requestGeneration();
   /** @type {StreamHandlers} */
@@ -67,6 +67,7 @@ export function streamQuery(body, handlers = {}) {
     const response = await sendRequest(ApiEndpoint.STREAM, {
       method: HttpMethod.POST,
       body: JSON.stringify(knowledgeQuery(body)),
+      headers,
       signal: scoped.signal,
     });
     await consumeStream(await validateStream(response), guarded);
@@ -115,6 +116,11 @@ export function fetchIngestTasks(params = {}) {
 
 /** @param {string} taskId */
 export function fetchIngestTask(taskId) { return request(knowledgePath(ApiEndpoint.ingestTask(taskId))); }
+
+/** Read-only snapshot. @param {{question: string, top_k: number, final_k: number, rerank: string, channels?: string[], rrf_k?: number, graph_anchors?: string[]}} body */
+export function postRetrievalTest(body) {
+  return parsed(request(ApiEndpoint.RETRIEVAL_TEST, { method: HttpMethod.POST, body: JSON.stringify(body) }), parseRetrievalRun);
+}
 
 /** @param {File[]} files */
 export function uploadDocs(files) {

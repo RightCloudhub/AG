@@ -83,6 +83,7 @@
 .answer__skel .skeleton:nth-child(3) { animation-delay: .2s; }
 
 /* ── meta row (§4.4 ④) and follow-ups (⑤) ── */
+.qmeta__convert { margin-top: var(--sp-3); }
 .qmeta { display: flex; align-items: center; gap: 12px; margin-top: var(--sp-4); min-height: var(--control-h); flex-wrap: wrap; }
 .qmeta__line { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: var(--fs-data); line-height: var(--lh-data); color: var(--text-dim); font-variant-numeric: tabular-nums; }
 .qmeta__actions { display: flex; align-items: center; gap: 2px; }
