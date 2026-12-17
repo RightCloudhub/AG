@@ -1,0 +1,94 @@
+{
+  "class_counts": {
+    "multi_hop": 111,
+    "single_hop": 98,
+    "chitchat": 6
+  },
+  "confusion_matrix": {
+    "chitchat": {
+      "direct": 6,
+      "fast_path": 0,
+      "agentic": 0
+    },
+    "single_hop": {
+      "direct": 0,
+      "fast_path": 52,
+      "agentic": 46
+    },
+    "multi_hop": {
+      "direct": 0,
+      "fast_path": 0,
+      "agentic": 111
+    }
+  },
+  "routing_accuracy": {
+    "numerator": 169,
+    "denominator": 215,
+    "rate": 0.786046511627907,
+    "ci95": [
+      0.7264592412442853,
+      0.8355911184679449
+    ]
+  },
+  "false_fast_rate": {
+    "numerator": 0,
+    "denominator": 111,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.03345129291127953
+    ]
+  },
+  "escalation_recovery": {
+    "numerator": 0,
+    "denominator": 0,
+    "rate": null,
+    "ci95": null
+  },
+  "incorrect_released_fast_rate": {
+    "numerator": 0,
+    "denominator": 0,
+    "rate": null,
+    "ci95": null
+  },
+  "harmful_misrouting": {
+    "count": 0,
+    "observed_count": 0,
+    "unmeasured_candidates": 0,
+    "over_routed": {
+      "numerator": 0,
+      "denominator": 215,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.017554249283500026
+      ]
+    },
+    "over_initially_fast": {
+      "numerator": 0,
+      "denominator": 52,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.06879459041288215
+      ]
+    }
+  },
+  "correctness_coverage": {
+    "numerator": 0,
+    "denominator": 215,
+    "rate": 0.0,
+    "ci95": [
+      0.0,
+      0.017554249283500026
+    ]
+  },
+  "measurement": "offline routing against supplied labels; answer correctness unmeasured",
+  "dataset": {
+    "path": "evals/datasets/routing_dev.jsonl",
+    "sha256": "13d514cd6b0362b86d28e53f0c6e2148e6936711929d00cea00aef8695df3035",
+    "annotation_status": {
+      "draft_auto": 215
+    }
+  }
+}

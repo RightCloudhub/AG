@@ -1,7 +1,7 @@
 # AgenticGraphRAG 实施计划总览
 
 **关联文档**：[../PRD.md](../docs/product/PRD.md) · [../lixiang.md](../docs/product/PROPOSAL.md)
-**版本**：V1.3（2026-11-04：新增图谱双模、概括问答、角色模型与 API/SDK/MCP 扩展计划入口）
+**版本**：V1.4（2026-11-10：合入 `workstreams/triage-bench-ops.md`，与图谱双模、概括问答、角色模型及 API/SDK/MCP 扩展并行导航）
 
 本目录是项目实施计划的唯一入口，按"阶段（时间维度）× 工作流（能力维度）"双视角组织。
 
@@ -27,7 +27,8 @@ plan/
 │   ├── api-and-ui.md             # 服务接口与问答界面
 │   ├── evaluation.md             # 评测体系：评测集、指标、回归
 │   ├── graph-platform-extension.md # 双模图谱、概括问答、角色模型与对外集成
-│   └── multitenant-webapp.md     # 独立多租户 Web 应用（ADR-007）
+│   ├── multitenant-webapp.md     # 独立多租户 Web 应用（ADR-007）
+│   └── triage-bench-ops.md       # 分层延迟 / 六系统公共评测 / 文档与 chunk 运维
 ├── engineering/                  # 工程规范与基础设施
 │   ├── rules.md                  # 硬性规则汇总（代码指标/安全/架构边界/文档同步）
 │   ├── tech-stack.md             # 技术选型与决策记录
@@ -45,6 +46,7 @@ plan/
 - **领任务** → `phases/` 下对应阶段文件，任务带编号（如 `P1-KG-01`），编号规则：`P<阶段>-<工作流>-<序号>`。
 - **查技术方案** → `workstreams/` 下对应工作流文件，需求引用 PRD 编号（FR-*）。
 - **本轮能力扩展** → [graph-platform-extension.md](./workstreams/graph-platform-extension.md)：按当前代码拆解 E0～E4 与 I1、18 个 `P5-EXT-*` 任务；目前为规划，不表示既有产品门禁通过。
+- **分层问答 / 公共评测 / 知识运维** → [triage-bench-ops.md](./workstreams/triage-bench-ops.md)，查询分层、串行文档变更（5a）、双入口 UI 与公共 runner 已集成；[工程验证](../docs/reviews/TRIAGE_BENCH_OPS.md)。公共/live/双人标注验收 Pending，5b 并发阶段延期，登记表仍 opt-in。
 - **查硬性规则** → [engineering/rules.md](./engineering/rules.md)，代码指标、安全清单、架构边界、文档同步的强制约定及其强制机制（CI/脚本/评审）。
 - **改选型** → 先在 [engineering/tech-stack.md](./engineering/tech-stack.md) 追加决策记录（ADR），再动代码。
 - **报风险** → 更新 [governance/risk-register.md](./governance/risk-register.md)。

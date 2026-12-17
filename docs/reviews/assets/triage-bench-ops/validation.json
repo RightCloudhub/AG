@@ -1,0 +1,98 @@
+{
+  "date": "2026-11-04",
+  "branch": "feat/rag-triage-bench-ops",
+  "baseline_commit": "1fc56898d215a814f024c568666a22600eb616bf",
+  "checkout": "uncommitted working tree",
+  "implementation_sha256": "29a2e5bba38ed3f1c7f0b05df84f1b6472707dc6ea4b04b40a9dd51d16158541",
+  "unit": {
+    "command": "pytest tests/unit --cov=agentic_graphrag --cov-fail-under=80 -q",
+    "passed": 1294,
+    "xfailed": 4,
+    "failed": 0,
+    "coverage_percent": 92.62,
+    "duration_seconds": 86.139,
+    "warnings": [
+      "Starlette/httpx deprecation",
+      "Pydantic enum serializer warning in test_degradation_observability"
+    ],
+    "junit_sha256": "158e25b63c290c70159256b945209e54d85d206845cd2d1dcc658210dfa20e8b",
+    "coverage_xml_sha256": "970f63689d241f0b6804518533972a1249795393dc68140cbbc165e285ff1fb9"
+  },
+  "static_checks": {
+    "ruff_check": "passed",
+    "ruff_format": "638 files formatted",
+    "mypy": "458 source files passed",
+    "typescript": "TypeScript 5.9.3 passed",
+    "vue_template_compilation": "passed",
+    "code_metrics": "passed"
+  },
+  "post_pin_tests": {
+    "command": "pytest tests/unit/test_public_acceptance.py tests/unit/test_public_operator.py -q",
+    "passed": 20
+  },
+  "source_pins": {
+    "configs/default.yaml": "74622952df22979dd4e9562218fa0456146081761b126563b88d5af60b102c27",
+    "uv.lock": "c9db3e5fb9ac24eefcb530bd09a21e60d27ad158489204a7e8331465a614c5ea",
+    "evals/datasets/g2_all.jsonl": "b8ec32e3557505fbf614bd2b95b66cd68821d38205adf909056b12da4b570237",
+    "evals/datasets/poc_cases.jsonl": "40079d97de837cb89f4dfd8ae26c12b5fd7148ff4253c84c07611212b0c894cb",
+    "evals/datasets/probe_compositional.jsonl": "ae97996f3292a8c23c6ceb4feca943fc024f3d883cb99c8e0d7383f129d3a27c",
+    "evals/datasets/probe_negative.jsonl": "4665d88e4beb96538a22698be196116249cd6d353af1a89815231dafae75025f",
+    "evals/datasets/routing_dev.jsonl": "13d514cd6b0362b86d28e53f0c6e2148e6936711929d00cea00aef8695df3035",
+    "evals/datasets/routing_heldout.jsonl": "72ce5729dc34beff25efcfcca90cd8a262188fdb6d8ab9c95b164f80a1f46481",
+    "data/processed/seed_triples.jsonl": "bb93b9de52edc87609df0ae77a20235be236e5f85ff442cb65fc62776309e80a",
+    "data/processed/pilot_triples.jsonl": "d1f5717fa99e51daf48e6f4633089573bda24eb413ede3683793fdc248a34efe",
+    "tests/unit/test_fast_deadline.py": "ca115070ec5f48f6ca5f9b25979c671dcd1538b629af3c413429cdad74d8e34f",
+    "configs/benchmarks/hipporag.yaml": "6a28bc7e67be3ab22d38c6f5db8a6efd86a73792407b27f07b49abec5d2686dc",
+    "configs/benchmarks/spike_b00.yaml": "19ae1cb338f7a2d32f74878e14461c3de8206d521ebb62c72e89d7b5d730cf52",
+    "tests/fixtures/public_bench/manifest_fixture.yaml": "140733f5a8de3564bdf1209a885a8404d74c3f190f19cad52298fc0b1f5b91f3"
+  },
+  "browser": {
+    "primary_screenshots": 24,
+    "overflow_screenshots": 16,
+    "widths": [
+      1440,
+      768,
+      390
+    ],
+    "entries": [
+      "console",
+      "product"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "failures": 0,
+    "console_errors": 0,
+    "inspector_warnings": "4 panel-void warnings for honest unavailable/empty channel panels at desktop",
+    "lint": "0 FAIL; 1 WARN for the actual confirmation-dialog overlay shadow",
+    "ordinary_server_config": "layout/workflow servers loaded the prior 45s cap; no measured deadlines rely on them",
+    "chat_fixture": "scripted Fast synthesis for one synthetic question; real retrieval, validation, SSE, audit and offline deep conversion; no paid calls",
+    "fault_fixture": "fetch interception for UI error/capability states; no backend fault-injection claim"
+  },
+  "socket_harness": {
+    "live": false,
+    "server_total_timeout_seconds": 60,
+    "artifact": "tier-load-offline.json",
+    "production_slo": "Not Executed"
+  },
+  "public_benchmark": "Not Executed",
+  "register_default": "opt-in",
+  "routing_human_annotation": "Pending",
+  "document_mutations": "5a serialized per document",
+  "concurrent_document_stages_5b": "Deferred",
+  "phase_budget_regressions": {
+    "command": "pytest tests/unit/test_fast_deadline.py tests/unit/test_query_tiers.py tests/unit/test_retrieval_budget.py tests/unit/test_retrieval_tester.py tests/unit/test_query_deadline.py tests/unit/test_query_setup_deadline.py tests/unit/test_provider_usage_capture.py -q",
+    "passed": 73,
+    "new_phase_cases": 11,
+    "contracts": [
+      "slow synthesis/validation escalates with evidence and spend",
+      "setup consumes the fast phase and provider/rerank timeout",
+      "expired fast phase skips retrieval and synthesis",
+      "expired rerank stops new batches and preserves fused evidence",
+      "late classifier retries remain blocked after caller continues",
+      "parent expiry/cancellation takes precedence",
+      "nested phase deadlines cannot extend caller or parent work budgets"
+    ]
+  }
+}

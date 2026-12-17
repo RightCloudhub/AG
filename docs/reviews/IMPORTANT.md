@@ -196,6 +196,24 @@ Global 覆盖分母不等于合同条款的普遍性统计；模型生成的无�
 SSE 终态和重新取证检查删除，已发送的网络帧和历史客户端副本无法撤回。
 这些实现差异统一列在工作流 §10，不以合成满分或 loopback 探测关闭真实环境验收。
 
+### 分层问答、公共评测与知识运维（2026-11-04；Stage 1 集成）
+
+[实施计划](../../plan/workstreams/triage-bench-ops.md) · [工程验证](TRIAGE_BENCH_OPS.md) ·
+[公共评测操作与未执行报告](../../evals/public/README.md)。
+全部代码已按语义切片合入 `feat/graphrag-integration`（保留 KB 隔离、ADR-013 本地持久化、
+Arch V3/Multi、A-01 HTTP 200 计量与 B-07 HopRail 停止态），公共 head-to-head 仍标记 **Not Executed**；
+快速偏好可自动升级，登记表继续 opt-in。
+
+| 范围 | 工程状态 | 仍开 |
+|---|---|---|
+| SSE / deadline | [x] 有界 worker/async bridge、即时 progress、毫秒总 deadline、取消与迟到费用结算 | 真实负载下的 fast P95 <8s、deep 30–60s 预算及首进度 <2s |
+| 模式与转换 | [x] hybrid + rerank 单次生成、保守升级、独立配置、持久幂等转换、双入口历史关联 | 人工答案正确性与 live 质量门禁 |
+| 路由与负载工具 | [x] dev/heldout 草稿、离线路由报告、socket JSON/SSE 工具 | L-10 草稿仅 215/195 条、闲聊 6/4 条；≥300/每类≥60、独立公共 dev 补题、双人标注与仲裁/正式冻结均 Pending |
+| 六系统公共 runner | [x] 六适配器、隔离环境锁、冻结/恢复、官方 scorer、证据对齐、完整/未知账单、配对统计、预算中止与降级、晋升验证 | B-00 spike / pilot / final / B-10 **Not Executed**；dev 数据、license、模型 revision、外部环境安装、价格/硬件/费用上限与晋升阈值 Pending |
+| 登记表默认引擎 | 已确认保持 opt-in | 公共统计、完整成本、hashed live load 和人工误判复核通过后才可考虑晋升 |
+| 文档与 chunk 运维 | [x] 5a：原文件/异步解析、reparse、revision/启停/编辑、持久命令、三索引可见性/fencing（含 KB 作用域 `ScopedDocOpsStore`）、恢复保留和双入口 UI | **5b 并发阶段延期**；真实 Neo4j/Qdrant/共享 worker 迁移与部署演练 |
+| 检索测试工具 | [x] 通道/RRF/rerank 快照、独立分数、operator/admin、租户隔离、未知与失效状态；offline 向量诚实 unavailable | 实际 embedder/reranker 效果与生产校准 |
+
 ## 6. 工程债务与有意覆盖率缺口
 
 ### 初始化 / 环境（2026-11-02，[SETUP_DESIGN](../design/SETUP_DESIGN.md)）

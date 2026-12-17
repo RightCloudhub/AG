@@ -1,0 +1,133 @@
+{
+  "run_kind": "fixture",
+  "public_execution": "Not Executed",
+  "implementation_sha256": "29a2e5bba38ed3f1c7f0b05df84f1b6472707dc6ea4b04b40a9dd51d16158541",
+  "steps": [
+    {
+      "command": "preflight",
+      "exit_code": 0,
+      "result": {
+        "status": "ready",
+        "blockers": []
+      }
+    },
+    {
+      "command": "freeze",
+      "exit_code": 0,
+      "result": {
+        "datasets": [
+          {
+            "manifest_hash": "f192f178ac4beb5c97c6334c88f1e4f1860e02370416407c63e55835eb0bb0ca",
+            "provenance": "offline_fixture",
+            "sampling_seed": 5,
+            "ids": {
+              "dev": [
+                "hp-001",
+                "hp-002",
+                "hp-003",
+                "hp-004"
+              ]
+            },
+            "files": {
+              "questions.jsonl": "e89a9cab8ef591042e65970ce916c1ac46619d1a533206d5bce73d8c99e76236",
+              "passages-final.jsonl": "fc7ac5a07ab87aa043d484d5998ab1e69059166606515a5be710e2a8b6b358a7",
+              "passages-dev.jsonl": "fc7ac5a07ab87aa043d484d5998ab1e69059166606515a5be710e2a8b6b358a7"
+            },
+            "corpora": {
+              "final": "cf002aa7d0ff5d622f3233e48bfb287b6e3cf68d776c7cc3413d23bd1d8f315e",
+              "dev": "cf002aa7d0ff5d622f3233e48bfb287b6e3cf68d776c7cc3413d23bd1d8f315e"
+            }
+          },
+          {
+            "manifest_hash": "f192f178ac4beb5c97c6334c88f1e4f1860e02370416407c63e55835eb0bb0ca",
+            "provenance": "offline_fixture",
+            "sampling_seed": 6,
+            "ids": {
+              "dev": [
+                "2w-001",
+                "2w-002",
+                "2w-003"
+              ]
+            },
+            "files": {
+              "questions.jsonl": "fd0d5d8f7697f906c631c7ea9fcd1faf2e4e3caaa2993dc3487b2e7bd796ebc7",
+              "passages-final.jsonl": "432caba322e844ada94e08c3c4580a1ef607709a19b0a4d836f4605b2b292355",
+              "passages-dev.jsonl": "432caba322e844ada94e08c3c4580a1ef607709a19b0a4d836f4605b2b292355"
+            },
+            "corpora": {
+              "final": "d4085ed0acdd1706e825b5a4586bd527ffce28bd7ab3e82cc1bf5124d6391a74",
+              "dev": "d4085ed0acdd1706e825b5a4586bd527ffce28bd7ab3e82cc1bf5124d6391a74"
+            }
+          },
+          {
+            "manifest_hash": "f192f178ac4beb5c97c6334c88f1e4f1860e02370416407c63e55835eb0bb0ca",
+            "provenance": "offline_fixture",
+            "sampling_seed": 7,
+            "ids": {
+              "dev": [
+                "2hop__100_200",
+                "2hop__300_400",
+                "3hop1__500_600_700"
+              ]
+            },
+            "files": {
+              "questions.jsonl": "0180ed33d2ca50eb72f2d889a9f6cf9962ca3f36e28a0426dc41d7e4bf544b43",
+              "passages-final.jsonl": "162dca90095b2e4f70c4168a7e5d43d0c6e74771ad8ce888d7a1251f9779c82f",
+              "passages-dev.jsonl": "162dca90095b2e4f70c4168a7e5d43d0c6e74771ad8ce888d7a1251f9779c82f"
+            },
+            "corpora": {
+              "final": "b9baa5a66674d9fbc69d817ef8f54eeca197a8f4f47bdd32eabaec85a4fa7df9",
+              "dev": "b9baa5a66674d9fbc69d817ef8f54eeca197a8f4f47bdd32eabaec85a4fa7df9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "command": "plan",
+      "exit_code": 0,
+      "result": {
+        "planned_trials": 180,
+        "scale": 0
+      }
+    },
+    {
+      "command": "prepare",
+      "exit_code": 0,
+      "result": {
+        "status": "prepared",
+        "indexes": 18
+      }
+    },
+    {
+      "command": "run",
+      "exit_code": 0,
+      "result": {
+        "completed": 180,
+        "skipped": 0,
+        "aborted": null,
+        "report": "/home/arch1/.herdr/worktrees/AG/feat-rag-triage-bench-ops/evals/public/work/results/fixture-contract/report.md",
+        "run_kind": "fixture"
+      }
+    },
+    {
+      "command": "resume",
+      "exit_code": 0,
+      "result": {
+        "completed": 0,
+        "skipped": 180,
+        "aborted": null,
+        "report": "/home/arch1/.herdr/worktrees/AG/feat-rag-triage-bench-ops/evals/public/work/results/fixture-contract/report.md",
+        "run_kind": "fixture"
+      }
+    },
+    {
+      "command": "report",
+      "exit_code": 0,
+      "result": {
+        "status": "complete",
+        "report": "/home/arch1/.herdr/worktrees/AG/feat-rag-triage-bench-ops/evals/public/work/results/fixture-contract/report.md"
+      }
+    }
+  ]
+}

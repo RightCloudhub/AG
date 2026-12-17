@@ -118,7 +118,7 @@ The offline answer path (`generation/offline_answer.py` + `generation/offline_he
 `api/routes/query.py` → `QueryService` a.k.a. `QueryApp` (`app/query_service.py`, holds the bundle + audit store + review queue + retrieval cache + multi-tenant budget) → `agent/pipeline.py` (`iter_query_progress`; `loop.run_query()` just drains it — streaming and non-streaming share one implementation):
 
 0. **Chitchat short-circuit** (`agent/chitchat.py`) runs *before* triage in the pipeline router: greetings/capability questions skip retrieval entirely, even under `force_agentic`.
-1. **Scope and strategy** (`app/knowledge_scope.py`, `query_selection.py`, `query_agent.py`) pin the knowledge base, documents, model revision and `KnowledgeSnapshot`. Global intent/`strategy=global` uses the bounded summary map-reduce/verifier pipeline (`agent/global_query.py`); local **Triage** routes to Fast Path or Agentic. Fast Path (`agent/fast_path.py`) can escalate back to Agentic on weak evidence (`should_escalate_fast_path`); escalation seeds the agentic state with the fast path's evidence.
+1. **Scope, strategy, and tier policy** (`app/knowledge_scope.py`, `query_selection.py`, `query_policy.py`, `agent/triage.py`) pin the knowledge base, documents, model revision and `KnowledgeSnapshot`. Global intent/`strategy=global` uses the bounded summary map-reduce/verifier pipeline (`agent/global_query.py`). For local queries, omitted/`auto` mode follows configured triage, `fast` enables conservative tier routing, and `deep` forces the configured deep engine (`force_agentic` remains compatible; explicit `fast`/`auto` + `force_agentic` is rejected). Fast execution (`agent/fast_policy.py`, `agent/retrieval_run.py`) uses vector + BM25 → RRF → rerank → one synthesis attempt and carries evidence/spend into deep escalation. Live deep remains classic agentic unless the requirement register is explicitly enabled; offline keeps deterministic agentic.
 2. **Agentic** = LangGraph `StateGraph`: `planner → executor → critic → (loop back to executor | answer)`, plus `answer → executor` once when the composer reports a structured `evidence_gap` (`generation/verdict.py`) and hops remain. `AgentState` is defined once, versioned, in `agent/state.py` (v4: `chain`/`evidence`/`register_runtime`/`memory` carry typed models; `state_serde.py` + `state_migration.py` keep v1/v2/v3 checkpoints loadable), compiled with a checkpointer (`agent/checkpointer.py`: process-local `MemorySaver` by default, optional SQLite via the `.[sqlite-checkpoint]` extra). Node handlers live in `agent/loop_runtime.py`/`loop_handlers.py`; `loop.py` only wires the graph. Planner emits a DAG (`agent/plan_dag.py`) that can gain sub-questions mid-run.
    Live `single` keeps this DAG unless `guardrails.requirement_register.enabled=true`; `agent.mode=multi` explicitly selects the blackboard/Send graph with an enabled LLM. Multi entry role clients and Fast Path limits are opt-in. Child budgets account directly to the query root and role clients preserve shared circuits. Remaining rollout limits and validation: `docs/reviews/ARCH_V3_MULTI_INTEGRATION.md`.
 3. **Executor** (`agent/executor.py` + `executor_plan.py`/`executor_dispatch.py`, every tool call goes through `ToolRegistry.invoke()` in `agent/tools/registry.py`, which supports middleware) fans out to three retrievers — vector, graph beam search (`retrieval/graph.py` + `graph_beam`/`graph_paths`/`graph_relation`) and BM25 (`retrieval/fulltext.py`), with shared chunk-hit→`Candidate` construction in `retrieval/chunk_hits.py` — fused via RRF (`retrieval/fusion.py`), optionally reranked (`retrieval/rerankers.py` + `rerank_base`/`rerank_http`/`rerank_local`/`rerank_text`; `retrieval.rerank.kind` = `none|lexical|http|local`, default `none`), through `RetrievalCache` (`retrieval/cache.py`, invalidated by index version). `retrieval/provenance.py` surfaces each graph edge's source-chunk citations (ARCH_OPTIMIZATION_V2 O-6) on the candidate.
@@ -147,8 +147,28 @@ completed usage settles before cancellation rejects a late reply.
 `app/query_persistence.py` publishes versioned source artifacts and an explicit audit receipt.
 `audit_required=true` fails with `AUDIT_UNAVAILABLE` unless durable audit succeeds. Deletion is
 rechecked before the terminal result and during source/audit reads; tombstones override rollback.
-SSE uses a bounded thread/async bridge, one terminal, heartbeats and cancellation accounting;
-it has no durable replay. Previously delivered progress cannot be recalled.
+JSON/SSE/CLI share one millisecond deadline (`core/deadline.py`, `app/query_boundary.py`) before
+admission/setup; `timeout_ms` only shortens the configured cap (default 60s). SSE emits admission
+progress (`thinking:accepted`) before slow setup and advances the iterator in a bounded worker
+bridge (`api/sse_bridge.py`) with `X-Query-Id`, event IDs, heartbeats, and cancellation accounting;
+it has no durable replay and previously delivered progress cannot be recalled. Disconnects stop
+new calls; late provider receipts settle against the original query. Convert-to-Deep creates a new
+deep query with `source_query_id` plus a durable `Idempotency-Key` (`app/conversion.py`); source
+access is tenant-scoped and evidence is revalidated against current visibility.
+
+Document operations ship as **5a, serialized per document** (KB-scoped via `ScopedDocOpsStore`):
+retained originals, async parse opt-in, chunk revisions/editing/enable-disable, visibility
+generations and fenced leases. Query/review/cache release paths use authoritative current
+visibility. **5b concurrent stages are deferred**. The shared Knowledge UI has document/chunk
+editing and a read-only retrieval tester (`POST /v1/retrieval/test`); offline hash embeddings are
+unavailable as semantic diagnostics. See `docs/ops/RUNBOOK.md` for schema-v2 migration, recovery
+and retention.
+
+Public evaluation uses `python -m agentic_graphrag.eval.public --manifest ... COMMAND`, separate
+locked external environments and isolated corpora. Only tiny fixture contracts run offline; the
+public spike/pilot/final and live SLO acceptance are **Not Executed**. Do not enable the register
+by default before B-10. Commands and remaining pins are in `evals/public/README.md`; routing drafts
+are not human labels.
 
 ### Knowledge pipeline (`knowledge/`)
 

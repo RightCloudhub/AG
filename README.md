@@ -8,7 +8,7 @@
 
 ## 特性
 
-- **分诊与概括**：局部问题走 Fast Path / LangGraph 循环；启用摘要的知识库支持 Global map-reduce、覆盖率与原文验证
+- **分诊与概括**：局部问题支持快速回答（向量 + BM25、RRF、重排和单次生成，证据不足自动升级）与深度推理（LangGraph 循环）；启用摘要的知识库支持 Global map-reduce、覆盖率与原文验证
 - **三路混合检索**：向量 / 图 Beam Search / BM25 并行召回，RRF 融合 + 缓存
 - **知识库双模**：Schema 约束或开放抽取，实体描述/向量/别名消歧、必审候选、版本快照与可恢复发布；开放模式需显式启用模型
 - **增量知识管线**：上传、复核、文档/社区摘要、受影响社区更新，以及人审 Schema 升级与回滚
@@ -19,8 +19,12 @@
 - **对外接入**：typed REST/OpenAPI、可取消 SSE、独立 Python SDK 和只读 stdio MCP
 - **企业能力**：多租户、RBAC、限流、JSON 日志、Prometheus、可选 OTel、PII 脱敏
 - **独立多租户应用**：邮箱注册 / 登录、工作空间切换、成员邀请、服务密钥、账号安全与分区笔记历史；[使用指南](docs/product/WEBAPP_GUIDE.md)
+- **知识运维**：文档与分块检索、编辑、启停、原文件重解析、三路索引状态及只读检索测试；控制台和账号应用共用组件。
 
 扩展能力已完成本地工程验证，见 [交付记录与截图](docs/reviews/GRAPH_PLATFORM_EXTENSION.md)。
+六系统公共 head-to-head 的适配器、隔离环境锁、断点续跑、费用约束和报告已实现；
+公共/live 实验为 **Not Executed**，不声明公开数据集准确率或生产延迟达标，
+见 [评测操作说明](evals/public/README.md) 与 [分层问答与知识运维验证](docs/reviews/TRIAGE_BENCH_OPS.md)。
 真实领域的抽取/概括质量、复核校准、真实供应商和 Claude/Cursor 验收仍待完成，
 既有 G2/G3/G4 产品门禁状态不变。
 
@@ -31,6 +35,7 @@
 source .venv/bin/activate
 
 agr-query --no-llm "Who is the CEO of the parent company of NovaTech Industries?"
+agr-query --no-llm --mode fast "Who is the CEO of Apex Holdings?"
 agr-run-cases --no-llm --cases evals/datasets/poc_cases.jsonl   # 样例评测（走生产路径 QueryApp，eval Profile）
 agr-api                                                          # http://localhost:8000/web（默认绑定 0.0.0.0:8000）
 AGR_INGEST_INLINE=1 agr-api   # 上传的文档自动抽取入图（冲突进复核队列）

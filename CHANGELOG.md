@@ -10,6 +10,28 @@
 
 ## 2026-11-10
 
+<a id="stage1-triage-bench-ops-integration"></a>
+
+### Stage 1 集成：`feat/rag-triage-bench-ops` 合入 `feat/graphrag-integration`
+
+按语义切片将 `feat/rag-triage-bench-ops` (`d737834`) 全部能力合入主集成线，保留现有 KB 作用域、
+Schema/Open 双模、ADR-013 本地持久化、Arch V3/Multi、A-01 HTTP 200 解码计量与 B-07 HopRail 停止态：
+
+- **统一 Deadline / 用量采集 / Rerank 预算**：桥接 `QueryDeadline`/`PhaseDeadline` 与 `ExecutionControl`，
+  保留 A-01 `ResponseDecodeError` 计量；显式 `UsageCapture` 基准作用域内不重复计费 replay cache，
+  默认 role metering 维持原行为；`HttpCrossEncoderReranker` / `RoleReranker` 接入预算与期限检查。
+- **六系统公共评测 runner**：合入 `eval/public/*`、`configs/benchmarks/*` 与 fixture 回归；
+  公共 B-00/pilot/final/live 验收保持 **Not Executed**，登记表默认保持 opt-in。
+- **Schema-v2 文档运维 5a 与可见性**：合入原文件保留、异步解析 opt-in、chunk 修订编辑/启停/reparse、
+  按文档串行 fencing 租约与权威可见性过滤；新增 `ScopedDocOpsStore` 与 `ScopedTaskStore.ensure/update_docs`
+  完成 KB 作用域适配；`LocalGraphStore` 持久化 `delete_chunk_support()`、`LocalIndexes` 跳过禁用分块。
+- **Fast/Deep 分层问答、持久化转换、统一 SSE/Deadline 与检索诊断**：合入 `QueryMode`、`QueryPolicy`、
+  `FastRequest`/`run_fast_attempt`、SQLite `ConversionStore`、非阻塞 `sse_admission`/`sse_bridge`（兼容
+  `X-Query-Id`、顺序 event ID 与 `escalated` SSE 契约）、`POST /v1/retrieval/test` 与分层 Prometheus 指标。
+- **双入口前端整合**：Console 与 Product 应用共用 Fast/Deep 切换、Convert-to-Deep、文档/分块运维页与
+  三阶段检索测试台（含 KB 作用域 `knowledgePath`），保留 B-07 `HopOutcome` 停止态与全局概括进度条。
+- 详情、未执行边界与原始截图见 [TRIAGE_BENCH_OPS.md](docs/reviews/TRIAGE_BENCH_OPS.md)。
+
 <a id="first-batch-optimization"></a>
 
 ### 第一批优化：本地持久化、HTTP 200 计量、前端预算状态与离线性能

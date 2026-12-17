@@ -31,6 +31,7 @@
 | | [EXTERNAL_RUNTIMES.md](./ops/EXTERNAL_RUNTIMES.md) | Neo4j 等外部运行时 |
 | | [REAL_DOMAIN_PLAYBOOK.md](./ops/REAL_DOMAIN_PLAYBOOK.md) | 真实领域语料接入 |
 | `reviews/` | [IMPORTANT.md](./reviews/IMPORTANT.md) | 延期工作总账 |
+| | [TRIAGE_BENCH_OPS.md](./reviews/TRIAGE_BENCH_OPS.md) | Fast/Deep、SSE/deadline、文档运维 5a 与公共 runner 的工程证据和未执行边界 |
 | | [LIVE_EVIDENCE_OPTIMIZATION.md](./reviews/LIVE_EVIDENCE_OPTIMIZATION.md) | 在线来源限定词、引用标签、历史就业检索与重复计划修复及回归 |
 | | [ONLINE_LATENCY_OPTIMIZATION.md](./reviews/ONLINE_LATENCY_OPTIMIZATION.md) | 中间计划判断、连接复用与查询期限的在线耗时对照 |
 | | [ARCH_V3_MULTI_INTEGRATION.md](./reviews/ARCH_V3_MULTI_INTEGRATION.md) | 架构 V3、多 Agent 实现与设计分支的集成范围、验证和剩余风险 |

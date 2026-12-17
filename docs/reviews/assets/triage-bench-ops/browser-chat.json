@@ -1,0 +1,82 @@
+[
+  {
+    "entry": "console",
+    "checks": [
+      "legacy auto / agentic / plan_confirm preferences migrate to Fast / Deep; plan gate remains separate",
+      "Fast / Deep toggle persists the explicit request preference",
+      "scripted-provider fast response converts once through the real API under double click, preserves parent, and returns a separate linked deep answer",
+      "both linked results survive history reload",
+      "missing audit source starts fresh deep retrieval and labels the association unverified"
+    ],
+    "status": "passed",
+    "fixture": "scripted Fast synthesis only; real retrieval, citation validation, audit, SSE and offline deep engine; no external provider calls",
+    "answers": [
+      {
+        "id": "f7dcbb8e-7feb-45ff-83b0-8fa5e8101018",
+        "route": "fast_path",
+        "answer": "Elena Varga",
+        "execution": {
+          "initial_route": "fast_path",
+          "final_route": "fast_path",
+          "engine": "fast_hybrid",
+          "escalation_reason": "",
+          "cache": "miss"
+        }
+      },
+      {
+        "id": "efe8d8ed-80c9-4fe2-bfba-5697434e841b",
+        "route": "agentic",
+        "answer": "Elena Varga",
+        "parent": "f7dcbb8e-7feb-45ff-83b0-8fa5e8101018",
+        "verified": true,
+        "execution": {
+          "initial_route": "agentic",
+          "final_route": "agentic",
+          "engine": "offline_agentic",
+          "escalation_reason": "",
+          "cache": "miss"
+        }
+      }
+    ]
+  },
+  {
+    "entry": "product",
+    "checks": [
+      "legacy auto / agentic / plan_confirm preferences migrate to Fast / Deep; plan gate remains separate",
+      "Fast / Deep toggle persists the explicit request preference",
+      "scripted-provider fast response converts once through the real API under double click, preserves parent, and returns a separate linked deep answer",
+      "both linked results survive history reload",
+      "missing audit source starts fresh deep retrieval and labels the association unverified"
+    ],
+    "status": "passed",
+    "fixture": "scripted Fast synthesis only; real retrieval, citation validation, audit, SSE and offline deep engine; no external provider calls",
+    "answers": [
+      {
+        "id": "460ff988-f03c-4723-b5cb-e8dc7fbbb3c6",
+        "route": "fast_path",
+        "answer": "Elena Varga",
+        "execution": {
+          "initial_route": "fast_path",
+          "final_route": "fast_path",
+          "engine": "fast_hybrid",
+          "escalation_reason": "",
+          "cache": "miss"
+        }
+      },
+      {
+        "id": "878357d3-51b3-4006-923a-e97600946c27",
+        "route": "agentic",
+        "answer": "Elena Varga",
+        "parent": "460ff988-f03c-4723-b5cb-e8dc7fbbb3c6",
+        "verified": true,
+        "execution": {
+          "initial_route": "agentic",
+          "final_route": "agentic",
+          "engine": "offline_agentic",
+          "escalation_reason": "",
+          "cache": "miss"
+        }
+      }
+    ]
+  }
+]
